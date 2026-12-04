@@ -409,7 +409,7 @@
                     tests and conversation. Claude plans, implements, reviews and merges tracks for you, and git keeps the
                     history. There is no database to run and no background process to keep alive.</p>
 
-                <p>LaneConductor is a Markdown-only base plugin, two optional add-ons (parallel work, and the board) and optional skill packs.</p>
+                <p>LaneConductor is a Markdown-only base plugin, three optional plugins (parallel work, the board, and deploy) and optional skill packs.</p>
 
                 <h3>Track Types</h3>
                 <table>
@@ -458,18 +458,34 @@
 
             <section id="installation">
                 <h2>Installation</h2>
-                <p>LaneConductor is one Claude plugin, <code>laneconductor</code>. It holds the skill, the slash
-                    commands, two subagents, the local connector and the board script, so there is nothing else to
-                    install. You need Claude Code (or Cowork) and Node.js 20 or newer.</p>
+                <p>LaneConductor is a base plugin and three optional plugins, all from one marketplace,
+                    <code>laneconductor/laneconductor</code>. Install the base; add the others when you want what they do.
+                    Each works on its own, and the base mentions an add-on only when it would help.</p>
+                <table>
+                    <thead><tr><th>Plugin</th><th>What it adds</th><th>Installs code</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>laneconductor</code> (base)</td><td>The skill, the lane and track commands, the <code>plan-reviewer</code> subagent</td><td>no: Markdown only</td></tr>
+                        <tr><td><code>laneconductor-parallel</code></td><td>The connector (conflict-checked track writes, one commit each), the <code>track-runner</code> subagent for work in worktrees, and <code>/laneconductor-parallel:run</code></td><td>yes: an MCP server (Node.js) and a scaffold script</td></tr>
+                        <tr><td><code>laneconductor-board</code></td><td>The board page and script, <code>/laneconductor-board:board</code> and <code>/laneconductor-board:explain</code>, and the hooks that keep the board fresh</td><td>yes: a script (Node.js, no packages) and its page</td></tr>
+                        <tr><td><code>laneconductor-deploy</code></td><td><code>/laneconductor-deploy:deploy</code> and the deploy guides: set up, run, check and roll back a deployment</td><td>no: Markdown only</td></tr>
+                    </tbody>
+                </table>
+                <p>You need Claude Code (or Cowork). The two add-ons that install code need Node.js 20 or newer.</p>
                 <pre><code>claude plugin marketplace add laneconductor/laneconductor
 claude plugin install laneconductor@laneconductor</code></pre>
-                <p>Add <code>--scope local</code> to install it for one project only (just for you), or
-                    <code>--scope user</code> for every project. Then run <code>/reload-plugins</code>.</p>
+                <p>Then, if you want them:</p>
+                <pre><code>claude plugin install laneconductor-parallel@laneconductor
+claude plugin install laneconductor-board@laneconductor
+claude plugin install laneconductor-deploy@laneconductor</code></pre>
+                <p>Add <code>--scope local</code> to install for one project only (just for you), or
+                    <code>--scope user</code> for every project. Then run <code>/reload-plugins</code>. The repository moved from
+                    <code>meller/laneconductor</code> on 2026-12-04; GitHub redirects the old name, so a marketplace added under it keeps working.</p>
 
                 <h3>Check that it loaded</h3>
                 <ul>
-                    <li><code>claude plugin list</code> shows <code>laneconductor</code>.</li>
-                    <li><code>/mcp</code> shows <code>plugin:laneconductor:lc</code>, the connector.</li>
+                    <li><code>claude plugin list</code> shows <code>laneconductor</code> and any add-on you installed.</li>
+                    <li>With the parallel add-on, <code>/mcp</code> shows <code>plugin:laneconductor-parallel:lc</code>, the connector.</li>
+                    <li><code>/laneconductor:help</code> lists every command and says which plugin each one ships in.</li>
                 </ul>
                 <p>With local scope, the plugin shows as disabled when you open a different folder. That is how local
                     scope works, not a fault.</p>
@@ -487,56 +503,74 @@ claude plugin install laneconductor@laneconductor</code></pre>
                 <pre><code>claude plugin marketplace update laneconductor
 claude plugin update laneconductor@laneconductor
 claude plugin update laneconductor-board@laneconductor
-claude plugin update laneconductor-parallel@laneconductor</code></pre>
+claude plugin update laneconductor-parallel@laneconductor
+claude plugin update laneconductor-deploy@laneconductor</code></pre>
+                <p>Updating to base 1.10.0 from an older version: <code>run</code>, <code>board</code>, <code>explain</code> and
+                    <code>deploy</code> now ship in the add-ons. Update the parallel and board add-ons too, and install
+                    <code>laneconductor-deploy</code> if you use <code>deploy</code>.</p>
                 <p>then restart your session or run <code>/reload-plugins</code>. Each plugin has its own version and can be updated on its own.</p>
 
                 <h3>What works where</h3>
                 <table>
                     <thead><tr><th>Where</th><th>Skill and commands</th><th>Connector, board script, subagents</th></tr></thead>
                     <tbody>
-                        <tr><td>Claude Code, on your computer</td><td>yes</td><td>yes</td></tr>
-                        <tr><td>Cowork, on your computer</td><td>yes</td><td>yes</td></tr>
-                        <tr><td>claude.ai chat</td><td>yes (Claude edits the track files directly)</td><td>no</td></tr>
+                        <tr><td>Claude Code, on your computer</td><td>yes</td><td>yes (with the add-ons)</td></tr>
+                        <tr><td>Cowork, on your computer</td><td>yes</td><td>yes (with the add-ons)</td></tr>
+                        <tr><td>claude.ai chat</td><td>yes (Claude edits the track files directly)</td><td>no: local programs and hooks do not run there</td></tr>
                     </tbody>
                 </table>
 
             </section>
 
             <section id="claude-skill">
-                <h2>The plugin: skill, commands and subagents</h2>
+                <h2>The plugins: skill, commands, subagents and the connector</h2>
                 <p>The skill teaches Claude the workflow: the lane guides (<code>plan</code>, <code>brainstorm</code>,
                     <code>implement</code>, <code>review</code>, <code>quality-gate</code>, <code>merge</code>), the
-                    track operations and the guardrails for working a track. The commands are thin entry points to it,
-                    run as <code>/laneconductor:&lt;name&gt;</code>:</p>
+                    track operations and the guardrails for working a track. The commands are thin entry points to it.
+                    A command's prefix is the plugin it ships in:</p>
                 <pre><code>/laneconductor:setup
 /laneconductor:new &lt;title: what and why&gt;
 /laneconductor:plan 101
 /laneconductor:implement 101
 /laneconductor:review 101
 /laneconductor-board:board</code></pre>
-                <p>Type <code>/laneconductor:</code> to list every command. They include <code>plan</code>,
-                    <code>implement</code>, <code>review</code>, <code>quality-gate</code>, <code>merge</code>,
-                    <code>run</code>, <code>new</code>, <code>new-project</code>, <code>bug</code>, <code>feature</code>,
-                    <code>status</code>, <code>move</code>, <code>comment</code>, <code>board</code>,
-                    <code>workflow</code> and <code>help</code>.
-                    <code>setup</code> and <code>deploy</code> run only when you name them.</p>
+                <table>
+                    <thead><tr><th>Plugin</th><th>Commands</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>laneconductor</code></td><td><code>next</code>, <code>help</code>, <code>setup</code>, <code>new-project</code>,
+                            <code>new</code>, <code>bug</code>, <code>feature</code>, <code>brainstorm</code>, <code>plan</code>, <code>review-plan</code>,
+                            <code>implement</code>, <code>review</code>, <code>quality-gate</code>, <code>merge</code>, <code>status</code>,
+                            <code>move</code>, <code>comment</code>, <code>workflow</code>, <code>suggest-skills</code>, <code>repair-duplicates</code>;
+                            plus <code>board</code> and <code>explain</code>, which only check for the board add-on and name its command
+                            (or show how to install it)</td></tr>
+                        <tr><td><code>laneconductor-parallel</code></td><td><code>run</code>: a track through its lanes, one <code>track-runner</code> per lane</td></tr>
+                        <tr><td><code>laneconductor-board</code></td><td><code>board</code> (open, or <code>refresh</code>) and <code>explain</code> (where an agent run's time and tokens went)</td></tr>
+                        <tr><td><code>laneconductor-deploy</code></td><td><code>deploy</code> (set up, run, check, roll back)</td></tr>
+                    </tbody>
+                </table>
+                <p><code>setup</code>, <code>new-project</code> and <code>deploy</code> run only when you name them. Until base 1.10.0,
+                    <code>run</code>, <code>board</code>, <code>explain</code> and <code>deploy</code> were base commands; they moved out to keep the
+                    base under the size limit of Anthropic's directory.</p>
 
                 <h3>Subagents</h3>
                 <ul>
-                    <li><code>track-runner</code> works one track through one lane in its own git worktree, so tracks
-                        do not collide.</li>
-                    <li><code>plan-reviewer</code> reads a track's spec and plan and reports gaps without changing
+                    <li><code>plan-reviewer</code> (base) reads a track's spec and plan and reports gaps without changing
                         anything.</li>
+                    <li><code>track-runner</code> (parallel add-on) works one track through one lane in its own git worktree, so tracks
+                        do not collide.</li>
                 </ul>
                 <p><code>run</code>, <code>implement</code> and <code>review</code> only recommend
                     <code>track-runner</code> and show the exact dispatch; nothing starts until you say yes.</p>
 
-                <h3>The connector</h3>
+                <h3>The connector (parallel add-on)</h3>
                 <p>A local MCP server that reads and writes the track files for Claude: conflict-checked writes, one git
-                    commit per write, and freshness warnings. It makes no network requests of its own. The commands fall
-                    back to editing the track files directly only if the connector's server fails to start. See the
-                    <a href="https://github.com/laneconductor/laneconductor/blob/main/connector/PLUGIN-README.md">plugin
-                    README</a> for exactly what it runs and writes.</p>
+                    commit per write, and freshness warnings. It makes no network requests of its own. Its tools are
+                    <code>get_context</code>, <code>list_tracks</code>, <code>get_track</code>, <code>create_track</code>,
+                    <code>update_track</code>, <code>append_conversation</code>, <code>report_outcome</code>, <code>health_report</code>
+                    and <code>help</code>, and it serves every command as an MCP prompt. Without it, the base commands edit the
+                    track files directly. See the
+                    <a href="https://github.com/laneconductor/laneconductor/blob/main/docs/plugin-map.md">plugin map</a> for what
+                    each plugin ships and which command uses what.</p>
             </section>
 
             <section id="board">
@@ -554,7 +588,8 @@ claude plugin update laneconductor-parallel@laneconductor</code></pre>
                         quality gate), it is asked to run the board refresh (<code>/laneconductor-board:board refresh</code> since board add-on 1.11.0). That publishes only the files that
                         changed: a manifest of hashes decides which, and it reports nothing unless it failed. This is on by default once
                         a board exists; set <code>board.auto_update: false</code> in <code>.laneconductor.json</code> to turn it off.
-                        Every command is typed under <code>/laneconductor:</code>; the add-on has no commands of its own.</li>
+                        Since board add-on 1.11.0 the add-on has its own commands, <code>/laneconductor-board:board</code> and
+                        <code>/laneconductor-board:explain</code>; the base's <code>/laneconductor:board</code> points to them.</li>
                     <li><strong>An open board updates its own view.</strong> While its tab is visible the page reads a tiny index
                         (<code>version.json</code>, the board's generated time) every 15 seconds. When a newer board was published it
                         reloads itself, unless you have a track open or a search typed; then it shows a "newer board" button instead.</li>
