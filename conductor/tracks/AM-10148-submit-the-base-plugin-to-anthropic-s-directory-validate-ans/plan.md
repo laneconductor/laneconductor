@@ -20,7 +20,7 @@ The design is in spec.md. Split out of track 10128, Phase 7. The owner submits.
 ## Phase 4: Review loop
 
 - [ ] Task 1: Keep the review table in this plan's spec section "Review log" (date, comment, answer or fix, version); one task per change a reviewer asks for
-- [ ] Task 2: If size is raised, do task 8.7 of track 10128 (trim the carried command text) and answer 8.8
+- [ ] Task 2: If size is raised, do task 8.7 of track 10128 (trim the carried command text) and answer 8.8. Size is now raised for new submissions: see Phase 7
 
 ## Phase 5: After the listing
 
@@ -33,3 +33,14 @@ The design is in spec.md. Split out of track 10128, Phase 7. The owner submits.
 
 - [x] Task 6.1: The skill `plugin-from-skills` written from this track's spec and track 10128: layout, a pack list and a generator template (tested in a scratch project: generate, `--check` passing and failing, a skill in no pack refused, `claude plugin validate --strict` on the plugin and the marketplace, hidden template files copied), the local checks, the clean-install test, the portal's six steps, Data handling guidance, and the pitfalls (the credential-word hold, the README link ending in a period, the publisher-name hold, files too large or too many, the stale validation after a push). Checker 0 errors and the privacy gate clean with the private deny list. Shipped in the pack `laneconductor-skill-from-code` 0.2.0
 - [ ] Task 6.2: When the reviewer decides, add the outcome and any reviewer comment to the skill's Pitfalls and Unproven sections, set a new `verified` date and bump the pack
+
+## Phase 7: Get the base under 500 KiB of text, and the option of a new owner (owner request, 2026-12-04)
+
+Why: the appeal on the publisher-name hold (CASE-8FB54594, sent 2026-11-26) has no answer yet. A move to the GitHub organization `laneconductor` avoids the name hold, but it means withdrawing and submitting again as a new plugin, and new plugins over 500 KiB of text are accepted only from Verified organizations. The owner wants this work done in parallel with the wait. Nothing here is pushed to meller/laneconductor main while the appeal is open (a push closes it).
+
+- [x] Task 7.1: Test and measure (2026-12-04). (a) The owner created the organization `laneconductor` and the fork `laneconductor/laneconductor` (kept, to hold the name). The portal's Validate on the fork, plugins/laneconductor on main at c94a0e9, without submitting: the name hold is gone; 1 blocking "New plugins with over 500 KiB of text accepted only from Verified organizations" (largest file commands/run.md), 1 warning (privacyPolicyUrl), notes (icon passed, the repository is a fork and uses the upstream name; a transfer would not be a fork). (b) Size of the base: 630,959 bytes of text (616 KiB; the limit is 512,000 bytes): commands 405,940 (of which 280,234 are the Reference copies of skill text from scripts/plugin-references.mjs and plugin-inline.mjs; run.md alone 66,061 with 62,336 copied), skills 211,876, README, license and manifest about 12,000. (c) The copies are still needed: on Claude Code 2.1.330, headless from a fresh project, a Read of the installed skill file ops/lanes-and-statuses.md is denied both directly and right after the skill is loaded (permission_denials on Read in both runs), so track 10132's reason stands.
+- [ ] Task 7.2 (HUMAN): decide which parts leave the base. Proposal: `board`, `explain` and ops/board.md to the board add-on (about 33 KB; they need its script anyway); `run` to the parallel add-on (about 66 KB; the base keeps each lane command); `deploy` and the deploy skill files to a new Markdown-only add-on (about 29 KB). Together about 128 KB, base about 491 KiB. Parts moved to the code add-ons are not in the directory listing (they install from our own marketplace only).
+- [ ] Task 7.3: Implement the chosen moves in the generator and pack lists, regenerate, update the tests and the help, next and README pointers to the moved commands (with the add-on install line when the add-on is missing), and bump the versions.
+- [ ] Task 7.4: A size budget test: fail when the base's text (all files except images and fonts) passes 480 KiB, so the margin under the limit is kept.
+- [ ] Task 7.5: Push the change to a branch of the fork laneconductor/laneconductor (not meller/laneconductor, so the appeal is not touched) and run the portal's Validate on it without submitting; record the result here.
+- [ ] Task 7.6 (HUMAN): decide the route: keep waiting on the appeal, or transfer the repository to the organization, withdraw and submit again. Whatever the route, the smaller base merges to main only after the portal answers or the move is chosen.
