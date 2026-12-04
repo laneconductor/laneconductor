@@ -244,7 +244,7 @@ test('the base holds only the Markdown variant: files, manifest fields, identity
   assert.equal(manifest.supportUrl, undefined);
   assert.equal(manifest.dependencies, undefined);
   assert.equal(manifest.mcpServers, undefined);
-  assert.equal(manifest.privacyPolicyUrl, 'https://github.com/meller/laneconductor/blob/main/docs/privacy.md');
+  assert.equal(manifest.privacyPolicyUrl, 'https://github.com/laneconductor/laneconductor/blob/main/docs/privacy.md');
   assert.equal(PRIVACY_URL, manifest.privacyPolicyUrl);
   const info = pngInfo(fs.readFileSync(path.join(BASE, '.claude-plugin/icon.png')));
   assert.ok(info.ok && info.width === 1024 && info.height === 1024, JSON.stringify(info));
@@ -362,7 +362,7 @@ test('base commands: the catalog commands that ship in the base, plus the board 
 });
 
 test('TC-4: the install commands, each alone in a bash fence, in ADD-ONS.md, the board proxies and the README; people run them, Claude never does', () => {
-  assert.deepEqual(installCommands('board'), ['claude plugin marketplace add meller/laneconductor', 'claude plugin install laneconductor-board@laneconductor']);
+  assert.deepEqual(installCommands('board'), ['claude plugin marketplace add laneconductor/laneconductor', 'claude plugin install laneconductor-board@laneconductor']);
   const blocks = { board: ['skills/laneconductor/ADD-ONS.md', 'commands/board.md', 'commands/explain.md', 'README.md'], parallel: ['skills/laneconductor/ADD-ONS.md', 'README.md'] };
   for (const [profile, rels] of Object.entries(blocks)) {
     for (const rel of rels) assert.ok(read(rel).includes(installBlock(profile)), `${rel} holds the ${profile} install block exactly`);

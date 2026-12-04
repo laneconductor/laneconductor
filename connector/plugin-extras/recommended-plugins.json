@@ -39,7 +39,7 @@
       "display": "LaneConductor Parallel",
       "source": {
         "marketplace": "laneconductor",
-        "add": "meller/laneconductor",
+        "add": "laneconductor/laneconductor",
         "plugin": "laneconductor-parallel"
       },
       "licence": "Elastic-2.0",
@@ -56,7 +56,7 @@
       "stack": [],
       "level": "helps",
       "install": [
-        "claude plugin marketplace add meller/laneconductor",
+        "claude plugin marketplace add laneconductor/laneconductor",
         "claude plugin install laneconductor-parallel@laneconductor"
       ],
       "skills": [],
@@ -77,7 +77,7 @@
         "the person mentions worktrees or running tracks in parallel",
         "the person asks for automatic commits, a privacy scan or a health report"
       ],
-      "verified": "2026-11-18: ours; the marketplace file of meller/laneconductor lists it (check-catalog --online)"
+      "verified": "2026-11-18: ours; the marketplace file of laneconductor/laneconductor lists it (check-catalog --online)"
     },
     {
       "name": "laneconductor-board",
@@ -85,7 +85,7 @@
       "display": "LaneConductor Board",
       "source": {
         "marketplace": "laneconductor",
-        "add": "meller/laneconductor",
+        "add": "laneconductor/laneconductor",
         "plugin": "laneconductor-board"
       },
       "licence": "Elastic-2.0",
@@ -104,7 +104,7 @@
       "stack": [],
       "level": "helps",
       "install": [
-        "claude plugin marketplace add meller/laneconductor",
+        "claude plugin marketplace add laneconductor/laneconductor",
         "claude plugin install laneconductor-board@laneconductor"
       ],
       "skills": [],
@@ -118,7 +118,7 @@
       "triggers": [
         "the person asks for a board or dashboard (`/laneconductor:board`, `/laneconductor:board refresh`)"
       ],
-      "verified": "2026-11-18: ours; the marketplace file of meller/laneconductor lists it (check-catalog --online)"
+      "verified": "2026-11-18: ours; the marketplace file of laneconductor/laneconductor lists it (check-catalog --online)"
     },
     {
       "name": "laneconductor-nodejs-frontend",
@@ -126,7 +126,7 @@
       "display": "LaneConductor Skills: Node.js Frontend",
       "source": {
         "marketplace": "laneconductor",
-        "add": "meller/laneconductor",
+        "add": "laneconductor/laneconductor",
         "plugin": "laneconductor-nodejs-frontend"
       },
       "licence": "Elastic-2.0",
@@ -143,7 +143,7 @@
       ],
       "level": "helps",
       "install": [
-        "claude plugin marketplace add meller/laneconductor",
+        "claude plugin marketplace add laneconductor/laneconductor",
         "claude plugin install laneconductor-nodejs-frontend@laneconductor"
       ],
       "skills": [
@@ -161,7 +161,7 @@
         }
       ],
       "detect": "one of its skills (`pwa-vite-workbox`) is in the session's skills list (it may show as `laneconductor-nodejs-frontend:pwa-vite-workbox`), or `claude plugin list` shows `laneconductor-nodejs-frontend@laneconductor`",
-      "verified": "2026-11-20: ours (meller/laneconductor, version 0.1.0); every skill is in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers; advice, never orders; always-on cost about 120 to 620 tokens per pack (measured 2026-11-19)"
+      "verified": "2026-11-20: ours (laneconductor/laneconductor, version 0.1.0); every skill is in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers; advice, never orders; always-on cost about 120 to 620 tokens per pack (measured 2026-11-19)"
     },
     {
       "name": "laneconductor-firebase",
@@ -169,7 +169,7 @@
       "display": "LaneConductor Skills: Firebase",
       "source": {
         "marketplace": "laneconductor",
-        "add": "meller/laneconductor",
+        "add": "laneconductor/laneconductor",
         "plugin": "laneconductor-firebase"
       },
       "licence": "Elastic-2.0",
@@ -186,7 +186,7 @@
       ],
       "level": "helps",
       "install": [
-        "claude plugin marketplace add meller/laneconductor",
+        "claude plugin marketplace add laneconductor/laneconductor",
         "claude plugin install laneconductor-firebase@laneconductor"
       ],
       "skills": [
@@ -210,7 +210,7 @@
         }
       ],
       "detect": "one of its skills (`shared-gcp-firebase-site`) is in the session's skills list (it may show as `laneconductor-firebase:shared-gcp-firebase-site`), or `claude plugin list` shows `laneconductor-firebase@laneconductor`",
-      "verified": "2026-11-20: ours (meller/laneconductor, version 0.1.0); every skill is in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers; advice, never orders; always-on cost about 120 to 620 tokens per pack (measured 2026-11-19)"
+      "verified": "2026-11-20: ours (laneconductor/laneconductor, version 0.1.0); every skill is in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers; advice, never orders; always-on cost about 120 to 620 tokens per pack (measured 2026-11-19)"
     },
     {
       "name": "laneconductor-node-postgres",
@@ -218,7 +218,7 @@
       "display": "LaneConductor Skills: Node.js and Postgres",
       "source": {
         "marketplace": "laneconductor",
-        "add": "meller/laneconductor",
+        "add": "laneconductor/laneconductor",
         "plugin": "laneconductor-node-postgres"
       },
       "licence": "Elastic-2.0",
@@ -235,7 +235,7 @@
       ],
       "level": "helps",
       "install": [
-        "claude plugin marketplace add meller/laneconductor",
+        "claude plugin marketplace add laneconductor/laneconductor",
         "claude plugin install laneconductor-node-postgres@laneconductor"
       ],
       "skills": [
@@ -265,7 +265,7 @@
         }
       ],
       "detect": "one of its skills (`postgres-local-neon-prod-secret-manager`) is in the session's skills list (it may show as `laneconductor-node-postgres:postgres-local-neon-prod-secret-manager`), or `claude plugin list` shows `laneconductor-node-postgres@laneconductor`",
-      "verified": "2026-11-20: ours (meller/laneconductor, version 0.1.0); every skill is in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers; advice, never orders; always-on cost about 120 to 620 tokens per pack (measured 2026-11-19)"
+      "verified": "2026-11-20: ours (laneconductor/laneconductor, version 0.1.0); every skill is in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers; advice, never orders; always-on cost about 120 to 620 tokens per pack (measured 2026-11-19)"
     },
     {
       "name": "laneconductor-gemini",
@@ -273,7 +273,7 @@
       "display": "LaneConductor Skills: Gemini",
       "source": {
         "marketplace": "laneconductor",
-        "add": "meller/laneconductor",
+        "add": "laneconductor/laneconductor",
         "plugin": "laneconductor-gemini"
       },
       "licence": "Elastic-2.0",
@@ -290,7 +290,7 @@
       ],
       "level": "helps",
       "install": [
-        "claude plugin marketplace add meller/laneconductor",
+        "claude plugin marketplace add laneconductor/laneconductor",
         "claude plugin install laneconductor-gemini@laneconductor"
       ],
       "skills": [
@@ -314,7 +314,7 @@
         }
       ],
       "detect": "one of its skills (`llm-through-tokentalos`) is in the session's skills list (it may show as `laneconductor-gemini:llm-through-tokentalos`), or `claude plugin list` shows `laneconductor-gemini@laneconductor`",
-      "verified": "2026-11-20: ours (meller/laneconductor, version 0.1.1); every skill is in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers; advice, never orders; always-on cost about 120 to 620 tokens per pack (measured 2026-11-19)"
+      "verified": "2026-11-20: ours (laneconductor/laneconductor, version 0.1.1); every skill is in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers; advice, never orders; always-on cost about 120 to 620 tokens per pack (measured 2026-11-19)"
     },
     {
       "name": "laneconductor-skill-from-code",
@@ -322,7 +322,7 @@
       "display": "LaneConductor Skills: Authoring",
       "source": {
         "marketplace": "laneconductor",
-        "add": "meller/laneconductor",
+        "add": "laneconductor/laneconductor",
         "plugin": "laneconductor-skill-from-code"
       },
       "licence": "Elastic-2.0",
@@ -337,7 +337,7 @@
       "stack": [],
       "level": "helps",
       "install": [
-        "claude plugin marketplace add meller/laneconductor",
+        "claude plugin marketplace add laneconductor/laneconductor",
         "claude plugin install laneconductor-skill-from-code@laneconductor"
       ],
       "skills": [
@@ -355,7 +355,7 @@
         }
       ],
       "detect": "one of its skills (`skill-from-code`) is in the session's skills list (it may show as `laneconductor-skill-from-code:skill-from-code`), or `claude plugin list` shows `laneconductor-skill-from-code@laneconductor`",
-      "verified": "2026-11-20: ours (meller/laneconductor, version 0.2.0); both skills are in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers"
+      "verified": "2026-11-20: ours (laneconductor/laneconductor, version 0.2.0); both skills are in skills/ and in the marketplace entry; Markdown and template files only, no hooks, scripts or servers"
     },
     {
       "name": "superpowers",

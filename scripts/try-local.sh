@@ -20,7 +20,7 @@
 # are the exceptions: the first warns about a name clash, the second finds what step 4 would disable).
 #
 # THE REAL MARKETPLACE IS NEVER TOUCHED. This repository's marketplace is named `laneconductor`, and you probably have a marketplace of that
-# name configured from GitHub (meller/laneconductor). So step 2 exports a COPY of this repository at HEAD (git archive) into a temp folder,
+# name configured from GitHub (laneconductor/laneconductor). So step 2 exports a COPY of this repository at HEAD (git archive) into a temp folder,
 # changes only the marketplace `name` in the copy's .claude-plugin/marketplace.json to `laneconductor-try`, and adds THAT folder as the
 # local marketplace; the plugins are installed as <plugin>@laneconductor-try. Uncommitted changes in this repository are not in the copy.
 # If a marketplace named laneconductor-try is already configured (from an earlier try), the script stops unless you pass --allow-name-clash.

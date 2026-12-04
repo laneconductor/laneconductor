@@ -3,7 +3,7 @@
 LaneConductor Deploy adds the deploy command to a LaneConductor project, whose plans are plain files in git (one folder per track
 under `conductor/tracks/`). It sets up, runs, checks and rolls back a deployment, and keeps a record of each run in git.
 
-Version 0.1.0. It is distributed from the marketplace `meller/laneconductor`. It is Markdown only: no script, hook, MCP server
+Version 0.1.0. It is distributed from the marketplace `laneconductor/laneconductor`. It is Markdown only: no script, hook, MCP server
 or package file, and it sends nothing anywhere. It has no dependency on the base plugin `laneconductor` or on the add-ons.
 
 ## What is in it
@@ -19,14 +19,14 @@ Before version 1.10.0 of the base plugin this command was `/laneconductor:deploy
 ## Install
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 ```
 
 ```bash
 claude plugin install laneconductor-deploy@laneconductor
 ```
 
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add meller/laneconductor` and `/plugin install laneconductor-deploy@laneconductor` instead (that opens the plugin's details for review).
+Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-deploy@laneconductor` instead (that opens the plugin's details for review).
 
 Add `--scope local` to install it for one project only, or `--scope user` for all. Update with
 `claude plugin marketplace update laneconductor`, then `claude plugin update laneconductor-deploy@laneconductor`.
@@ -35,8 +35,8 @@ Add `--scope local` to install it for one project only, or `--scope user` for al
 
 The command asks Claude to read your deploy configuration and the deploy records under `conductor/`, and to run the deploy commands
 you configured, under your normal Claude Code permission prompts. It never stores a secret, and it never deploys or rolls back
-without your yes. Privacy policy: https://github.com/meller/laneconductor/blob/main/docs/privacy.md
+without your yes. Privacy policy: https://github.com/laneconductor/laneconductor/blob/main/docs/privacy.md
 
 ## License and support
 
-Elastic License 2.0; see [LICENSE](LICENSE). Questions and bugs: https://github.com/meller/laneconductor/issues
+Elastic License 2.0; see [LICENSE](LICENSE). Questions and bugs: https://github.com/laneconductor/laneconductor/issues

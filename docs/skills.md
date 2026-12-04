@@ -6,7 +6,7 @@ Prisma in Functions, a Makefile for local runs, Postgres with a production secre
 database, and a process for adding more.
 
 Every skill was observed in the author's own projects with LaneConductor
-([github.com/meller/laneconductor](https://github.com/meller/laneconductor)). They are advice from
+([github.com/laneconductor/laneconductor](https://github.com/laneconductor/laneconductor)). They are advice from
 past projects, never orders: Claude may decide against one and says why. They name no private
 project, site, bucket, secret or repository; identifiers are placeholders such as `<shared-project>`,
 `<product>`, `<site>` and `<bucket>` that you fill in for your own setup.
@@ -100,7 +100,7 @@ cd skills-tools && npm test                     # the tools' own tests
   validated and, with `--ref-root <dir>`, resolved against a local checkout.
 - `gate.mjs` is the check to run before a skill is published. Besides secrets, emails and phone
   numbers it refuses local file system paths, GitHub repository URLs other than
-  `github.com/meller/laneconductor`, and 7 to 40 character hex strings that look like commit
+  `github.com/laneconductor/laneconductor`, and 7 to 40 character hex strings that look like commit
   hashes. Its deny list is `.homebrew-deny.local.txt` in the repository root: one private name per
   line, `#` comments. The file is gitignored and must never be committed; without it the gate
   refuses to run (or pass `--no-deny-list`, and it says names were not checked). Findings never

@@ -45,7 +45,7 @@ async function walk(dir, rel = '') {
 }
 
 // Structural rules that need no deny list: where a private repository, machine or commit would leak.
-const ALLOWED_REPO_URLS = ['github.com/meller/laneconductor'];
+const ALLOWED_REPO_URLS = ['github.com/laneconductor/laneconductor'];
 const PUBLIC_RULES = [
   { kind: 'local_path', detail: 'local file system path', re: /(?:^|[\s"'`(=:])(?:\/home\/|\/Users\/|~\/[A-Za-z])|[A-Za-z]:\\Users\\/g },
   {

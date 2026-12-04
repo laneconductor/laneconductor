@@ -106,13 +106,13 @@ test('each pack README names each of its skills with its frontmatter description
       const desc = skillDescription(fs.readFileSync(path.join(REPO, 'skills', s, 'SKILL.md'), 'utf8'), s);
       assert.ok(md.includes(desc), `${p.name}: README carries the description of ${s}`);
     }
-    assert.ok(md.includes('claude plugin marketplace add meller/laneconductor'));
+    assert.ok(md.includes('claude plugin marketplace add laneconductor/laneconductor'));
     assert.ok(md.includes(`claude plugin install ${p.name}@laneconductor`));
     assert.ok(md.includes('claude plugin marketplace update laneconductor'));
     assert.ok(md.includes(`claude plugin update ${p.name}@laneconductor`));
     assert.match(md, /one author's own conventions/);
     assert.match(md, /never orders/);
-    assert.ok(md.includes('https://github.com/meller/laneconductor/blob/main/docs/skills.md'));
+    assert.ok(md.includes('https://github.com/laneconductor/laneconductor/blob/main/docs/skills.md'));
     assert.match(md, /Elastic License 2\.0/);
     assert.ok(!claimsListing(md), `${p.name}: no claim about Anthropic's directory`);
     assert.ok(words(md) < 400, `${p.name}: ${words(md)} words`);

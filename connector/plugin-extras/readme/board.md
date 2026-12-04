@@ -4,7 +4,7 @@ LaneConductor Board is an optional add-on for LaneConductor, which keeps a proje
 track under `conductor/tracks/`). It builds the board: one private page that shows every track by lane, with a needs-attention
 list, which Claude publishes as a private artifact.
 
-Version {{VERSION}}. It is distributed from the marketplace `meller/laneconductor`, not from Anthropic's directory. It has no
+Version {{VERSION}}. It is distributed from the marketplace `laneconductor/laneconductor`, not from Anthropic's directory. It has no
 dependency on the base plugin or on the connector: it is one script and one page, and it works alone.
 
 {{PLUGIN_MAP}}
@@ -71,4 +71,4 @@ Claude Code and Cowork, on your own computer.
 
 ## License and support
 
-Elastic License 2.0; see [LICENSE](LICENSE). Privacy: {{PRIVACY_URL}}. Questions and bugs: https://github.com/meller/laneconductor/issues
+Elastic License 2.0; see [LICENSE](LICENSE). Privacy: {{PRIVACY_URL}}. Questions and bugs: https://github.com/laneconductor/laneconductor/issues

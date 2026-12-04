@@ -21,7 +21,7 @@ test('landing page: the Latest versions line starts hidden, has a placeholder fo
 });
 
 test('landing page: the line is filled from the generated versions file of the repository, only with plain version numbers, and a failed read leaves it hidden', () => {
-  assert.ok(page.includes("fetch('https://raw.githubusercontent.com/meller/laneconductor/main/docs/plugin-versions.json'"));
+  assert.ok(page.includes("fetch('https://raw.githubusercontent.com/laneconductor/laneconductor/main/docs/plugin-versions.json'"));
   assert.ok(/\^\[0-9\]\+\(\\\.\[0-9\]\+\)\*\$/.test(page), 'only digits and dots are written into the page');
   assert.ok(page.includes('textContent = x') && !/innerHTML\s*=\s*x/.test(page), 'text, never markup');
   assert.ok(page.includes('.catch(function () { /* the line stays hidden */ })'));

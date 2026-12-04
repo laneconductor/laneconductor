@@ -188,7 +188,7 @@ How the layers fit (a neutral core, a Claude adapter, and what another agent wou
 Decision (human, 2026-11-18, track AM-10128): Anthropic's plugin directory does not accept the all-in-one plugin. The portal's Validate
 (run 2026-11-18) blocks, for an organization that is not Verified, the local MCP server (`.mcp.json`), the `package.json` and lockfile,
 every script and `.mjs` file, config fields outside its allowed lists, and frontmatter keys such as `isolation` in the agents. So the
-product is three plugins from one generator, installed from the owner's marketplace (`meller/laneconductor`,
+product is three plugins from one generator, installed from the owner's marketplace (`laneconductor/laneconductor`,
 `.claude-plugin/marketplace.json` at the repo root, base first). Only the first is submitted to the directory (the owner submits):
 
 - `plugins/laneconductor`, the BASE (version 1.0.0): Markdown, JSON and one PNG only. The skill, every slash command
@@ -256,7 +256,7 @@ Install (HUMAN, from a Claude Code session; this edits your real settings, so it
 The full version in one line:
 
 ```bash
-claude plugin marketplace add meller/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
+claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
 ```
 
 Or one plugin at a time:

@@ -12,7 +12,7 @@ A skill pack for Claude Code, version 0.1.0, from the LaneConductor marketplace.
 ## Install
 
 ```
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 claude plugin install laneconductor-nodejs-frontend@laneconductor
 ```
 
@@ -25,8 +25,8 @@ claude plugin update laneconductor-nodejs-frontend@laneconductor
 
 ## Advice, never orders
 
-These skills are one author's own conventions and the incidents behind them, observed in the author's own projects with LaneConductor. Claude may decide against one and say why. Names such as `<shared-project>` or `<product>` are placeholders you fill in for your own setup. See [docs/skills.md](https://github.com/meller/laneconductor/blob/main/docs/skills.md) for the format and for attaching skills to lanes.
+These skills are one author's own conventions and the incidents behind them, observed in the author's own projects with LaneConductor. Claude may decide against one and say why. Names such as `<shared-project>` or `<product>` are placeholders you fill in for your own setup. See [docs/skills.md](https://github.com/laneconductor/laneconductor/blob/main/docs/skills.md) for the format and for attaching skills to lanes.
 
 ## License
 
-Elastic License 2.0; see [LICENSE](LICENSE). Privacy: https://github.com/meller/laneconductor/blob/main/docs/privacy.md. Questions and bugs: https://github.com/meller/laneconductor/issues
+Elastic License 2.0; see [LICENSE](LICENSE). Privacy: https://github.com/laneconductor/laneconductor/blob/main/docs/privacy.md. Questions and bugs: https://github.com/laneconductor/laneconductor/issues

@@ -41,14 +41,14 @@ use it; when it is missing, LaneConductor mentions it at most once per session, 
 {{ADDONS}}
 
 The full list of what each plugin provides, and which commands need which add-on, is in
-[docs/plugin-map.md](https://github.com/meller/laneconductor/blob/main/docs/plugin-map.md).
+[docs/plugin-map.md](https://github.com/laneconductor/laneconductor/blob/main/docs/plugin-map.md).
 
 ## Install
 
 In Claude Code:
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 ```
 
 ```bash
@@ -59,7 +59,7 @@ claude plugin install laneconductor@laneconductor
 
 Add `--scope local` to install it for one project only, or `--scope user` for all. Or use "Upload plugin"
 in Claude (desktop app or claude.ai: Customize, Plugins, Add) with `laneconductor-<version>.zip` from the Releases page of
-https://github.com/meller/laneconductor. Update with `claude plugin marketplace update laneconductor`, then
+https://github.com/laneconductor/laneconductor. Update with `claude plugin marketplace update laneconductor`, then
 `claude plugin update laneconductor@laneconductor`. If you keep a copy of the LaneConductor skill in your own project
 (`.claude/skills/laneconductor`) or in `~/.claude/skills`, remove it so the skill is not loaded twice.
 
@@ -95,4 +95,4 @@ In Claude Code, Cowork and claude.ai chat, where Claude edits the track files di
 
 ## License and support
 
-Elastic License 2.0; see [LICENSE](LICENSE). Questions and bugs: https://github.com/meller/laneconductor/issues
+Elastic License 2.0; see [LICENSE](LICENSE). Questions and bugs: https://github.com/laneconductor/laneconductor/issues

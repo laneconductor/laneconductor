@@ -10,7 +10,7 @@
 // THE THREE PLUGINS (decision of the human, 2026-11-18). Anthropic's plugin directory accepts only Markdown, text, JSON, YAML and a few
 // image types from a publisher that is not a Verified organization; its Validate report on the old all-in-one plugin blocked the local MCP
 // server (.mcp.json), package.json and the lockfile, every non-text file, the package.json `dependencies` field and the agent key
-// `isolation`. So the product is three plugins from one generator, installed from the owner's marketplace (meller/laneconductor); only
+// `isolation`. So the product is three plugins from one generator, installed from the owner's marketplace (laneconductor/laneconductor); only
 // the first is submitted to the directory:
 //
 //   base      plugins/laneconductor           Markdown, JSON and one PNG only: the skill (edited to work by editing the track files), every

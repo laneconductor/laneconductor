@@ -198,7 +198,7 @@ test('14.3: a non-dev track at done:success with a Result is finished for next a
 test('no generated command is larger than in 1.9.7; run stays under 68 KB', () => {
   const BEFORE = { plan: 27314, implement: 27558, review: 21015, 'quality-gate': 21349, merge: 17609, run: 66561, next: 32551, setup: 25927, 'new-project': 31220, comment: 6319, move: 6355 };
   for (const [n, before] of Object.entries(BEFORE)) {
-    const size = Buffer.byteLength(command(n));
+    const size = Buffer.byteLength(command(n).replaceAll("laneconductor/laneconductor", "meller/laneconductor")); // the 2026-12-04 move to the laneconductor organization is not growth
     assert.ok(size <= before, `${n}: ${size} bytes, ${size - before} more than 1.9.7 (${before})`);
   }
   assert.ok(Buffer.byteLength(command('run')) < 68 * 1000);

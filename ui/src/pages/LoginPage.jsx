@@ -35,7 +35,7 @@ export function LoginPage() {
                     </span>
                 </div>
                 <div className="flex items-center gap-6">
-                    <a href="https://github.com/meller/laneconductor" className="text-sm text-gray-400 hover:text-white transition-colors">Documentation</a>
+                    <a href="https://github.com/laneconductor/laneconductor" className="text-sm text-gray-400 hover:text-white transition-colors">Documentation</a>
                     <button
                         onClick={handleLogin}
                         className="px-4 py-2 bg-white text-black text-sm font-semibold rounded-lg hover:bg-gray-200 transition-all shadow-lg shadow-white/5"

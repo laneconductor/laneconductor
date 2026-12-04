@@ -4,7 +4,7 @@ LaneConductor Parallel is an optional add-on for LaneConductor, which keeps a pr
 track under `conductor/tracks/`). It lets several Claude sessions, people or sub-agents work on tracks at the same time without
 overwriting each other, each track in its own git worktree.
 
-Version {{VERSION}}. It is distributed from the marketplace `meller/laneconductor`, not from Anthropic's directory, and it has no
+Version {{VERSION}}. It is distributed from the marketplace `laneconductor/laneconductor`, not from Anthropic's directory, and it has no
 dependency on the base plugin: it works alone (its tools and the sub-agent), and best together with the base `laneconductor`.
 
 {{PLUGIN_MAP}}
@@ -68,4 +68,4 @@ Claude Code and Cowork, on your own computer. In claude.ai chat only skills load
 
 ## License and support
 
-Elastic License 2.0; see [LICENSE](LICENSE). Privacy: {{PRIVACY_URL}}. Questions and bugs: https://github.com/meller/laneconductor/issues
+Elastic License 2.0; see [LICENSE](LICENSE). Privacy: {{PRIVACY_URL}}. Questions and bugs: https://github.com/laneconductor/laneconductor/issues

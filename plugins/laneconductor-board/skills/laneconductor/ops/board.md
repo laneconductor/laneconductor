@@ -90,16 +90,16 @@ covers this repo's project only). If `generated_at` is more than an hour old, su
 
 The board page is built by a small script from the laneconductor-board add-on, which is optional and not part of this plugin. Without it,
 say that in a sentence or two, then show these commands as written. The person runs them; never run an install command yourself.
-It installs a script (a Node.js program, no packages) and its page on your computer, from the owner's marketplace (`meller/laneconductor`), not from Anthropic's directory. Do not look for another way to build the board, do not write the page by hand, and do not publish anything.
+It installs a script (a Node.js program, no packages) and its page on your computer, from the owner's marketplace (`laneconductor/laneconductor`), not from Anthropic's directory. Do not look for another way to build the board, do not write the page by hand, and do not publish anything.
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 ```
 
 ```bash
 claude plugin install laneconductor-board@laneconductor
 ```
 
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add meller/laneconductor` and `/plugin install laneconductor-board@laneconductor` instead (that opens the plugin's details for review).
+Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-board@laneconductor` instead (that opens the plugin's details for review).
 
-Everything else in LaneConductor works without it. More: https://github.com/meller/laneconductor
+Everything else in LaneConductor works without it. More: https://github.com/laneconductor/laneconductor

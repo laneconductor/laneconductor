@@ -46,7 +46,7 @@ test('gate refuses a local path, a foreign repo URL and a commit-like hash, neve
     `see ${'/ho' + 'me'}/someone/project for it`,
     `and https://${'git' + 'hub'}.com/someone/else for that`,
     `at commit ${hex} it worked`,
-    'but https://github.com/meller/laneconductor is allowed',
+    'but https://github.com/laneconductor/laneconductor is allowed',
   ].join('\n'));
   const f = await gateSkillDir(dir, []);
   assert.deepEqual(f.map((x) => x.kind).sort(), ['commit_hash', 'local_path', 'repo_url']);

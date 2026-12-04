@@ -57,7 +57,7 @@ LaneConductor is not a product tracker, and it is not a ticket-to-pull-request a
 You need [Claude Code](https://claude.ai/code) (or Cowork). The two add-ons also need Node.js 20 or newer (the connector and the board script are Node.js programs); the base plugin does not.
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 claude plugin install laneconductor@laneconductor
 ```
 
@@ -67,7 +67,7 @@ project. Then run `/reload-plugins` in your session.
 The full version in one line:
 
 ```bash
-claude plugin marketplace add meller/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
+claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
 ```
 
 Check that it loaded:
@@ -211,7 +211,7 @@ The suggestions come from a small public catalog, checked on 2026-11-18 (`connec
 
 | Source | Plugins in the catalog | Licence | Installs a program or a connection |
 | :--- | :--- | :--- | :--- |
-| `meller/laneconductor` | `laneconductor-parallel`, `laneconductor-board` | Elastic-2.0 | yes: `laneconductor-parallel`, `laneconductor-board` |
+| `laneconductor/laneconductor` | `laneconductor-parallel`, `laneconductor-board` | Elastic-2.0 | yes: `laneconductor-parallel`, `laneconductor-board` |
 | `anthropics/claude-plugins-official` | `superpowers`, `frontend-design`, `pr-review-toolkit`, `security-guidance`, `playwright`, `firebase` | MIT, Apache-2.0 | yes: `superpowers`, `security-guidance`, `playwright`, `firebase` |
 | `cloudflare/skills` | `cloudflare` | Apache-2.0 | yes: `cloudflare` |
 | `coreyhaines31/marketingskills` | `marketing-skills` | MIT | no, Markdown only |
@@ -221,7 +221,7 @@ Each plugin is installed from its own source with the platform's own install com
 
 ## Skill packs
 
-Besides the process, the marketplace `meller/laneconductor` carries six small skill packs: one author's own conventions and the incidents behind them, grouped by technology, so you install only the stack you use. They are Markdown only (skills and template files: no script, hook or MCP server), advice and never orders, and each works on its own, without the base plugin. The same skills live in this repository under `skills/<name>/SKILL.md`; the format and how to attach them to lanes are in [docs/skills.md](docs/skills.md).
+Besides the process, the marketplace `laneconductor/laneconductor` carries six small skill packs: one author's own conventions and the incidents behind them, grouped by technology, so you install only the stack you use. They are Markdown only (skills and template files: no script, hook or MCP server), advice and never orders, and each works on its own, without the base plugin. The same skills live in this repository under `skills/<name>/SKILL.md`; the format and how to attach them to lanes are in [docs/skills.md](docs/skills.md).
 
 | Pack | What it is for | Install |
 | :--- | :--- | :--- |
@@ -232,7 +232,7 @@ Besides the process, the marketplace `meller/laneconductor` carries six small sk
 | `laneconductor-skill-from-code` | Authoring: turn a pattern or a verified incident, shown by working code, into a new skill, and package your skills as a plugin ready for Anthropic's directory | `claude plugin install laneconductor-skill-from-code@laneconductor` |
 | `laneconductor-analytics-monitoring` | Google Analytics 4 behind a consent choice with Search Console ownership and a tested sitemap and robots.txt; production monitoring on Google Cloud as one script; structured and slow-query logs that alerts can count | `claude plugin install laneconductor-analytics-monitoring@laneconductor` |
 
-Add the marketplace first with `claude plugin marketplace add meller/laneconductor`. Each pack's page lists its skills; `docs/plugin-map.md` lists them all.
+Add the marketplace first with `claude plugin marketplace add laneconductor/laneconductor`. Each pack's page lists its skills; `docs/plugin-map.md` lists them all.
 
 ## The experimental tier
 
@@ -265,7 +265,7 @@ commands; they are not documented here. Use that tag if you want to run it.
 
 ## Contributing
 
-Questions, ideas and "this worked for me" go to [GitHub Discussions](https://github.com/meller/laneconductor/discussions); bugs go to issues. For a code or docs change, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Questions, ideas and "this worked for me" go to [GitHub Discussions](https://github.com/laneconductor/laneconductor/discussions); bugs go to issues. For a code or docs change, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

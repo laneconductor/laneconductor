@@ -30,8 +30,8 @@ test('the two lines are built only from catalog names and the marketplace, as ex
   assert.equal(FULL_INSTALL, [marketplaceAdd, install('laneconductor'), install('laneconductor-board'), install('laneconductor-parallel')].join(' && '));
   assert.equal(ADDONS_INSTALL, [marketplaceAdd, install('laneconductor-board'), install('laneconductor-parallel')].join(' && '));
   // the literal text of the owner decision
-  assert.equal(FULL_INSTALL, 'claude plugin marketplace add meller/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor');
-  assert.equal(ADDONS_INSTALL, 'claude plugin marketplace add meller/laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor');
+  assert.equal(FULL_INSTALL, 'claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor');
+  assert.equal(ADDONS_INSTALL, 'claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor');
   for (const line of [FULL_INSTALL, ADDONS_INSTALL]) {
     const segments = line.split(' && ');
     assert.equal(segments.filter((s) => s.startsWith('claude plugin marketplace add ')).length, 1, 'one marketplace add');
@@ -42,7 +42,7 @@ test('the two lines are built only from catalog names and the marketplace, as ex
     }
   }
   // derived, not typed: the line follows the names it is given
-  assert.equal(oneLineInstall(['laneconductor-board']), 'claude plugin marketplace add meller/laneconductor && claude plugin install laneconductor-board@laneconductor');
+  assert.equal(oneLineInstall(['laneconductor-board']), 'claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor-board@laneconductor');
 });
 
 test('the shared setup/next block carries addons_install alone in its own bash fence, introduced by one sentence, and never as a command to run', () => {

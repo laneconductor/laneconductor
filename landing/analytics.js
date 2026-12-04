@@ -113,8 +113,10 @@
     try { url = new URL(a.href, win.location.href); } catch (e) { return ''; }
     var host = url.hostname.replace(/^www\./, '').toLowerCase();
     var path = url.pathname.toLowerCase();
-    if (host === 'github.com' && path.indexOf('/meller/laneconductor/blob/main/docs/why-laneconductor.md') === 0) return 'comparison_click';
-    if (host === 'github.com' && (path === '/meller/laneconductor' || path.indexOf('/meller/laneconductor/') === 0)) return 'github_click';
+    // The repository moved to the laneconductor organization on 2026-12-04; links to the old owner (redirected by GitHub) still count.
+    var repo = path.replace(/^\/meller\/laneconductor(?=\/|$)/, '/laneconductor/laneconductor');
+    if (host === 'github.com' && repo.indexOf('/laneconductor/laneconductor/blob/main/docs/why-laneconductor.md') === 0) return 'comparison_click';
+    if (host === 'github.com' && (repo === '/laneconductor/laneconductor' || repo.indexOf('/laneconductor/laneconductor/') === 0)) return 'github_click';
     var raw = String(a.getAttribute('href') || '');
     var sameSite = host === 'laneconductor.com' || host === String(win.location.hostname || '').replace(/^www\./, '').toLowerCase();
     if (sameSite && path === '/wiki.html' && raw.charAt(0) !== '#') return 'wiki_click'; // not a same-page #anchor
