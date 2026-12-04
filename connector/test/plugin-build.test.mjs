@@ -165,7 +165,9 @@ test('listing: each README has its words, LICENSE, the install commands (one per
     assert.ok(!/laneconductor-(plus|extended|connector|lite)/.test(readme), `${profile}: names a plugin that does not exist`);
   }
   const base = norm(fs.readFileSync(path.join(BASE, 'README.md'), 'utf8'));
-  for (const must of ['claude plugin install laneconductor-parallel@laneconductor', 'claude plugin install laneconductor-board@laneconductor', 'markdown only', 'makes no network requests', 'installs nothing', 'runs no scripts', 'plan-reviewer', '--scope local', '--scope user', 'upload plugin', 'remove it so the skill is not loaded twice']) {
+  // the parallel add-on adds an MCP server: the base README names it and links its page, with no install command (Anthropic's directory rule)
+  assert.ok(!base.includes('claude plugin install laneconductor-parallel@') && base.includes('`laneconductor-parallel` is a separate plugin'), 'base README: parallel is named, with no install command');
+  for (const must of ['claude plugin install laneconductor-board@laneconductor', 'markdown only', 'makes no network requests', 'installs nothing', 'runs no scripts', 'plan-reviewer', '--scope local', '--scope user', 'upload plugin', 'remove it so the skill is not loaded twice']) {
     assert.ok(base.includes(must), `base README must mention ${must}`);
   }
   const parallel = norm(fs.readFileSync(path.join(PARALLEL, 'README.md'), 'utf8'));

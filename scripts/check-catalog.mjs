@@ -54,6 +54,10 @@ export function checkEntry(e, vocab) {
   if (e.level !== undefined && !LEVELS.includes(e.level)) bad(`unknown level \`${e.level}\` (one of ${LEVELS.join(', ')})`);
   if ('installs_code' in e && typeof e.installs_code !== 'boolean') bad('`installs_code` must be true or false');
   if (e.installs_code === true && !e.installs) bad('`installs_code` is true, so `installs` must say what it installs');
+  // An MCP server is code: the base names such a plugin but shows no install command for it (Anthropic's directory rule).
+  if ('adds_mcp_server' in e && typeof e.adds_mcp_server !== 'boolean') bad('`adds_mcp_server` must be true or false');
+  if (e.adds_mcp_server === true && e.installs_code !== true) bad('`adds_mcp_server` is true, so `installs_code` must be true');
+  if (e.installs_code === true && e.adds_mcp_server !== true && /\bMCP\b/.test(String(e.installs ?? ''))) bad('`installs` names an MCP server, so `adds_mcp_server` must be true');
   for (const f of ['why', 'licence', 'detect', 'verified', 'display']) if (e[f] !== undefined && typeof e[f] !== 'string') bad(`\`${f}\` must be a string`);
   if (typeof e.why === 'string' && (e.why.includes('\n') || e.why.length > 300)) bad('`why` must be one line of at most 300 characters');
   for (const f of ['lanes', 'types', 'stack']) {

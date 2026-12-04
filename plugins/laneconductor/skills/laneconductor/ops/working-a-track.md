@@ -37,4 +37,4 @@ Show the agent and one-line prompt first; typing the command is the yes, and "do
 
 Without the add-on, work the lane in this session, or by hand in a worktree: `git worktree add .worktrees/track-N -b track-N`,
 a separate session started in that folder, one track per worktree, and never `git add -A` there. Say what the add-on adds
-(isolated sub-agents, safe shared state) only if the person asks for parallel work; the commands are in [../ADD-ONS.md](../ADD-ONS.md).
+(isolated sub-agents, safe shared state) only if the person asks for parallel work; how to get it is in [../ADD-ONS.md](../ADD-ONS.md).

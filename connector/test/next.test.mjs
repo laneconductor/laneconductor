@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { REPO, RELS, NAMES, buildPlugin, diffAgainstDisk, setupRecommendBlock, frontDoorBlock, RECOMMEND_MARKER, ADDONS, NEXT_JOURNEY, shippedSkill } from '../../scripts/build-plugin.mjs';
-import { ADDONS_INSTALL, STARTER, installCommands } from '../../scripts/plugin-texts.mjs';
+import { ADDONS_INSTALL, BASE_ADDONS_INSTALL, STARTER, installCommands } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS, GROUPS, helpText, helpLines, fillProcedure } from '../src/commands.mjs';
 import { buildInstructions } from '../src/instructions.mjs';
 import { buildFixture, FIXTURES, RANKING } from './helpers/next-fixtures.mjs';
@@ -235,9 +235,14 @@ test('TC-11, TC-12: the recommendation block in ops/next.md is the setup block f
   assert.ok(NEXT_MD.includes(RECOMMEND_MARKER), 'the source holds the marker, not the text');
   for (const e of ADDONS) assert.ok(!NEXT_MD.includes(e.name), `the source ops/next.md names no add-on by hand (${e.name})`);
   const fences = [...text0.matchAll(/```bash\n([^\n]+)\n```/g)].map((m) => m[1]);
-  assert.ok(fences.includes(ADDONS_INSTALL), 'the one-line install of both add-ons is in its own fence, in the first-track card of the same file');
-  assert.equal(fences.filter((f) => f === ADDONS_INSTALL).length, 1, 'written once: the front door points at it');
-  assert.ok(ADDONS.every((e) => installCommands(e.name).every((c) => block.includes(`\`${c}\``))), 'each add-on line carries its commands in inline code');
+  // the base's one line leaves out an add-on that adds an MCP server (Anthropic's directory rule): with the board alone left, it is the board's line
+  assert.ok(!fences.includes(ADDONS_INSTALL), 'the base carries no one line with an add-on that adds an MCP server');
+  assert.ok(fences.includes(BASE_ADDONS_INSTALL), 'the base one-line install is in its own fence');
+  assert.equal(fences.filter((f) => f === BASE_ADDONS_INSTALL).length, 1, 'written once');
+  for (const e of ADDONS) {
+    if (e.adds_mcp_server) assert.ok(!block.includes(installCommands(e.name).at(-1)) && block.includes(`- \`${e.name}\``) && block.includes('No command here'), `${e.name} is named with no command`);
+    else assert.ok(installCommands(e.name).every((c) => block.includes(`\`${c}\``)), `${e.name}: its line carries its commands in inline code`);
+  }
 });
 
 test('TC-14, TC-15: the habits carry the two edits; the server instructions point to next and stay under the limit', () => {

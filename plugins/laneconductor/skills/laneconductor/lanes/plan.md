@@ -178,8 +178,8 @@ Candidates for the `plan` lane (stack tags: ui, dashboard):
 - `frontend-design` (prerequisite; stack ui): skills frontend-design. Markdown only. `claude plugin install frontend-design@claude-plugins-official`
 - `marketing-skills` (prerequisite; Type marketing/sales): skills content-strategy, launch (was launch-strategy), prospecting, revops, analytics (was analytics-tracking), ab-testing (was ab-test-setup). Markdown only. `claude plugin marketplace add coreyhaines31/marketingskills`, `claude plugin install marketing-skills@marketingskills`
 - `superpowers`: skills brainstorming, writing-plans. Installs a session-start hook script, plus Markdown skills. `claude plugin install superpowers@claude-plugins-official`
-- `customer-support` (Type support): skills ticket-triage, customer-research. Installs connections to hosted services (Slack, Intercom and more), plus skills. `claude plugin marketplace add anthropics/knowledge-work-plugins`, `claude plugin install customer-support@knowledge-work-plugins`
-- `data` (stack dashboard): skills build-dashboard, data-visualization. Installs connections to hosted data services, plus skills. `claude plugin marketplace add anthropics/knowledge-work-plugins`, `claude plugin install data@knowledge-work-plugins`
+- `customer-support` (Type support): skills ticket-triage, customer-research. Installs connections to hosted services (Slack, Intercom and more), plus skills. No command here (it adds an MCP server); get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
+- `data` (stack dashboard): skills build-dashboard, data-visualization. Installs connections to hosted data services, plus skills. No command here (it adds an MCP server); get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
 
 ## Skills that help here
 

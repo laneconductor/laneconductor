@@ -25,8 +25,11 @@ const LANE_FILES = { brainstorm: 'lanes/brainstorm.md', plan: 'lanes/plan.md', i
 const blockOf = (text, lane) => text.slice(text.indexOf(`Candidates for the \`${lane}\` lane`));
 const has = (text, ...names) => names.forEach((n) => assert.ok(text.includes(n), `names ${n}`));
 // A lane guide lists the stack skill packs as one line that names each (`name` (stack ...)), so a pack is found on that line too.
-const lineOf = (text, name) => text.split('\n').find((l) => l.includes('`claude plugin ') && (l.startsWith(`- \`${name}\``) || (l.startsWith('- `laneconductor-') && l.includes(`\`${name}\` (stack `))));
+// An entry that adds an MCP server has no command in the base's text (Anthropic's directory rule): its line says "No command here" instead.
+const lineOf = (text, name) => text.split('\n').find((l) => (l.includes('`claude plugin ') || l.includes('No command here')) && (l.startsWith(`- \`${name}\``) || (l.startsWith('- `laneconductor-') && l.includes(`\`${name}\` (stack `))));
 const cmds = (e) => e.install.map((c) => `\`${c}\``).join(', ');
+/** How a base line ends: the commands, or for an entry that adds an MCP server where it comes from and no command. */
+const endsAsInBase = (line, e) => (e.adds_mcp_server ? line.includes(' No command here') && line.endsWith('.') && !/claude plugin|\/plugin /.test(line) : line.endsWith(cmds(e)));
 
 test('the command: suggest-skills is in the catalog, in the first group next to next, with the plain description and the example phrase; the base ships it with its whole procedure', () => {
   const cmd = COMMANDS.find((c) => c.name === 'suggest-skills');
@@ -84,7 +87,8 @@ test('TC-4 plain text: one or two sentences, each command alone in its own bash 
   assert.match(SHORT_RULE, /each install command alone in its own bash block, no leading `\$`/);
   for (const e of RECOMMENDED) {
     const line = entryLine(e);
-    assert.ok(line.endsWith(cmds(e)), `${e.name}: the commands close its line, in inline code`);
+    assert.ok(endsAsInBase(line, e), `${e.name}: the commands close its line, in inline code (or, for an MCP server, where it comes from)`);
+    assert.ok(entryLine(e, { mcpInstall: true }).endsWith(cmds(e)), `${e.name}: the add-ons' copy keeps the commands`);
     assert.ok(e.install.every((c) => !c.startsWith('$') && c.startsWith('claude plugin ')));
     assert.ok(!line.includes('```'), `${e.name}: no fence in a candidate line`);
   }
@@ -194,7 +198,7 @@ test('the hooks: every lane guide has "Offer a missing skill" before "Skills tha
     const text = skillFile(rel);
     if (lane === 'deploy') {
       assert.match(text, /Before step 1, offer the stack's deploy pack if it is missing/);
-      assert.ok(text.includes(laneOfferBlock('deploy')));
+      assert.ok(text.includes(laneOfferBlock('deploy', { mcpInstall: true })), 'the deploy plugin keeps every command');
       continue;
     }
     const at = text.indexOf('## Offer a missing skill');
@@ -217,7 +221,7 @@ test('TC-13 the add-ons are ordinary entries: the same line, offered in the lane
   for (const e of [ADDONS[0], ADDONS[1], third]) {
     const line = entryLine(e, { full: true });
     assert.ok(line.startsWith(`- \`${e.name}\``), `${e.name}: the same line`);
-    assert.ok(line.includes(`: ${e.why}`) && line.includes(`Installs ${e.installs}.`) && line.endsWith(cmds(e)), `${e.name}: why, what it installs, its commands`);
+    assert.ok(line.includes(`: ${e.why}`) && line.includes(`Installs ${e.installs}.`) && endsAsInBase(line, e), `${e.name}: why, what it installs, its commands (none for an MCP server)`);
   }
   const catalogText = skillFile('ops/suggest-skills.md');
   for (const e of ADDONS) {

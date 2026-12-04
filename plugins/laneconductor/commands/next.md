@@ -207,15 +207,15 @@ project and are not installed. Show them; never run an install. One installed, a
 
 The board is also named when it is installed. At the explain level in S02 and S03 add one sentence, once: the board add-on opens the whole project as a board, and its What's next button shows the same step as `/laneconductor:next`. The loop: open the board, copy the step, run it here, refresh.
 
-Show each entry's commands alone in its own bash block (no leading `$`), then the reload step (`/reload-plugins`), and say plainly what it installs.
+Show each entry's commands alone in its own bash block (no leading `$`), then the reload step (`/reload-plugins`), and say plainly what it installs. An entry with "no command here" adds an MCP server: name it, say what it adds and where it comes from, and show no command.
 
-- `laneconductor-parallel`: parallel work: sub-agents per track in worktrees, conflict-checked track writes. Installs an MCP server (a Node.js program) and a scaffold script. It counts as installed when its connector tools are among your tools, or its agent `laneconductor-parallel:track-runner` is listed. Mention only when several sessions, people or sub-agents write the same tracks, or overwrites are a worry. `claude plugin marketplace add laneconductor/laneconductor`, `claude plugin install laneconductor-parallel@laneconductor`
+- `laneconductor-parallel`: parallel work: sub-agents per track in worktrees, conflict-checked track writes. Installs an MCP server (a Node.js program) and a scaffold script. It counts as installed when its connector tools are among your tools, or its agent `laneconductor-parallel:track-runner` is listed. Mention only when several sessions, people or sub-agents write the same tracks, or overwrites are a worry. No command here; install steps on its own page: <https://github.com/laneconductor/laneconductor>.
 - `laneconductor-board` (Type dev/marketing/sales/support): the board: one private page of every track by lane. Installs a script (a Node.js program, no packages) and its page. It has no tool or agent to look for, and its files are outside the project: offer it once, as an option that can be ignored if it is installed already. Mention only when the person asks for a board or dashboard (`/laneconductor:board`, `/laneconductor:board refresh`). `claude plugin marketplace add laneconductor/laneconductor`, `claude plugin install laneconductor-board@laneconductor`
 
-When BOTH add-ons are missing and you offer both, show the "one line" of the first-track card above instead of two blocks, then the reload step.
+When you offer `laneconductor-board`, you may show its commands as one line instead:
 
 ```bash
-claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
+claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor-board@laneconductor
 ```
 
 ## A skill tip

@@ -9,7 +9,9 @@ import { STARTER, offerOrder } from '../../scripts/plugin-texts.mjs';
 
 const BASE = path.join(REPO, RELS.base, 'skills/laneconductor');
 const read = (rel) => fs.readFileSync(path.join(BASE, rel), 'utf8');
-import { ADDONS_INSTALL } from '../../scripts/plugin-texts.mjs';
+import { BASE_BUNDLES, BASE_ADDONS_INSTALL } from '../../scripts/plugin-texts.mjs';
+// The base's one line leaves out an add-on that adds an MCP server (Anthropic's directory rule); with one add-on left there is no combined fence.
+const BASE_FENCES = BASE_BUNDLES.addons_install.length >= 2 ? [BASE_ADDONS_INSTALL] : [];
 const bashFences = (text) => [...text.matchAll(/```bash\n([\s\S]*?)\n```/g)].map((m) => m[1]);
 
 test('TC-15 every starter-set candidate has a one-line setup_fit of 10 to 200 characters', () => {
@@ -19,23 +21,27 @@ test('TC-15 every starter-set candidate has a one-line setup_fit of 10 to 200 ch
 });
 
 test('TC-16 the generated block in new-project.md names exactly the starter candidates, one line each with its commands in inline code (Claude shows each alone in its own bash block), and the one-line add-ons install in its own fence', () => {
-  const expected = [ADDONS_INSTALL]; // the one-line install of both add-ons is the one fence (AM-10128)
+  const expected = BASE_FENCES; // the one-line install of both add-ons is the one fence (AM-10128), when both are in the base's bundle
   for (const rel of ['ops/new-project.md']) { // release 1.9.5: setup.md holds no starter set
     const text = read(rel);
     assert.ok(!text.includes(RECOMMEND_MARKER), `${rel}: the marker is replaced`);
-    assert.deepEqual(bashFences(text), expected, `${rel}: one fence, the add-ons line`);
+    assert.deepEqual(bashFences(text), expected, `${rel}: at most one fence, the add-ons line`);
     assert.ok(text.includes(setupRecommendBlock()), `${rel}: holds the generated block`);
     assert.ok(text.includes(`then the reload step`) && text.includes(`\`${RELOAD_COMMAND}\``), `${rel}: the reload step`);
     const order = offerOrder(STARTER).map((e) => e.name);
     const lines = text.split('\n').filter((l) => /^- `[a-z0-9-]+`/.test(l));
     assert.deepEqual(lines.map((l) => l.match(/^- `([a-z0-9-]+)`/)[1]), order, `${rel}: one line per starter candidate, in offer order`);
-    for (const e of STARTER) assert.ok(lines.find((l) => l.startsWith(`- \`${e.name}\``)).includes(installCommands(e).map((c) => `\`${c}\``).join(', ')), `${rel}: ${e.name} carries its commands`);
+    for (const e of STARTER) {
+      const line = lines.find((l) => l.startsWith(`- \`${e.name}\``));
+      if (e.adds_mcp_server) assert.ok(line.includes('No command here') && !line.includes(installCommands(e).at(-1)), `${rel}: ${e.name} is named with no command (it adds an MCP server)`);
+      else assert.ok(line.includes(installCommands(e).map((c) => `\`${c}\``).join(', ')), `${rel}: ${e.name} carries its commands`);
+    }
   }
   const market = JSON.parse(fs.readFileSync(path.join(REPO, '.claude-plugin/marketplace.json'), 'utf8'));
   const own = new Set(ADDONS.map((e) => e.name));
   for (const e of STARTER) {
     const c = `claude plugin install ${e.source.plugin}@${e.source.marketplace}`;
-    assert.ok(read('ops/new-project.md').includes(`\`${c}\``), `${c} is shown`);
+    assert.equal(read('ops/new-project.md').includes(c), !e.adds_mcp_server, `${c} is shown unless the plugin adds an MCP server`);
     if (own.has(e.name)) assert.ok(c.endsWith(`@${market.name}`), c);
   }
 });
@@ -83,7 +89,7 @@ test('TC-21 the block is built from the catalog: a fake skillpack entry gets its
   const text = setupRecommendBlock([...STARTER, fake]);
   assert.ok(text.includes('- `fake-skillpack`') && text.includes('It fits when the project has fake needs of some kind.'));
   assert.ok(text.includes('`claude plugin marketplace add someone/fake`, `claude plugin install fake-skillpack@fakemarket`'));
-  assert.deepEqual(bashFences(text), [ADDONS_INSTALL]);
+  assert.deepEqual(bashFences(text), BASE_FENCES);
 });
 
 test('ADD-ONS.md prints each entry\'s setup_fit, and the setup command points at the step', () => {

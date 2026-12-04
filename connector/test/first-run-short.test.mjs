@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, RELS, shippedSkill } from '../../scripts/build-plugin.mjs';
-import { BASE_PROCEDURES, ADDONS_INSTALL } from '../../scripts/plugin-texts.mjs';
+import { BASE_PROCEDURES, ADDONS_INSTALL, BASE_ADDONS_INSTALL } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS } from '../src/commands.mjs';
 import { resolveLevel } from '../src/next.mjs';
 
@@ -285,7 +285,7 @@ test('the S04 board line is always the board command: it checks for its add-on i
   assert.doesNotMatch(TRACK_CARD, /claude plugin install/, 'the source names no install command by hand');
   assert.doesNotMatch(TRACK_CARD, /run this yourself, then `\/reload-plugins`/, 'no install line on the card');
   const shipped = section(cmd('next'), 'The first-track card');
-  assert.ok(!shipped.includes(ADDONS_INSTALL), 'the shipped card carries no add-on install line');
+  assert.ok(!shipped.includes(ADDONS_INSTALL) && !shipped.includes(BASE_ADDONS_INSTALL), 'the shipped card carries no add-on install line (the base one line sits in the front door)');
   assert.ok(!shipped.includes('<!-- generated'), 'no marker is left');
 });
 

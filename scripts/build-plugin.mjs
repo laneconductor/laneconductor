@@ -275,8 +275,8 @@ export const MOVED_FILES = Object.values(MOVED_SKILL_FILES).flat();
  * The skill as the plugins ship it, keyed by path inside the skill: every file of the source (without legacy/) with its edits applied,
  * SKILL.md with Habits appended, and the generated ADD-ONS.md. The base ships all but MOVED_FILES; the add-ons take their own from here.
  */
-export function shippedSkill(repo = REPO) {
-  const edits = skillEdits();
+export function shippedSkill(repo = REPO, { mcpInstall = false } = {}) {
+  const edits = skillEdits({ mcpInstall }); // the base's text by default; the add-ons' copies keep the commands of plugins that add an MCP server
   const out = new Map();
   for (const r of walk(path.join(repo, SKILL_SRC))) {
     if (SKILL_EXCLUDE_DIRS.some((d) => r.startsWith(`${d}/`))) continue;
@@ -294,7 +294,7 @@ const skillReader = (skill) => (r) => { if (!skill.has(r)) throw new Error(`no s
 
 /** An add-on's commands (rendered as the base renders its own, carrying the skill text they use) and the skill files that moved with them. */
 function addMovedCommands(c, repo, profile) {
-  const skill = shippedSkill(repo);
+  const skill = shippedSkill(repo, { mcpInstall: true }); // an add-on's own text may show every install command
   for (const r of MOVED_SKILL_FILES[profile] ?? []) c.add(`skills/laneconductor/${r}`, skill.get(r));
   for (const cmd of commandsOf(profile)) c.add(`commands/${cmd.name}.md`, renderBaseCommand(cmd, skillReader(skill)));
 }
@@ -536,7 +536,7 @@ function buildEverything(repo) {
   const common = { PRIVACY_URL, ADDONS: addonsReadmeBlock(), FULL_INSTALL: fullInstallBlock(), NEXT_JOURNEY, SKILL_ADVISOR: skillAdvisorReadmeBlock() };
   for (const p of PROFILES) {
     const own = RECOMMENDED.find((e) => e.name === NAMES[p]);
-    const vars = { ...common, PLUGIN_MAP: shortMap(facts, p), VERSION: pluginVersion(p, repo), INSTALL_SELF: own ? installBlock(p) : '', SELF_NOTE: own ? installsNote(p) : '' };
+    const vars = { ...common, ...(p === 'base' ? { FULL_INSTALL: fullInstallBlock({ base: true }) } : {}), PLUGIN_MAP: shortMap(facts, p), VERSION: pluginVersion(p, repo), INSTALL_SELF: own ? installBlock(p) : '', SELF_NOTE: own ? installsNote(p) : '' };
     built[p].add('README.md', fill(fs.readFileSync(path.join(repo, README_SRC, `${p}.md`), 'utf8'), vars));
   }
   return { plugins: Object.fromEntries(PROFILES.map((p) => [p, built[p].files])), facts, map: buildPluginMap(facts) };
