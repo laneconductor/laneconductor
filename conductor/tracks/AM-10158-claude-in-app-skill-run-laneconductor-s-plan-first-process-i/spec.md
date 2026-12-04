@@ -61,7 +61,7 @@ From the research for this plan (official help pages and docs; the owner's mento
 
 ## Open questions
 
-1. The name: `laneconductor-app` (working name), or another. The folder name, `name` and the artifact title follow it. (Owner.)
-2. Is one stdlib Python script in the package acceptable, or must it be Markdown and a static page only? Without the script the hand-off is file-by-file downloads. (Owner.)
-3. The directory route for this package depends on AM-10148's route (the appeal on the name hold, or the `laneconductor` organization).
+1. ~~The name~~ Decided 2026-12-04 (owner): `laneconductor-app`. The folder name, `name` and the artifact title follow it.
+2. ~~Python script~~ Decided 2026-12-04 (owner): yes, one stdlib Python script (`scripts/export_conductor.py`) for the hand-off ZIP; file-by-file downloads stay the fallback.
+3. The directory route: the repository is now `laneconductor/laneconductor` (2026-12-04). The directory policy refuses plugin text that tells the user to install a plugin running an MCP server the submitted plugin does not declare (finding on the base, 2026-12-04): this package names the Claude Code plugins but never prints the install commands of `laneconductor-parallel`; the hand-off steps name the base plugin only, with its directory or marketplace install line.
 4. Not yet checked in the app (Phase 1): an artifact published from a chat with a skill-bundled page; the ZIP download of a file made in the sandbox; which description limit the upload enforces.
