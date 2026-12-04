@@ -4,7 +4,7 @@ LaneConductor teaches Claude a plan-first way of working on a project whose plan
 under `conductor/tracks/`, holding `index.md` (state markers), `spec.md`, `plan.md`, `test.md` and `conversation.md`. It covers how
 to plan, implement, review, quality-gate and merge a track, and how to set LaneConductor up in a new project.
 
-Version 1.10.0.
+Version 1.10.1.
 
 ## Getting started
 
@@ -54,15 +54,7 @@ use it; when it is missing, LaneConductor mentions it at most once per session, 
 
 Parallel work: sub-agents per track in worktrees, conflict-checked track writes. It installs an MCP server (a Node.js program) and a scaffold script on your computer, from the owner's marketplace (`laneconductor/laneconductor`), not from Anthropic's directory.
 
-```bash
-claude plugin marketplace add laneconductor/laneconductor
-```
-
-```bash
-claude plugin install laneconductor-parallel@laneconductor
-```
-
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-parallel@laneconductor` instead (that opens the plugin's details for review).
+`laneconductor-parallel` is a separate plugin from the LaneConductor marketplace that adds an MCP server (a Node.js program) and a scaffold script; its own page has the install steps: <https://github.com/laneconductor/laneconductor>.
 
 ### `laneconductor-board`
 
@@ -93,10 +85,10 @@ claude plugin marketplace add laneconductor/laneconductor
 claude plugin install laneconductor@laneconductor
 ```
 
-The full version in one line:
+The base and `laneconductor-board` in one line:
 
 ```bash
-claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
+claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor
 ```
 
 Add `--scope local` to install it for one project only, or `--scope user` for all. Or use "Upload plugin"

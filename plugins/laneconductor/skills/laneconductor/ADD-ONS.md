@@ -14,15 +14,7 @@ Parallel work: sub-agents per track in worktrees, conflict-checked track writes.
 - **Relevant when**: several sessions, people or sub-agents write the same tracks, or overwrites are a worry; or the person mentions worktrees or running tracks in parallel; or the person asks for automatic commits, a privacy scan or a health report.
 - **Offered at setup when**: the git history shows several authors, the project has CI files or several services, or the person wants tracks worked in parallel or by sub-agents.
 
-```bash
-claude plugin marketplace add laneconductor/laneconductor
-```
-
-```bash
-claude plugin install laneconductor-parallel@laneconductor
-```
-
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-parallel@laneconductor` instead (that opens the plugin's details for review).
+`laneconductor-parallel` is a separate plugin from the LaneConductor marketplace that adds an MCP server (a Node.js program) and a scaffold script; its own page has the install steps: <https://github.com/laneconductor/laneconductor>.
 
 ## laneconductor-board
 
@@ -46,7 +38,7 @@ Then run `/reload-plugins` in the session. Inside a session you can type `/plugi
 
 ## Rules
 
-- The person runs the commands above, in their own terminal or session. NEVER run an install command yourself.
+- The person runs the commands above, in their own terminal or session. NEVER run an install command yourself. An add-on that adds an MCP server has no command here: give the link to its own page.
 - After installing, the person types `/reload-plugins`; a running session keeps the connector version it started with, so restart it
   after an update.
 - Track files written with or without an add-on are the same files: nothing in `conductor/` needs to change.

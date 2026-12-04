@@ -7,7 +7,7 @@ Implement track `$ARGUMENTS`. The procedure is the implement lane guide (skill f
 This command carries the skill text it uses, at the end under "Reference". Do not Glob or Read the plugin's install folder (`~/.claude/plugins/...`) to carry it out: that folder is outside the project, and a read there raises a permission question or is denied. The skill file paths named in the command are references only.
 
 1. Find the track's folder under `conductor/tracks/` (Glob `conductor/tracks/*<number>*/`; both naming conventions exist, see "Finding a track" in the skill index) and read its `index.md`, `spec.md`, `plan.md`, `test.md` and `conversation.md`. Read the lane guide too. Read where a lane sends a finished track from `conductor/workflow.json` with the grammar of the skill file `ops/lanes-and-statuses.md` (a bare target is `queue` for another lane and `success` or `failure` for the same lane; a bare `done` is `done:queue`); never guess it from the raw file.
-2. If `**Type**` is not `dev` (marketing, sales, support, other) the track has no code: recommend no sub-agent and no worktree, ask no question about one, and do the lane in this session. A code track: if the sub-agent `laneconductor-parallel:track-runner` is listed (the add-on is installed): DISPATCH it now (typing this command is my yes): one sub-agent per track, each in its own worktree, off the primary checkout and without collisions; independent phases of one track may each get their own, dependent ones run in order. Show the dispatch first, with this prompt: "Work track N through its implement lane: read the lane guide, follow plan.md, commit in your worktree, report commits and test results; do not merge or push." If I say to do the lane here, do it yourself. If it is not listed: do the lane in this session following the guide. If I ask for parallel work or for isolation, explain the by-hand way (`git worktree add .worktrees/track-<number> -b track-<number>`, a separate session started in that folder, one track per worktree) and, once, what the laneconductor-parallel add-on adds (parallel work: sub-agents per track in worktrees, conflict-checked track writes; It installs an MCP server (a Node.js program) and a scaffold script on your computer, from the owner's marketplace (`laneconductor/laneconductor`), not from Anthropic's directory. Show its install commands as written, from "The add-on's install commands" in the Reference below; never run them). Otherwise mention nothing.
+2. If `**Type**` is not `dev` (marketing, sales, support, other) the track has no code: recommend no sub-agent and no worktree, ask no question about one, and do the lane in this session. A code track: if the sub-agent `laneconductor-parallel:track-runner` is listed (the add-on is installed): DISPATCH it now (typing this command is my yes): one sub-agent per track, each in its own worktree, off the primary checkout and without collisions; independent phases of one track may each get their own, dependent ones run in order. Show the dispatch first, with this prompt: "Work track N through its implement lane: read the lane guide, follow plan.md, commit in your worktree, report commits and test results; do not merge or push." If I say to do the lane here, do it yourself. If it is not listed: do the lane in this session following the guide. If I ask for parallel work or for isolation, explain the by-hand way (`git worktree add .worktrees/track-<number> -b track-<number>`, a separate session started in that folder, one track per worktree) and, once, what the laneconductor-parallel add-on adds (parallel work: sub-agents per track in worktrees, conflict-checked track writes; It installs an MCP server (a Node.js program) and a scaffold script on your computer, from the owner's marketplace (`laneconductor/laneconductor`), not from Anthropic's directory. Give the link from "How to get the add-on" in the Reference below and show no install command for it). Otherwise mention nothing.
 3. Change state by editing the track files directly, following the skill's `ops/tracks.md` (it has the formats): re-read a file right before editing it and change only the lines you mean to change.
 
 In Claude Code the add-on's sub-agent is `laneconductor-parallel:track-runner`. See "Plugin users" in the skill's `ops/working-a-track.md`.
@@ -115,15 +115,15 @@ Before the work, look at what fits this lane and offer what is missing; usually 
 
 Candidates for the `implement` lane (stack tags: ui, firebase, postgres, gemini, cloudflare, dashboard):
 
-- `laneconductor-parallel`: parallel work: sub-agents per track in worktrees, conflict-checked track writes. Installs an MCP server (a Node.js program) and a scaffold script. It counts as installed when its connector tools exist (`mcp__plugin_laneconductor-parallel_lc__*`), or its agent `laneconductor-parallel:track-runner` is listed. Mention only when several sessions, people or sub-agents write the same tracks, or overwrites are a worry. `claude plugin marketplace add laneconductor/laneconductor`, `claude plugin install laneconductor-parallel@laneconductor`
+- `laneconductor-parallel`: parallel work: sub-agents per track in worktrees, conflict-checked track writes. Installs an MCP server (a Node.js program) and a scaffold script. It counts as installed when its connector tools exist (`mcp__plugin_laneconductor-parallel_lc__*`), or its agent `laneconductor-parallel:track-runner` is listed. Mention only when several sessions, people or sub-agents write the same tracks, or overwrites are a worry. No command here; install steps on its own page: <https://github.com/laneconductor/laneconductor>.
 - `laneconductor-nodejs-frontend` (stack ui), `laneconductor-firebase` (stack firebase), `laneconductor-node-postgres` (stack postgres), `laneconductor-gemini` (stack gemini): our stack skill packs, advice for one stack each. Markdown only. `claude plugin marketplace add laneconductor/laneconductor`, `claude plugin install <pack>@laneconductor`
 - `frontend-design` (prerequisite; stack ui): skills frontend-design. Markdown only. `claude plugin install frontend-design@claude-plugins-official`
 - `marketing-skills` (prerequisite; Type marketing/sales): skills copywriting, social (was social-content), sales-enablement, cold-email. Markdown only. `claude plugin marketplace add coreyhaines31/marketingskills`, `claude plugin install marketing-skills@marketingskills`
 - `superpowers`: skills test-driven-development, systematic-debugging, subagent-driven-development, using-git-worktrees. Installs a session-start hook script, plus Markdown skills. `claude plugin install superpowers@claude-plugins-official`
-- `firebase` (stack firebase): Firebase tools: Firestore, auth, functions, hosting, and hosting deploys. Installs an MCP server (firebase-tools, via npx) that can change your Firebase project. `claude plugin install firebase@claude-plugins-official`
-- `cloudflare` (stack cloudflare): skills cloudflare. Installs a connection to Cloudflare's hosted MCP server, plus skills. `claude plugin marketplace add cloudflare/skills`, `claude plugin install cloudflare@cloudflare`
-- `customer-support` (Type support): skills ticket-triage, draft-response, kb-article, customer-escalation. Installs connections to hosted services (Slack, Intercom and more), plus skills. `claude plugin marketplace add anthropics/knowledge-work-plugins`, `claude plugin install customer-support@knowledge-work-plugins`
-- `data` (stack dashboard): skills build-dashboard, create-viz, data-visualization. Installs connections to hosted data services, plus skills. `claude plugin marketplace add anthropics/knowledge-work-plugins`, `claude plugin install data@knowledge-work-plugins`
+- `firebase` (stack firebase): Firebase tools: Firestore, auth, functions, hosting, and hosting deploys. Installs an MCP server (firebase-tools, via npx) that can change your Firebase project. No command here; get it from Anthropic's official marketplace.
+- `cloudflare` (stack cloudflare): skills cloudflare. Installs a connection to Cloudflare's hosted MCP server, plus skills. No command here; get it from the `cloudflare/skills` marketplace (not LaneConductor).
+- `customer-support` (Type support): skills ticket-triage, draft-response, kb-article, customer-escalation. Installs connections to hosted services (Slack, Intercom and more), plus skills. No command here (it adds an MCP server); get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
+- `data` (stack dashboard): skills build-dashboard, create-viz, data-visualization. Installs connections to hosted data services, plus skills. No command here (it adds an MCP server); get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
 
 #### Skills that help here
 
@@ -171,21 +171,13 @@ Show the agent and one-line prompt first; typing the command is the yes, and "do
 
 Without the add-on, work the lane in this session, or by hand in a worktree: `git worktree add .worktrees/track-N -b track-N`,
 a separate session started in that folder, one track per worktree, and never `git add -A` there. Say what the add-on adds
-(isolated sub-agents, safe shared state) only if the person asks for parallel work; the install commands are under "The add-on's install commands" below.
+(isolated sub-agents, safe shared state) only if the person asks for parallel work; how to get it is under "How to get the add-on" below.
 
-### The add-on's install commands
+### How to get the add-on
 
-Show these as written when the add-on is missing and I ask for parallel work or isolation; never run them.
+Say this when the add-on is missing and I ask for parallel work or isolation; it adds an MCP server, so show no install command for it.
 
-```bash
-claude plugin marketplace add laneconductor/laneconductor
-```
-
-```bash
-claude plugin install laneconductor-parallel@laneconductor
-```
-
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-parallel@laneconductor` instead (that opens the plugin's details for review).
+`laneconductor-parallel` is a separate plugin from the LaneConductor marketplace that adds an MCP server (a Node.js program) and a scaffold script; its own page has the install steps: <https://github.com/laneconductor/laneconductor>.
 
 ### `ops/lanes-and-statuses.md` (The five lane statuses; Transitions; Lane names; Manual moves win)
 

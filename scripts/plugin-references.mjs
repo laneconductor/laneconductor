@@ -3,7 +3,7 @@
 // appended under "Reference", whole when the command needs the whole file, otherwise only the sections it uses. Nothing is written by hand:
 // every piece is cut from the shipped skill text. A new pointer in a command needs a new entry here, and a test catches the gap.
 import { section, shift, relink } from './plugin-inline.mjs';
-import { installBlock, SHORT_RULE } from './plugin-texts.mjs';
+import { installBlock, getItBlock, addsMcpServer, SHORT_RULE, ADDON_REF_TITLE, ADDON_REF_TITLE_BASE } from './plugin-texts.mjs';
 
 const W = (file) => ({ file });
 const T = (file, ...heads) => ({ file, heads });
@@ -14,7 +14,11 @@ const PARTS = (file, from, to) => ({ file, from, to });
 const SCAFFOLD_GENERATE = /#+ setup scaffold generate[\s\S]*?(?=\n#+ setup scaffold \(interactive\))/;
 const SCAFFOLD_INTERACTIVE = /#+ setup scaffold \(interactive\)[\s\S]*?(?=\n#+ Older tracks)/;
 const SCAFFOLD = (...drop) => ({ ...W('setup/scaffold.md'), drop });
-const ADDON = { title: 'The add-on\'s install commands', text: () => `Show these as written when the add-on is missing and I ask for parallel work or isolation; never run them.\n\n${installBlock('parallel')}` };
+const ADDON = { title: ADDON_REF_TITLE, text: () => `Show these as written when the add-on is missing and I ask for parallel work or isolation; never run them.\n\n${installBlock('parallel')}` };
+/** The base's implement and review: the add-on adds an MCP server, so the base names it and gives its page, with no install command (`run` ships in the add-on and keeps ADDON). */
+const ADDON_BASE = addsMcpServer('parallel')
+  ? { title: ADDON_REF_TITLE_BASE, text: () => `Say this when the add-on is missing and I ask for parallel work or isolation; it adds an MCP server, so show no install command for it.\n\n${getItBlock('parallel')}` }
+  : ADDON;
 const TRACKS_SEARCH = T('ops/tracks.md', '## Search first: the default is update, not create');
 const TRACK_FILES = T('ops/tracks.md', '## What goes in each track file', '## Splitting a plan that holds a log');
 const NEWTRACK = '## newTrack `[name] [description]`';
@@ -42,8 +46,8 @@ export const REFERENCES = {
     SCAFFOLD(SCAFFOLD_GENERATE, SCAFFOLD_INTERACTIVE), PARTS('setup/templates.md', null, '**Track spec forms**'), NO_OFFERS(T('ops/tracks.md', NEWTRACK)), NO_OFFERS(W('lanes/brainstorm.md'))] },
   plan: lane('plan', [TRACK_FILES]),
   brainstorm: lane('brainstorm', [TRACKS_SEARCH], []),
-  implement: lane('implement', [W('ops/working-a-track.md'), ADDON]),
-  review: lane('review', [W('ops/working-a-track.md'), ADDON]),
+  implement: lane('implement', [W('ops/working-a-track.md'), ADDON_BASE]),
+  review: lane('review', [W('ops/working-a-track.md'), ADDON_BASE]),
   'quality-gate': lane('quality-gate'),
   merge: lane('merge'),
   run: { why: 'run works any lane, so it carries the five lane guides and the working-a-track guardrails it used to read from the plugin install folder', refs: [
@@ -71,7 +75,8 @@ const names = (heads) => heads.map((h) => h.replace(/^#+ /, '').replace(/ `\[.*$
 /** Wording fixes for text that is copied into a command (the skill itself is not touched). */
 const tidy = (text) => text
   .replace('(for example `plan:success`: planned, parked)', '(for example `plan:success`: the plan is written and parked)')
-  .replace('the commands are in `ADD-ONS.md`.', 'the install commands are under "The add-on\'s install commands" below.')
+  .replace('the commands are in `ADD-ONS.md`.', `the install commands are under "${ADDON_REF_TITLE}" below.`)
+  .replace('how to get it is in `ADD-ONS.md`.', `how to get it is under "${ADDON_REF_TITLE_BASE}" below.`)
   .replace('follow `ops/board.md` from "No URL: create".', 'run `/laneconductor-board:board` (board add-on), which carries that procedure.');
 
 function render(item, readSkill) {

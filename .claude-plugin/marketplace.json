@@ -19,7 +19,8 @@
       "description": "Add-on: parallel work in git worktrees with conflict-checked track writes (a local connector), a track-runner subagent and the run command.",
       "author": {
         "name": "Asaf Meller"
-      }
+      },
+      "version": "1.10.0"
     },
     {
       "name": "laneconductor-board",

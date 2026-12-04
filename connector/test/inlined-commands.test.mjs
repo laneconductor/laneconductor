@@ -135,7 +135,9 @@ test('the lane commands carry their guide: plan, implement, review, quality-gate
     assert.ok(cmd(g).includes(`### \`lanes/${g}.md\``), `${g} carries its guide`);
   }
   for (const g of ['plan', 'implement', 'review', 'quality-gate', 'merge']) assert.ok(cmd('run').includes(`### \`lanes/${g}.md\``), `run carries ${g}`);
-  for (const g of ['implement', 'review', 'run']) assert.ok(cmd(g).includes("### The add-on's install commands") && !/Read the skill's `ADD-ONS\.md`/.test(cmd(g)), `${g}: the add-on's commands are carried`);
+  // the base's implement and review name the parallel add-on and link its page (it adds an MCP server, so no command); run ships in the add-on and keeps the commands
+  for (const g of ['implement', 'review']) assert.ok(cmd(g).includes('### How to get the add-on') && !cmd(g).includes("### The add-on's install commands") && !/Read the skill's `ADD-ONS\.md`/.test(cmd(g)), `${g}: how to get the add-on is carried, without commands`);
+  assert.ok(cmd('run').includes("### The add-on's install commands") && !/Read the skill's `ADD-ONS\.md`/.test(cmd('run')), "run: the add-on's commands are carried");
   // Only the board commands still search a plugin folder: the board script is a file of another plugin.
   for (const n of REFERENCE_COMMANDS) assert.equal(/Glob `\*\*\/laneconductor-board/.test(cmd(n)), BOARD_SCRIPT_COMMANDS.includes(n), n);
 });

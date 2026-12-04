@@ -25,6 +25,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { REPO, PLUGIN_REL, PARALLEL_REL, BOARD_REL, MARKETPLACE_REL, PRIVACY_URL, CONNECTOR_TOOL_PREFIX, installBlock, installCommands, writeProfile, buildPlugin } from '../../scripts/build-plugin.mjs';
+import { getItBlock } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS as CATALOG } from '../src/commands.mjs';
 
 const TMP = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'lc-base-'));
@@ -365,8 +366,10 @@ test('TC-4: the install commands, each alone in a bash fence, in ADD-ONS.md, the
   assert.deepEqual(installCommands('board'), ['claude plugin marketplace add laneconductor/laneconductor', 'claude plugin install laneconductor-board@laneconductor']);
   const blocks = { board: ['skills/laneconductor/ADD-ONS.md', 'commands/board.md', 'commands/explain.md', 'README.md'], parallel: ['skills/laneconductor/ADD-ONS.md', 'README.md'] };
   for (const [profile, rels] of Object.entries(blocks)) {
-    for (const rel of rels) assert.ok(read(rel).includes(installBlock(profile)), `${rel} holds the ${profile} install block exactly`);
+    // the parallel add-on adds an MCP server: the base names it and links its page, with no install command (Anthropic's directory rule)
+    for (const rel of rels) assert.ok(read(rel).includes(getItBlock(profile)), `${rel} holds the ${profile} block exactly (install commands, or for parallel its page)`);
   }
+  assert.ok(!getItBlock('parallel').includes('claude plugin') && !getItBlock('parallel').includes('/plugin '), 'the parallel block has no command');
   for (const rel of filesOf(BASE).filter((r) => /\.md$/.test(r))) {
     const text = read(rel);
     // Every shell command is alone in a ```bash fence: no `$` prompt, one line, nothing else inside.

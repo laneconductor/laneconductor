@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readPacks } from '../../scripts/build-skill-packs.mjs';
 import { REPO, RELS, NAMES, PROFILES, MARKETPLACE_REL, PLUGIN_REL, pluginFacts, buildPlugin, installCommands, sessionInstallCommands, installBlock, installsNote, RECOMMENDED, ADDONS, CATALOG_REL } from '../../scripts/build-plugin.mjs';
+import { getItBlock } from '../../scripts/plugin-texts.mjs';
 
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const catalog = readJson(path.join(REPO, CATALOG_REL));
@@ -63,9 +64,10 @@ test('every plugin named anywhere in the generated text is a catalog entry (or t
     assert.ok(skill.includes(`\`${e.name}\``) && skill.includes(e.detect), `${e.name}: SKILL.md funnel`);
     for (const t of e.triggers) assert.ok(skill.includes(t), `${e.name}: trigger "${t}" in the funnel paragraph`);
     const notes = fs.readFileSync(path.join(BASE, 'skills/laneconductor/ADD-ONS.md'), 'utf8');
-    assert.ok(notes.includes(`## ${e.name}`) && notes.includes(e.why[0].toUpperCase() + e.why.slice(1)) && notes.includes(installBlock(e.name)), `${e.name}: ADD-ONS.md section`);
+    // an add-on that adds an MCP server is named in the base with its page and no command (getItBlock); its own README keeps the commands
+    assert.ok(notes.includes(`## ${e.name}`) && notes.includes(e.why[0].toUpperCase() + e.why.slice(1)) && notes.includes(getItBlock(e.name)), `${e.name}: ADD-ONS.md section`);
     for (const a of e.adds) assert.ok(notes.includes(a), `${e.name}: ADD-ONS.md lists "${a.slice(0, 40)}"`);
-    assert.ok(fs.readFileSync(path.join(BASE, 'README.md'), 'utf8').includes(installBlock(e.name)), `${e.name}: base README`);
+    assert.ok(fs.readFileSync(path.join(BASE, 'README.md'), 'utf8').includes(getItBlock(e.name)), `${e.name}: base README`);
     assert.ok(fs.readFileSync(path.join(REPO, RELS[e.name === NAMES.parallel ? 'parallel' : 'board'], 'README.md'), 'utf8').includes(installBlock(e.name)), `${e.name}: its own README`);
   }
 });
