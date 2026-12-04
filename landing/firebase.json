@@ -5,7 +5,9 @@
             "firebase.json",
             ".firebaserc",
             ".gitignore",
-            "**/node_modules/**"
+            "**/node_modules/**",
+            "posts/drafts/**",
+            "posts/.gitignore"
         ],
         "rewrites": [
             {
