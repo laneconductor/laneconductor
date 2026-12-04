@@ -19,11 +19,15 @@ test('the facts are the real folders: commands, skills, agents, scripts, tools a
     const dir = path.join(REPO, RELS[p]);
     assert.deepEqual(facts[p].commands, ls(path.join(dir, 'commands')), `${p}: commands`);
     assert.deepEqual(facts[p].agents.map((a) => a.name), ls(path.join(dir, 'agents')), `${p}: agents`);
-    assert.deepEqual(facts[p].skills, ls(path.join(dir, 'skills')), `${p}: skills`);
+    // A skill is a folder with a SKILL.md (the board add-on's skills/laneconductor/ holds only the moved ops/board.md, track AM-10148).
+    assert.deepEqual(facts[p].skills, ls(path.join(dir, 'skills')).filter((k) => fs.existsSync(path.join(dir, 'skills', k, 'SKILL.md'))), `${p}: skills`);
     const bins = fs.existsSync(path.join(dir, 'server/bin')) ? fs.readdirSync(path.join(dir, 'server/bin')).sort() : [];
     assert.deepEqual(facts[p].scripts, bins, `${p}: scripts`);
   }
-  assert.deepEqual(facts.base.commands, CATALOG.map((c) => c.name).sort());
+  // Track AM-10148: each plugin has the commands whose catalog `addon` names it; the base also keeps a proxy of board and explain.
+  assert.deepEqual(facts.base.commands, CATALOG.filter((c) => !c.addon || ['board', 'explain'].includes(c.name)).map((c) => c.name).sort());
+  assert.deepEqual(facts.parallel.commands, ['run']);
+  assert.deepEqual(facts.board.commands, ['board', 'explain']);
   assert.deepEqual(facts.parallel.tools, TOOLS.map((t) => t.name).sort(), 'the tools are the real tool list (read from the shipped sources)');
   assert.deepEqual(facts.parallel.prompts, CATALOG.map((c) => c.name));
   assert.deepEqual(facts.base.tools.concat(facts.board.tools, facts.base.prompts, facts.board.prompts), [], 'only the connector has tools and prompts');
@@ -38,9 +42,10 @@ test('docs/plugin-map.md says exactly that: every provided name appears in its c
   assert.equal(map, buildPluginMap(facts) + packsMapSection(readPacks(REPO)), 'the three plugins, then the skill packs section');
   const row = (label) => map.split('\n').find((l) => l.startsWith(`| ${label} |`)).split(' | ');
   const cmds = row('Slash commands');
-  for (const c of CATALOG) assert.ok(cmds[1].includes(`\`${c.name}\``), `${c.name} is a base command`);
-  assert.match(cmds[2], /none/);
-  assert.match(cmds[3], /none/, 'the board add-on has no slash commands');
+  for (const c of CATALOG) assert.equal(cmds[1].includes(`\`${c.name}\``), !['run', 'deploy'].includes(c.name), `${c.name}: in the base's command list exactly when the base ships it (or its proxy)`);
+  assert.match(cmds[2], /`\/laneconductor-parallel:run` only/);
+  assert.match(cmds[3], /`\/laneconductor-board:board`, `\/laneconductor-board:explain` only/);
+  assert.match(map, /A fourth plugin, `laneconductor-deploy`, holds the `deploy` command/);
   assert.match(row('Hooks')[3], /`PostToolUse`, `Stop`/);
   assert.equal(row('Hooks')[1], 'none');
   assert.ok(row('MCP tools')[2].includes(`${CONNECTOR_TOOL_PREFIX}<tool>`));
@@ -49,17 +54,18 @@ test('docs/plugin-map.md says exactly that: every provided name appears in its c
   assert.ok(row('Agents')[1].includes('`plan-reviewer`') && !row('Agents')[1].includes('isolation'));
   assert.ok(row('Scripts')[3].includes('`server/bin/lc-board.mjs`'));
   // The dependency table: one row per catalog command, the board add-on needed exactly where the catalog flags it.
-  const deps = map.slice(map.indexOf('## Base commands and the add-ons'));
+  const deps = map.slice(map.indexOf('## Commands and where they ship'));
   for (const c of CATALOG) {
     const line = deps.split('\n').find((l) => l.startsWith(`| \`${c.name}\` |`));
     assert.ok(line, `${c.name} has a row`);
     const cells = line.split(' | ');
     const needs = c.needsBoardScript === 'always' ? /yes \|$/ : c.needsBoardScript === 'refreshing' ? /only to refresh \|$/ : /no \|$/;
     assert.match(line, needs, `${c.name}: board add-on dependency`);
-    assert.equal(cells[1].startsWith('yes'), c.needsBoardScript !== 'always', `${c.name}: works alone`);
+    assert.ok(cells[1].startsWith(`\`${NAMES[c.addon ?? 'base']}\``), `${c.name}: ships in ${NAMES[c.addon ?? 'base']}`);
+    assert.equal(cells[2].startsWith('yes'), c.needsBoardScript !== 'always', `${c.name}: works alone`);
   }
-  assert.ok(deps.includes('| `implement` | yes | its tools (`get_context`, `get_track`, `update_track`), the `track-runner` sub-agent | no |'));
-  assert.ok(deps.includes('| `new-project` | yes | its scaffold script | no |'));
+  assert.ok(deps.includes('| `implement` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `update_track`), the `track-runner` sub-agent | no |'));
+  assert.ok(deps.includes('| `new-project` | `laneconductor` | yes | its scaffold script | no |'));
 });
 
 test('every README carries the same short plugin map, generated from the same facts', () => {
@@ -68,8 +74,8 @@ test('every README carries the same short plugin map, generated from the same fa
     const readme = fs.readFileSync(path.join(REPO, RELS[p], 'README.md'), 'utf8');
     assert.ok(readme.includes(shortMap(facts, p)), `${NAMES[p]} README holds the short map`);
   }
-  // The base and parallel READMEs keep the board row of the released 1.9.11 (the base stays byte-identical); only the board's own README names its new command.
-  assert.ok(shortMap(facts, 'board').includes('`/laneconductor:board refresh`') && short.includes('`/laneconductor:board refresh`'), 'every README names the one refresh command');
-  assert.ok(short.includes('`laneconductor-parallel` (add-on) | the connector\'s tools') && short.includes('No slash commands.'));
+  // Track AM-10148: the short map names where the moved commands ship, the deploy plugin included.
+  assert.ok(short.includes('`/laneconductor-board:board`, `/laneconductor-board:explain`') && short.includes('`/laneconductor-parallel:run`') && short.includes('`/laneconductor-deploy:deploy`'), 'every README names where the moved commands ship');
+  assert.ok(short.includes('`laneconductor-parallel` (add-on) | the connector\'s tools') && !short.includes('No slash commands.'));
   assert.ok(!/\b\d+\s+(slash\s+)?commands\b/.test(short), 'no command count');
 });

@@ -1724,11 +1724,11 @@ test('Deployment tab: the live version and history are drawn, and each environme
     const click = (b) => b.handlers.click(fakeEv('x'));
     click(btns[0]); click(btns[1]); click(btns[2]); click(btns[5]);
     assert.equal(written.length, 4);
-    assert.match(written[0], /^Please run \/laneconductor:deploy status prod /);
+    assert.match(written[0], /^Please run \/laneconductor-deploy:deploy status prod /);
     assert.match(written[0], /It only reads: change no file and deploy nothing\.$/);
-    assert.match(written[1], /^Please run \/laneconductor:deploy prod: /);
+    assert.match(written[1], /^Please run \/laneconductor-deploy:deploy prod: /);
     assert.match(written[1], /run nothing until I say yes naming the environment and the command\.$/);
-    assert.match(written[2], /^Please run \/laneconductor:deploy rollback prod: list the versions deployed, ask me which one/);
+    assert.match(written[2], /^Please run \/laneconductor-deploy:deploy rollback prod: list the versions deployed, ask me which one/);
     assert.match(written[2], /run nothing until I say yes naming the environment, the version and the command\.$/);
     assert.match(written[3], /deploy rollback staging:/);
     for (const w of written) assert.ok(!/1\.1\.0|bbbbbbb|\bana\b|\/home\/|\/Users\//.test(w), 'no version, commit, name or path from a record in a prompt');

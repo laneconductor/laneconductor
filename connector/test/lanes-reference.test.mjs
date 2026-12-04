@@ -95,9 +95,9 @@ test('TC-11: the commands that move tracks say: valid.next or outcome with the c
     const base = BASE_PROCEDURES[name] ?? '';
     assert.match(base, /lanes-and-statuses\.md/, `base ${name} gives the grammar by reference when the connector is absent`);
   }
-  // The generated commands carry it too (commands/*.md of the base, built from the above).
+  // The generated commands carry it too (commands/*.md of the base, built from the above; `run` ships in the parallel add-on, track AM-10148).
   for (const name of ['move', 'implement', 'review', 'quality-gate', 'run']) {
-    assert.match(read(`plugins/laneconductor/commands/${name}.md`), /lanes-and-statuses\.md/, `generated ${name}`);
+    assert.match(read(`plugins/${name === 'run' ? 'laneconductor-parallel' : 'laneconductor'}/commands/${name}.md`), /lanes-and-statuses\.md/, `generated ${name}`);
   }
   // The lane guides that end a lane say so for each direction.
   for (const lane of ['plan', 'implement', 'review', 'quality-gate']) {

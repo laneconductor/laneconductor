@@ -25,7 +25,8 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 const NEXT_MD = read(path.join(SRC, 'ops/next.md'));
 const NEW_PROJECT_MD = read(path.join(SRC, 'ops/new-project.md'));
 const SETUP_MD = read(path.join(SRC, 'setup/setup.md'));
-const cmd = (n) => read(path.join(BASE, `commands/${n}.md`));
+// Track AM-10148: run ships in the parallel add-on.
+const cmd = (n) => read(path.join(n === 'run' ? path.join(REPO, RELS.parallel) : BASE, `commands/${n}.md`));
 const section = (text, heading) => {
   const at = text.indexOf(`\n## ${heading}\n`);
   assert.ok(at >= 0, `section ${heading}`);
@@ -155,7 +156,7 @@ test('"file all N" and numbers: the existing `new` procedure (search first), in 
 test('one text: next, setup and new-project carry the same card, and the shipped copies lead with the plan too', () => {
   for (const n of ['next', 'setup', 'new-project']) assert.ok(cmd(n).includes('From your plan in `docs/plan.md`:'), n);
   assert.match(SETUP_MD, /With no plan document nothing was filed: end with the first-track card instead of the two offers/);
-  assert.match(SETUP_MD, /The plan documents \("The first-track card" in \[next\.md\]\(\.\.\/ops\/next\.md\) says which\): their items, counted for "Found your plan in `docs\/plan\.md`: 6 items"; nothing when there is none/);
+  assert.match(SETUP_MD, /The plan documents \("The first-track card" of the `next` command says which\): their items, counted for "Found your plan in `docs\/plan\.md`: 6 items"; nothing when there is none/);
   assert.match(CARD, /Setup files the first four the same way, with no question\./, 'the card says how setup files them');
 });
 
@@ -215,7 +216,7 @@ test('the new-project interview is a brainstorm: options and decisions are explo
   assert.match(interview, /Explore before you decide: for a choice that shapes the project \(the stack, the data, hosting, authentication\) give two or three options with the trade-off in a line and a recommendation, and let the person choose\./);
   assert.match(interview, /Write no file until the interview is done and they say to scaffold/);
   const close = section(NEW_PROJECT_MD, '6. Summarize and close');
-  assert.match(close, /\*\*See it on the board:\*\* the board line of the first-track card \(\[next\.md\]\(next\.md\)\)\./);
+  assert.match(close, /\*\*See it on the board:\*\* the board line of the first-track card of the `next` command\./);
   assert.match(close, /\*\*Plan the first track:\*\* `\/laneconductor:plan 1` \("Walking skeleton"\)\./);
   assert.match(close, /Exactly two offers and one question, nothing after them/);
   assert.match(NEW_PROJECT_MD, /## 5\. Say what else fits this project \(a new project\)\n\n<!-- generated: recommended plugins -->/, 'the starter set of suggested skills is part of the workflow');

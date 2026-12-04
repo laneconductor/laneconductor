@@ -83,7 +83,7 @@ test('the generated texts carry the block: new-project (the starter set), and ne
     if (f.startsWith('skills/')) assert.ok(text.includes(shared), `${f} carries the shared block`);
     assert.ok(text.includes(`Both add-ons in one line:\n\n\`\`\`bash\n${ADDONS_INSTALL}\n\`\`\``), f);
   }
-  for (const f of ['skills/laneconductor/ops/next.md', 'commands/next.md']) {
+  for (const f of ['commands/next.md']) { // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full
     const text = generated(`${RELS.base}/${f}`);
     const door = frontDoorBlock(ADDONS);
     assert.ok(door.includes('show the "one line" of the first-track card above instead of two blocks'), 'the front door block points at the card');

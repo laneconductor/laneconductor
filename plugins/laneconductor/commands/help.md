@@ -18,7 +18,7 @@ Plan and deliver
 - review <track number or title>: Review a track's implementation (code tracks: one sub-agent in its own worktree). Example: "review track 10106"
 - quality-gate <track number or title>: Run the quality gate on a track (evaluates, never fixes). Example: "run the quality gate on 10106"
 - merge <track number or title>: Merge a finished track, or open its PR. Example: "merge track 10106"
-- run <track number or title>: Take a track through its lanes (code tracks: one sub-agent per track, in its own worktree). Example: "run track 10106 end to end"
+- run <track number or title>: Take a track through its lanes (code tracks: one sub-agent per track, in its own worktree). Example: "run track 10106 end to end" In the laneconductor-parallel add-on: `/laneconductor-parallel:run`.
 - review-plan <track number or title>: Review a track's spec and plan for gaps with a read-only reviewer. Example: "review the plan of track 10106"
 
 Create and manage
@@ -32,14 +32,14 @@ Create and manage
 - workflow [lane key value]: Show the lane workflow, or change one lane setting. Example: "show the workflow"
 
 Board
-- board [refresh]: Open the project board, or refresh it with the argument refresh. Example: "open the board"
-- explain [track number | statistics]: Explain where an agent run's time and tokens went for one track, or give a project summary of the tracks already explained (the argument statistics), like an SQL EXPLAIN. Example: "explain track 10106"
+- board [refresh]: Open the project board, or refresh it with the argument refresh. Example: "open the board" In the laneconductor-board add-on: `/laneconductor-board:board` (`/laneconductor:board` checks for it).
+- explain [track number | statistics]: Explain where an agent run's time and tokens went for one track, or give a project summary of the tracks already explained (the argument statistics), like an SQL EXPLAIN. Example: "explain track 10106" In the laneconductor-board add-on: `/laneconductor-board:explain` (`/laneconductor:explain` checks for it).
 
 Setup and deploy
 - new-project [name or idea]: Start a project: a short brainstorm, the conductor scaffold and the first tracks (runs when you name it, or reply go to a next card). Example: "start a new project: a habit tracker"
 - setup [scaffold]: Add LaneConductor to this project: read what is there, write the conductor/ files and file the plan as tracks (runs when you name it, or reply go to a next card). Example: "add LaneConductor to this project"
-- deploy [status | history | rollback | setup]: Set up, run, check or roll back deployment for this project (runs only because you named it). Example: "deploy this project"
+- deploy [status | history | rollback | setup]: Set up, run, check or roll back deployment for this project (runs only because you named it). Example: "deploy this project" In the laneconductor-deploy plugin: `/laneconductor-deploy:deploy`.
 
-Works on its own: every command edits the track files directly. Needs the laneconductor-board add-on: board (only to refresh), explain; without it it says so and shows how to get it. With the laneconductor-parallel add-on installed, the commands use its conflict-checked tools and dispatch its track-runner sub-agent.
+Works on its own: every command of this plugin edits the track files directly. A command marked with another plugin lives there; without the laneconductor-parallel add-on, run the lane commands one by one instead of run. With the laneconductor-parallel add-on installed, the commands use its conflict-checked tools and dispatch its track-runner sub-agent.
 
 In Claude Code, type a command as `/laneconductor:<name>`, for example `/laneconductor:plan 10106`; typing `/laneconductor:` lists them all.

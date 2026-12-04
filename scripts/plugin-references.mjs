@@ -72,7 +72,7 @@ const names = (heads) => heads.map((h) => h.replace(/^#+ /, '').replace(/ `\[.*$
 const tidy = (text) => text
   .replace('(for example `plan:success`: planned, parked)', '(for example `plan:success`: the plan is written and parked)')
   .replace('the commands are in `ADD-ONS.md`.', 'the install commands are under "The add-on\'s install commands" below.')
-  .replace('follow `ops/board.md` from "No URL: create".', 'run the `/laneconductor:board` command, which carries that procedure.');
+  .replace('follow `ops/board.md` from "No URL: create".', 'run `/laneconductor-board:board` (board add-on), which carries that procedure.');
 
 function render(item, readSkill) {
   if (item.title) return `### ${item.title}\n\n${item.text()}`;

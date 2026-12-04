@@ -6,7 +6,7 @@ What each LaneConductor plugin provides, and which commands depend on which add-
 
 | | `laneconductor` (base) | `laneconductor-parallel` (add-on) | `laneconductor-board` (add-on) |
 | :--- | :--- | :--- | :--- |
-| Slash commands | all of them, as `/laneconductor:<name>` (`board`, `brainstorm`, `bug`, `comment`, `deploy`, `explain`, `feature`, `help`, `implement`, `merge`, `move`, `new`, `new-project`, `next`, `plan`, `quality-gate`, `repair-duplicates`, `review`, `review-plan`, `run`, `setup`, `status`, `suggest-skills`, `workflow`) | none (the base commands detect the add-ons) | none (the base commands detect the add-ons) |
+| Slash commands | as `/laneconductor:<name>` (`board`, `brainstorm`, `bug`, `comment`, `explain`, `feature`, `help`, `implement`, `merge`, `move`, `new`, `new-project`, `next`, `plan`, `quality-gate`, `repair-duplicates`, `review`, `review-plan`, `setup`, `status`, `suggest-skills`, `workflow`); `board` and `explain` only check for the board add-on and name its command | `/laneconductor-parallel:run` only (the base commands detect the add-ons) | `/laneconductor-board:board`, `/laneconductor-board:explain` only (the base commands detect the add-ons) |
 | Hooks | none | none | `PostToolUse`, `Stop` |
 | Skills | `laneconductor` | none | none |
 | Agents | `plan-reviewer` | `track-runner` (isolation: worktree) | none |
@@ -19,34 +19,36 @@ What each LaneConductor plugin provides, and which commands depend on which add-
 
 The base is the plugin prepared for Anthropic's directory; the add-ons are installed from the marketplace `meller/laneconductor` only. No plugin depends on another: the base looks at what is installed (the tools by their prefix, the agent by name, the board script by Glob), uses it when present and recommends nothing; when it is missing it mentions the add-on once, only when relevant, shows the install commands and never runs them.
 
-## Base commands and the add-ons
+A fourth plugin, `laneconductor-deploy`, holds the `deploy` command and the deploy guides (Markdown only, its own version, from the same marketplace). Four commands ship outside the base, so that the base stays under the directory's size limit for text (track AM-10148): `/laneconductor-parallel:run`, `/laneconductor-board:board`, `/laneconductor-board:explain`, `/laneconductor-deploy:deploy`.
 
-| Command | Works alone | Uses `laneconductor-parallel` when present | Needs `laneconductor-board` |
-| :--- | :---: | :--- | :--- |
-| `next` | yes | its tools (`list_tracks`, `get_track`) | no |
-| `suggest-skills` | yes | nothing | no |
-| `help` | yes | nothing | no |
-| `plan` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
-| `brainstorm` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
-| `implement` | yes | its tools (`get_context`, `get_track`, `update_track`), the `track-runner` sub-agent | no |
-| `review` | yes | its tools (`get_context`, `get_track`, `update_track`), the `track-runner` sub-agent | no |
-| `quality-gate` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
-| `merge` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
-| `run` | yes | its tools (`get_track`, `list_tracks`, `get_context`, `update_track`), the `track-runner` sub-agent | no |
-| `review-plan` | yes | nothing | no |
-| `new` | yes | its tools (`list_tracks`, `update_track`, `get_track`, `create_track`) | no |
-| `bug` | yes | its tools (`list_tracks`, `update_track`, `get_track`, `create_track`, `append_conversation`) | no |
-| `feature` | yes | its tools (`list_tracks`, `update_track`, `get_track`, `create_track`) | no |
-| `status` | yes | its tools (`get_track`, `list_tracks`) | no |
-| `move` | yes | its tools (`get_context`, `get_track`, `update_track`) | no |
-| `comment` | yes | its tools (`get_track`, `append_conversation`, `get_context`, `update_track`) | no |
-| `repair-duplicates` | yes | its tools (`get_track`, `update_track`, `list_tracks`, `create_track`, `append_conversation`) | no |
-| `workflow` | yes | nothing | no |
-| `new-project` | yes | its scaffold script | no |
-| `board` | yes | nothing | only to refresh |
-| `explain` | no (shows how to get the add-on) | nothing | yes |
-| `setup` | yes | nothing | no |
-| `deploy` | yes | nothing | no |
+## Commands and where they ship
+
+| Command | Ships in | Works alone | Uses `laneconductor-parallel` when present | Needs `laneconductor-board` |
+| :--- | :--- | :---: | :--- | :--- |
+| `next` | `laneconductor` | yes | its tools (`list_tracks`, `get_track`) | no |
+| `suggest-skills` | `laneconductor` | yes | nothing | no |
+| `help` | `laneconductor` | yes | nothing | no |
+| `plan` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
+| `brainstorm` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
+| `implement` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `update_track`), the `track-runner` sub-agent | no |
+| `review` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `update_track`), the `track-runner` sub-agent | no |
+| `quality-gate` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
+| `merge` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
+| `run` | `laneconductor-parallel` | yes | its tools (`get_track`, `list_tracks`, `get_context`, `update_track`), the `track-runner` sub-agent | no |
+| `review-plan` | `laneconductor` | yes | nothing | no |
+| `new` | `laneconductor` | yes | its tools (`list_tracks`, `update_track`, `get_track`, `create_track`) | no |
+| `bug` | `laneconductor` | yes | its tools (`list_tracks`, `update_track`, `get_track`, `create_track`, `append_conversation`) | no |
+| `feature` | `laneconductor` | yes | its tools (`list_tracks`, `update_track`, `get_track`, `create_track`) | no |
+| `status` | `laneconductor` | yes | its tools (`get_track`, `list_tracks`) | no |
+| `move` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `update_track`) | no |
+| `comment` | `laneconductor` | yes | its tools (`get_track`, `append_conversation`, `get_context`, `update_track`) | no |
+| `repair-duplicates` | `laneconductor` | yes | its tools (`get_track`, `update_track`, `list_tracks`, `create_track`, `append_conversation`) | no |
+| `workflow` | `laneconductor` | yes | nothing | no |
+| `new-project` | `laneconductor` | yes | its scaffold script | no |
+| `board` | `laneconductor-board` (the base's `board` checks for it) | yes | nothing | only to refresh |
+| `explain` | `laneconductor-board` (the base's `explain` checks for it) | no (shows how to get the add-on) | nothing | yes |
+| `setup` | `laneconductor` | yes | nothing | no |
+| `deploy` | `laneconductor-deploy` | yes | nothing | no |
 
 ## Skill packs
 

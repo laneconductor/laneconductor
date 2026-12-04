@@ -205,7 +205,7 @@ do both only after a yes, keeping every other key of an existing file. On no, wr
 At the explain level in S02, S03 and S04 the card is followed, once per session, by the optional add-ons that fit this
 project and are not installed. Show them; never run an install. One installed, already offered this session or declined is not offered. At the default level, and in later runs with tracks, add-ons are not offered on the card: they come up when the person asks for parallel work, a board or a worktree. Detect an installed add-on as the first-track card says; if you still cannot tell and the person says it is installed already, take their word.
 
-The board is also named when it is installed. At the explain level in S02 and S03 add one sentence, once: `/laneconductor:board` opens the whole project as a board, and its What's next button shows the same step as `/laneconductor:next`. The loop: open the board, copy the step, run it here, refresh.
+The board is also named when it is installed. At the explain level in S02 and S03 add one sentence, once: the board add-on opens the whole project as a board, and its What's next button shows the same step as `/laneconductor:next`. The loop: open the board, copy the step, run it here, refresh.
 
 Show each entry's commands alone in its own bash block (no leading `$`), then the reload step (`/reload-plugins`), and say plainly what it installs.
 

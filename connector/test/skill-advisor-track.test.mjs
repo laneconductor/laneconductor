@@ -4,11 +4,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO, RELS } from '../../scripts/build-plugin.mjs';
+import { REPO, RELS, shippedSkill, BASE_COMMAND_ONLY_FILES } from '../../scripts/build-plugin.mjs';
 
 const BASE = path.join(REPO, RELS.base);
 const read = (rel) => fs.readFileSync(path.join(BASE, rel), 'utf8');
-const skillFile = (rel) => read(`skills/laneconductor/${rel}`);
+// track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full: that one is read as the generator ships it.
+const skillFile = (rel) => (rel in BASE_COMMAND_ONLY_FILES ? shippedSkill(REPO).get(rel) : read(`skills/laneconductor/${rel}`));
 const src = (rel) => fs.readFileSync(path.join(REPO, '.claude/skills/laneconductor', rel), 'utf8');
 const baseSkill = () => skillFile('SKILL.md');
 const ruleOf = () => { const t = baseSkill(); return t.slice(t.indexOf('## Work without a track'), t.indexOf('## Finding a track')); };

@@ -122,7 +122,7 @@ test('TC-14 board (no argument) still reads board.artifact_url and handles the m
   assert.match(show.procedure, /board\.artifact_url/);
   assert.match(show.procedure, /If no board URL is stored, first look for the board of this project among the artifacts/);
   assert.match(show.procedure, /With no match there is no board yet and running this command means I want one: do not ask/);
-  const board = fs.readFileSync(path.join(REPO, RELS.base, 'skills/laneconductor/ops/board.md'), 'utf8');
+  const board = fs.readFileSync(path.join(REPO, RELS.board, 'skills/laneconductor/ops/board.md'), 'utf8'); // moved with the command (track AM-10148)
   assert.match(board, /The file may be missing or have no `board` key\./);
   assert.match(board, /in a git worktree that has none, in the main checkout's/);
   assert.match(board, /With no stored URL, look for this project's board before creating one, and never ask which one/);

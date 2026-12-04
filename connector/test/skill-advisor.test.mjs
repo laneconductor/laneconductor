@@ -10,13 +10,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO, RELS, NAMES, RECOMMENDED, ADDONS, installsNote } from '../../scripts/build-plugin.mjs';
+import { REPO, RELS, NAMES, RECOMMENDED, ADDONS, installsNote, shippedSkill, BASE_COMMAND_ONLY_FILES } from '../../scripts/build-plugin.mjs';
 import { OFFER_RULES, SHORT_RULE, DECLINED_FILE, DECLINED_KEY, entryLine, laneOfferBlock, typeOfferBlock, skillsCatalogBlock, skillAdvisorReadmeBlock, skillTipsBlock } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS, GROUPS, helpText } from '../src/commands.mjs';
 
 const BASE = path.join(REPO, RELS.base);
-const read = (rel) => fs.readFileSync(path.join(BASE, rel), 'utf8');
-const skillFile = (rel) => read(`skills/laneconductor/${rel}`);
+// Track AM-10148: run ships in the parallel add-on, the deploy guides in the deploy plugin, ops/board.md in the board add-on.
+const MOVED_TO = { 'commands/run.md': RELS.parallel, 'skills/laneconductor/deploy/deploy.md': 'plugins/laneconductor-deploy', 'skills/laneconductor/deploy/setup-deploy.md': 'plugins/laneconductor-deploy', 'skills/laneconductor/ops/board.md': RELS.board };
+const read = (rel) => fs.readFileSync(path.join(MOVED_TO[rel] ? path.join(REPO, MOVED_TO[rel]) : BASE, rel), 'utf8');
+// track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full: that one is read as the generator ships it.
+const skillFile = (rel) => (rel in BASE_COMMAND_ONLY_FILES ? shippedSkill(REPO).get(rel) : read(`skills/laneconductor/${rel}`));
 const src = (rel) => fs.readFileSync(path.join(REPO, '.claude/skills/laneconductor', rel), 'utf8');
 const LANE_FILES = { brainstorm: 'lanes/brainstorm.md', plan: 'lanes/plan.md', implement: 'lanes/implement.md', review: 'lanes/review.md', 'quality-gate': 'lanes/quality-gate.md', merge: 'lanes/merge.md', deploy: 'deploy/deploy.md' };
 const blockOf = (text, lane) => text.slice(text.indexOf(`Candidates for the \`${lane}\` lane`));

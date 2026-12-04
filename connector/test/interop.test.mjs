@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { REPO, PLUGIN_REL, PARALLEL_REL, BOARD_REL, PROFILES, NAMES, RELS, BOARD_SCRIPT_GLOB, BOARD_SCRIPT_REL, PLUGINS_CACHE, CONNECTOR_TOOL_PREFIX, SERVER_KEY, installBlock, toolsUsedBy } from '../../scripts/build-plugin.mjs';
+import { REPO, PLUGIN_REL, PARALLEL_REL, BOARD_REL, PROFILES, NAMES, RELS, BOARD_SCRIPT_GLOB, BOARD_SCRIPT_REL, PLUGINS_CACHE, CONNECTOR_TOOL_PREFIX, SERVER_KEY, PROXY_COMMANDS, installBlock, toolsUsedBy } from '../../scripts/build-plugin.mjs';
 import { COMMANDS as CATALOG } from '../src/commands.mjs';
 import { TOOLS } from '../src/tools/index.mjs';
 import { spawnRaw } from './helpers/rawstdio.mjs';
@@ -56,7 +56,8 @@ function globUnder(home, pattern) {
 
 const surface = (dir) => ({
   commands: fs.existsSync(path.join(dir, 'commands')) ? fs.readdirSync(path.join(dir, 'commands')).map((f) => f.replace(/\.md$/, '')) : [],
-  skills: fs.existsSync(path.join(dir, 'skills')) ? fs.readdirSync(path.join(dir, 'skills')) : [],
+  // A skill is a folder with a SKILL.md; the board add-on's skills/laneconductor/ holds only the moved guide ops/board.md (track AM-10148).
+  skills: fs.existsSync(path.join(dir, 'skills')) ? fs.readdirSync(path.join(dir, 'skills')).filter((k) => fs.existsSync(path.join(dir, 'skills', k, 'SKILL.md'))) : [],
   agents: fs.existsSync(path.join(dir, 'agents')) ? fs.readdirSync(path.join(dir, 'agents')).map((f) => f.replace(/\.md$/, '')) : [],
 });
 
@@ -75,7 +76,7 @@ test('the base searches the board script only under ~/.claude/plugins/cache: an 
 });
 
 for (const [label, profiles] of SETS) {
-  test(`matrix (${label}): every installed plugin validates --strict, and no two register the same command, skill or agent name (TC-3)`, (t) => {
+  test(`matrix (${label}): every installed plugin validates --strict, and no two register the same command, skill or agent name, except the base's board proxies (TC-3)`, (t) => {
     const { dirs } = install(profiles);
     if (claudeAvailable()) {
       for (const p of profiles) {
@@ -84,12 +85,15 @@ for (const [label, profiles] of SETS) {
         assert.match(r.stdout, /Validation passed/);
       }
     } else t.diagnostic('the claude CLI is not on PATH: run `claude plugin validate <path> --strict` by hand');
+    // Track AM-10148 (owner decision): the base keeps `board` and `explain` as proxies of the board add-on's commands, so with both installed
+    // the two names exist twice, each under its own plugin prefix (`/laneconductor:board`, `/laneconductor-board:board`). No other name may.
     const seen = new Map();
     for (const p of profiles) {
       const s = surface(dirs[p]);
       for (const [kind, names] of Object.entries(s)) {
         for (const n of names) {
-          assert.ok(!seen.has(`${kind}:${n}`), `${kind} ${n} is registered by ${seen.get(`${kind}:${n}`)} and ${NAMES[p]}`);
+          const proxied = kind === 'commands' && PROXY_COMMANDS.includes(n) && [seen.get(`${kind}:${n}`), NAMES[p]].sort().join() === [NAMES.base, NAMES.board].join();
+          assert.ok(!seen.has(`${kind}:${n}`) || proxied, `${kind} ${n} is registered by ${seen.get(`${kind}:${n}`)} and ${NAMES[p]}`);
           seen.set(`${kind}:${n}`, NAMES[p]);
         }
       }
@@ -97,14 +101,16 @@ for (const [label, profiles] of SETS) {
     // Across kinds as well: a command and an agent may not share a bare name either, so nothing is ambiguous when typed.
     const bare = [...seen.keys()].map((k) => k.split(':')[1]);
     for (const n of bare) assert.equal(bare.filter((b) => b === n).length, 1, `${n} is a name of more than one kind or plugin`);
-    // The add-ons ship no slash commands and no skill: only the base registers those.
-    // (The board add-on once shipped a refresh command of its own; since base 1.9.14 it ships none, so everything is typed under /laneconductor:.)
-    for (const p of profiles.filter((x) => x !== 'base')) assert.deepEqual([surface(dirs[p]).commands, surface(dirs[p]).skills], [[], []], `${NAMES[p]} registers commands or skills`);
+    // The add-ons register no skill; their commands are the ones the catalog moved to them.
+    for (const p of profiles.filter((x) => x !== 'base')) assert.deepEqual([surface(dirs[p]).commands.sort(), surface(dirs[p]).skills], [CATALOG.filter((c) => c.addon === p).map((c) => c.name).sort(), []], `${NAMES[p]} registers its own commands and no skill`);
   });
 
-  test(`matrix (${label}): the base's board command finds the script by its Glob when the board add-on is installed, and shows the install commands when it is not (TC-4, TC-6)`, () => {
+  test(`matrix (${label}): the base's board proxy shows the install commands; the add-on's board command finds the script by its Glob when installed (TC-4, TC-6)`, () => {
     const { home, dirs } = install(profiles);
-    const board = fs.readFileSync(path.join(dirs.base, 'commands/board.md'), 'utf8');
+    const proxy = fs.readFileSync(path.join(dirs.base, 'commands/board.md'), 'utf8');
+    assert.ok(proxy.includes(installBlock('board')), 'the base proxy holds the install commands for when the add-on is missing');
+    assert.ok(!proxy.includes(BOARD_SCRIPT_GLOB), 'the proxy looks for no script: it names the add-on\'s command');
+    const board = profiles.includes('board') ? fs.readFileSync(path.join(dirs.board, 'commands/board.md'), 'utf8') : fs.readFileSync(path.join(REPO, RELS.board, 'commands/board.md'), 'utf8');
     for (const text of [board]) {
       assert.ok(text.includes(BOARD_SCRIPT_GLOB), 'the command names the Glob');
       assert.ok(text.includes(installBlock('board')), 'the command holds the install commands for when the script is missing');

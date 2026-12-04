@@ -93,8 +93,8 @@ export function inlineBody(name, readSkill) {
     const main = edit(relink(readSkill('setup/setup.md'), 'setup/setup.md').replace(/^# .*\n+/, ''), 'setup/setup.md', [
       [/follow\n`setup\/scaffold\.md` \(templates in `setup\/templates\.md`\)/, 'follow the scaffold text under "Reference: scaffold" at the end (`setup/scaffold.md`, templates in `setup/templates.md`)'],
       [/\(`ops\/new-project\.md`, step 3 "Scaffold"; the files and templates are in `setup\/scaffold\.md` and `setup\/templates\.md`\)/, '("Create the files" below; the files and templates are under "Reference: scaffold" at the end)'],
-      [/in `ops\/next\.md` says which/, 'at the end of this command says which'],
-      [/\(`ops\/next\.md`\)/, '(at the end of this command)'],
+      [/of the `next` command says which/, 'at the end of this command says which'],
+      [/first-track card of the `next` command\./, 'first-track card (at the end of this command).'],
     ]);
     return [
       'Setup: `$ARGUMENTS` (nothing given means add LaneConductor to this project). This runs when I named it, or said go to the card of `next` that named it; do nothing else with it. Look for no program other than `git`, and read no settings file.',
@@ -108,7 +108,7 @@ export function inlineBody(name, readSkill) {
     return [
       'New project: `$ARGUMENTS` (nothing given means ask me). This runs when I named it, or said go to the card of `next` that named it.',
       notice('new-project'),
-      detectNoGlob(`${edit(np, 'ops/new-project.md', [[/If your client asks "Allow this read outside[\s\S]*?for LaneConductor\.\n\n/, ''], [/\(`ops\/next\.md`\)\./, '(at the end of this command).']]).replace(/\s+$/, '')}\n\n${cardOf(readSkill)}`),
+      detectNoGlob(`${edit(np, 'ops/new-project.md', [[/If your client asks "Allow this read outside[\s\S]*?for LaneConductor\.\n\n/, ''], [/first-track card of the `next` command\./, 'first-track card (at the end of this command).']]).replace(/\s+$/, '')}\n\n${cardOf(readSkill)}`),
     ].join('\n\n');
   }
   if (name === 'next') {

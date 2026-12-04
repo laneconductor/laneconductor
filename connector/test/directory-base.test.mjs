@@ -334,9 +334,11 @@ test('no file of the base is executable, starts with #!, or is over 256 KiB', ()
   }
 });
 
-test('base commands: the same set as the catalog, written for file editing; the add-on tools appear only under their own prefix, `if present` (TC-4)', () => {
+test('base commands: the catalog commands that ship in the base, plus the board proxies, written for file editing; the add-on tools appear only under their own prefix, `if present` (TC-4)', () => {
   const have = fs.readdirSync(path.join(BASE, 'commands')).map((f) => f.replace(/\.md$/, '')).sort();
-  assert.deepEqual(have, CATALOG.map((c) => c.name).sort(), 'the base has exactly the catalog commands');
+  // Track AM-10148: run, deploy, board and explain ship in other plugins; the base keeps a proxy for board and explain.
+  assert.deepEqual(have, CATALOG.filter((c) => !c.addon || ['board', 'explain'].includes(c.name)).map((c) => c.name).sort(), 'the base has the catalog commands that ship in it, and the two proxies');
+  assert.deepEqual(CATALOG.filter((c) => c.addon).map((c) => `${c.name}:${c.addon}`).sort(), ['board:board', 'deploy:deploy', 'explain:board', 'run:parallel']);
   const offenders = [];
   for (const rel of filesOf(BASE).filter((r) => !IMAGE_EXT.test(r))) {
     const text = read(rel);
@@ -346,7 +348,7 @@ test('base commands: the same set as the catalog, written for file editing; the 
   }
   assert.deepEqual(offenders, [], 'no connector start, no plugin-root variable, no other plugin name, no wrong prefix');
   // Every command that names an add-on tool says it is for when the tools are present, and never requires them.
-  for (const c of CATALOG) {
+  for (const c of CATALOG.filter((x) => !x.addon)) {
     const text = read(`commands/${c.name}.md`);
     if (!text.includes(CONNECTOR_TOOL_PREFIX)) continue;
     assert.match(text, /add-on's tools are present/, `${c.name}: names the tools only for when they are present`);
@@ -359,9 +361,9 @@ test('base commands: the same set as the catalog, written for file editing; the 
   assert.match(read('commands/implement.md'), /laneconductor-parallel:track-runner/);
 });
 
-test('TC-4: the install commands, each alone in a bash fence, in ADD-ONS.md, ops/board.md, the board commands and the README; people run them, Claude never does', () => {
+test('TC-4: the install commands, each alone in a bash fence, in ADD-ONS.md, the board proxies and the README; people run them, Claude never does', () => {
   assert.deepEqual(installCommands('board'), ['claude plugin marketplace add meller/laneconductor', 'claude plugin install laneconductor-board@laneconductor']);
-  const blocks = { board: ['skills/laneconductor/ADD-ONS.md', 'skills/laneconductor/ops/board.md', 'commands/board.md', 'README.md'], parallel: ['skills/laneconductor/ADD-ONS.md', 'README.md'] };
+  const blocks = { board: ['skills/laneconductor/ADD-ONS.md', 'commands/board.md', 'commands/explain.md', 'README.md'], parallel: ['skills/laneconductor/ADD-ONS.md', 'README.md'] };
   for (const [profile, rels] of Object.entries(blocks)) {
     for (const rel of rels) assert.ok(read(rel).includes(installBlock(profile)), `${rel} holds the ${profile} install block exactly`);
   }
@@ -371,7 +373,7 @@ test('TC-4: the install commands, each alone in a bash fence, in ADD-ONS.md, ops
     for (const m of text.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)) { // fences at the start of a line (an indented fence inside a list item is not one of ours)
       if (!/claude plugin/.test(m[2])) continue;
       assert.equal(m[1], 'bash', `${rel}: a claude plugin command sits in a bash fence`);
-      assert.ok(!m[2].includes('\n') && !m[2].startsWith('$') && /^claude plugin (marketplace add|install|uninstall|update)\b/.test(m[2]), `${rel}: one command per fence, no $: ${m[2]}`);
+      assert.ok(!m[2].includes('\n') && !m[2].startsWith('$') && /^claude plugin (marketplace add|marketplace update|install|uninstall|update)\b/.test(m[2]), `${rel}: one command per fence, no $: ${m[2]}`);
     }
     // No install command outside a bash fence (the README's inline notes about updating are not installs).
     const outside = text.replace(/```[\s\S]*?```/g, '').split('\n').filter((l) => !/^- `[a-z0-9-]+`.*`claude plugin (install|marketplace add) /.test(l)).join('\n'); // a candidate line of the skill offers carries its commands in inline code; Claude shows each alone in its own bash block
@@ -379,23 +381,29 @@ test('TC-4: the install commands, each alone in a bash fence, in ADD-ONS.md, ops
     // Advice, not an instruction to run: nothing tells Claude to run an install.
     assert.ok(!/\b(now|then|please|you should|go ahead and)\s+run\s+`?claude plugin/i.test(text), `${rel} tells Claude to run an install command`);
   }
-  for (const rel of ['commands/board.md']) {
+  for (const rel of ['commands/board.md', 'commands/explain.md']) {
     const text = read(rel);
     assert.match(text, /never run an install command yourself/i, rel);
-    assert.match(text, /do nothing else/i, rel);
-    assert.ok(text.includes('**/laneconductor-board/**/bin/lc-board.mjs'), `${rel}: finds the script by Glob`);
+    assert.match(text, /Run no script, build nothing by hand and publish nothing/, `${rel}: the proxy does none of the work`);
+    assert.ok(!text.includes('lc-board.mjs') && !text.includes('lc-explain.mjs'), `${rel}: the proxy looks for no script`);
   }
+  const boardCmd = fs.readFileSync(path.join(REPO, 'plugins/laneconductor-board/commands/board.md'), 'utf8');
+  assert.match(boardCmd, /never run an install command yourself/i);
+  assert.match(boardCmd, /do nothing else/i);
+  assert.ok(boardCmd.includes('**/laneconductor-board/**/bin/lc-board.mjs'), 'the board add-on\'s command finds the script by Glob');
   for (const gone of ['commands/show-board.md', 'commands/refresh-board.md']) assert.ok(!fs.existsSync(path.join(BASE, gone)), `${gone}: board is the only board command`);
   const addons = read('skills/laneconductor/ADD-ONS.md');
   for (const must of ['conflict-checked writes', 'automatic commits', 'summary', 'secret\nand personal-data scan'.replace('\n', ' '), 'advice log', 'health report', 'scaffold script', 'track-runner', 'NEVER run an install command yourself', 'board', 'Installed when', '/reload-plugins', 'restart it']) {
     assert.ok(addons.replace(/\s+/g, ' ').includes(must), `ADD-ONS.md must mention ${must}`);
   }
-  const boardOps = read('skills/laneconductor/ops/board.md');
+  assert.ok(!fs.existsSync(path.join(BASE, 'skills/laneconductor/ops/board.md')), 'ops/board.md moved to the board add-on');
+  const boardOps = fs.readFileSync(path.join(REPO, 'plugins/laneconductor-board/skills/laneconductor/ops/board.md'), 'utf8');
   assert.match(boardOps, /^## If the board script is missing$/m);
   assert.ok(boardOps.includes('**/laneconductor-board/**/bin/lc-board.mjs'));
   assert.ok(!boardOps.includes('CLAUDE_PLUGIN_ROOT'));
   // Without any add-on, run explains parallel work by hand and what the add-on adds, and otherwise mentions nothing.
-  const run = read('commands/run.md');
+  assert.ok(!fs.existsSync(path.join(BASE, 'commands/run.md')), 'run moved to the parallel add-on');
+  const run = fs.readFileSync(path.join(REPO, 'plugins/laneconductor-parallel/commands/run.md'), 'utf8');
   assert.match(run, /git worktree add \.worktrees\/track-<number> -b track-<number>/, 'run explains the by-hand worktree');
   assert.match(run, /sub-agents per track in worktrees, conflict-checked track writes/, 'run says what the add-on adds');
   assert.match(run, /It installs an MCP server .* on your computer, from the owner's marketplace/, 'and that it installs a local program');

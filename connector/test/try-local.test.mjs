@@ -81,7 +81,7 @@ test('dry run prints every command in order, creates nothing and runs no claude 
   let at = -1;
   for (const o of order) { const i = r.stdout.indexOf(o); assert.ok(i > at, `"${o}" missing or out of order in:\n${r.stdout}`); at = i; }
   assert.match(r.stdout, /DRY RUN: the commands below are printed, not run\./);
-  for (const must of ['/laneconductor:help', '/mcp', '/laneconductor:board', 'plugin:laneconductor-parallel:lc', 'rm -rf', 'claude plugin marketplace remove laneconductor-try', 'claude plugin uninstall laneconductor-board@laneconductor-try --scope local', 'Your real laneconductor marketplace and installed plugins were not touched.']) assert.ok(r.stdout.includes(must), `what to type mentions ${must}`);
+  for (const must of ['/laneconductor:help', '/mcp', '/laneconductor-board:board', 'plugin:laneconductor-parallel:lc', 'rm -rf', 'claude plugin marketplace remove laneconductor-try', 'claude plugin uninstall laneconductor-board@laneconductor-try --scope local', 'Your real laneconductor marketplace and installed plugins were not touched.']) assert.ok(r.stdout.includes(must), `what to type mentions ${must}`);
   assert.match(r.stdout, /Undo \(commands to run yourself; the script never runs them\)/);
   // The disable is printed with the scratch repository as its working folder, only at local scope, and never for what must stay enabled.
   for (const d of r.stdout.split('\n').filter((l) => l.includes('plugin disable'))) {

@@ -11,6 +11,8 @@ import { makeRepo, rm } from './helpers/repo.mjs';
 
 const BASE = path.join(REPO, PLUGIN_REL);
 const read = (rel) => fs.readFileSync(path.join(BASE, rel), 'utf8');
+// Track AM-10148: the board command and its guide ship in the board add-on; the base keeps a proxy that checks for it.
+const readBoard = (rel) => fs.readFileSync(path.join(REPO, BOARD_REL, rel), 'utf8');
 const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? (d.name === 'node_modules' ? [] : files(path.join(dir, d.name))) : [path.join(dir, d.name)]));
 
 test('the catalog has board and no show-board or refresh-board; board takes the one argument refresh', () => {
@@ -41,13 +43,13 @@ test('the base plugin ships board.md only: no command file for the old names, no
   }
 });
 
-test('the board command text: opens by default, refreshes with the argument, suggests refresh after an hour, asks before creating, only Claude publishes', () => {
-  const t = read('commands/board.md');
+test('the board command text (in the board add-on): opens by default, refreshes with the argument, suggests refresh after an hour, asks before creating, only Claude publishes', () => {
+  const t = readBoard('commands/board.md');
   assert.match(t, /^argument-hint: "?\[refresh\]"?$/m);
   assert.match(t, /nothing given means open the existing board/);
   assert.match(t, /Open the existing board\. Read only: never regenerate or republish it\./);
   assert.match(t, /more than an hour old, say so and suggest refreshing it/);
-  assert.match(t, /type the refresh as `\/laneconductor:board refresh`/);
+  assert.match(t, /type the refresh as `\/laneconductor-board:board refresh`/);
   assert.match(t, /no board yet and running this command means I want one: do not ask/);
   assert.doesNotMatch(t, /create nothing without my yes, and then follow/);
   assert.match(t, /If the board add-on is not installed, say that it has to be installed first/);
@@ -61,10 +63,24 @@ test('the board command text: opens by default, refreshes with the argument, sug
 test('the shipped skill and help say the same: board opens, board refresh rebuilds; the routing table keeps the plain-words names', () => {
   const skill = read('skills/laneconductor/SKILL.md');
   assert.match(skill, /`board refresh` rebuilds and republishes it/);
-  assert.match(read('skills/laneconductor/ops/board.md'), /suggest `\/laneconductor:board refresh`/);
+  assert.match(skill, /`\/laneconductor-board:board`, in the laneconductor-board add-on/, 'the routing row names the add-on\'s command');
+  assert.ok(!fs.existsSync(path.join(BASE, 'skills/laneconductor/ops/board.md')), 'the board guide moved to the board add-on');
+  assert.match(readBoard('skills/laneconductor/ops/board.md'), /suggest `\/laneconductor-board:board refresh`/);
   const help = read('commands/help.md');
-  assert.match(help, /Needs the laneconductor-board add-on: board \(only to refresh\), explain; without it it says so/);
+  assert.match(help, /^- board \[refresh\]: .* In the laneconductor-board add-on: `\/laneconductor-board:board` \(`\/laneconductor:board` checks for it\)\.$/m);
   assert.match(read('skills/laneconductor/ADD-ONS.md'), /`\/laneconductor:board`, `\/laneconductor:board refresh`/);
+});
+
+test('track AM-10148: the base board and explain are proxies: they check for the add-on, name its command, say to update an old one, or show the install', () => {
+  for (const name of ['board', 'explain']) {
+    const t = read(`commands/${name}.md`);
+    assert.ok(t.length < 2000, `${name}: the proxy stays small (${t.length} bytes)`);
+    assert.ok(t.includes(`type \`/laneconductor-board:${name} $ARGUMENTS\` instead`), `${name}: names the add-on's command exactly`);
+    assert.match(t, /older than \d+\.\d+\.\d+, which brought the command/, `${name}: an installed but old add-on gets the update commands`);
+    assert.match(t, /```bash\nclaude plugin update laneconductor-board@laneconductor\n```/);
+    assert.match(t, /```bash\nclaude plugin install laneconductor-board@laneconductor\n```/);
+    assert.ok(!/## Reference|lc-board\.mjs|lc-explain\.mjs|~\/\.claude/.test(t), `${name}: no copied skill text, no script, no plugin path`);
+  }
 });
 
 test('the MCP prompts: one board prompt that fills the argument, none for the old names', async () => {

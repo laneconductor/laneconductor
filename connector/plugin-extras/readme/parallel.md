@@ -20,7 +20,7 @@ dependency on the base plugin: it works alone (its tools and the sub-agent), and
   back; it never merges or pushes;
 - the scaffold script `server/bin/lc-scaffold.mjs`, which the base's `new-project` command uses when it finds it.
 
-It adds no slash commands: the commands are in the base plugin, which detects this add-on and uses its tools. Without the base, the
+It adds one slash command, `/laneconductor-parallel:run`, which takes a track through its lanes (before 1.10.0 it was in the base plugin); the other commands are in the base plugin, which detects this add-on and uses its tools. Without the base, the
 connector's tools and prompts and the subagent still work.
 
 ## Install

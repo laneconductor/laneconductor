@@ -88,8 +88,10 @@ then restart your sessions (or run `/reload-plugins`).
 
 LaneConductor is three plugins from one generator: `laneconductor` (the base, Markdown only, works alone; the one prepared for
 Anthropic's directory), and two optional add-ons from this marketplace: `laneconductor-parallel` (parallel work in worktrees, a
-local connector with conflict-checked writes) and `laneconductor-board` (the board). What each provides, and which commands need
-which add-on, is in [docs/plugin-map.md](docs/plugin-map.md). The add-ons install a local program, so they are not in the directory:
+local connector with conflict-checked writes, and `/laneconductor-parallel:run`) and `laneconductor-board` (the board, with
+`/laneconductor-board:board` and `/laneconductor-board:explain`). A fourth, Markdown-only plugin, `laneconductor-deploy`, holds
+`/laneconductor-deploy:deploy`. What each provides, and where each command ships, is in [docs/plugin-map.md](docs/plugin-map.md).
+The add-ons install a local program, so they are not in the directory:
 
 ```bash
 claude plugin install laneconductor-parallel@laneconductor
@@ -127,9 +129,12 @@ Open your project in Claude Code and ask in plain words, or use a command:
 - `/laneconductor:suggest-skills` says what could help with the track in hand: the skills you already have that apply, and the ones worth installing (see "Skill suggestions" below).
 - `/laneconductor:next` is the front door: it reads where the project stands and names the one next step, with the command and why (it writes nothing).
 - `/laneconductor:plan 12`, `:implement 12`, `:review 12`, `:quality-gate 12`, `:merge 12` take a track through
-  its lanes. `:run` recommends the next step and asks before it starts anything.
+  its lanes. With the parallel add-on, `/laneconductor-parallel:run 12` takes it through them in one command.
 - `/laneconductor:status`, `:move`, `:comment`, `:workflow`, `:brainstorm` and `:review-plan` do what they say.
-- `/laneconductor:board` shows or refreshes the board.
+- `/laneconductor-board:board` shows or refreshes the board (board add-on; the base's `/laneconductor:board` checks for it and shows
+  how to get it), and `/laneconductor-board:explain 12` shows where a track's agent time and tokens went.
+- `/laneconductor-deploy:deploy` sets up, runs, checks or rolls back a deployment (the `laneconductor-deploy` plugin:
+  `claude plugin install laneconductor-deploy@laneconductor`).
 
 The read-only `plan-reviewer` subagent (in the base plugin) reads a plan and reports gaps without changing anything. With the
 parallel add-on, the `track-runner` subagent can also work a track in its own git worktree, so tracks do not collide. Both only
@@ -137,7 +142,7 @@ start when you say yes.
 
 ## The board
 
-The board is part of the plugin: `/laneconductor:board`, or just ask Claude to "update the board".
+The board is in the board add-on: `/laneconductor-board:board`, or just ask Claude to "update the board".
 
 - It is a static page plus a data snapshot (`board.json`), built by the script of the `laneconductor-board`
   add-on (no other program is needed). Claude publishes it as a **private** artifact and keeps
@@ -251,7 +256,7 @@ commands; they are not documented here. Use that tag if you want to run it.
 
 ## Project structure
 
-- `plugins/laneconductor/`, `plugins/laneconductor-parallel/`, `plugins/laneconductor-board/`: the built plugins (generated; do not edit by hand).
+- `plugins/laneconductor/`, `plugins/laneconductor-parallel/`, `plugins/laneconductor-board/`, `plugins/laneconductor-deploy/`: the built plugins (generated; do not edit by hand).
 - `connector/`: the connector's source, its tests and the plugin's extra files.
 - `scripts/`: the plugin generator.
 - `.claude/skills/laneconductor/`: the source of the skill (lane guides and operations).

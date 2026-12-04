@@ -38,7 +38,7 @@ help; it does not wrap or bundle them.
 
 | Command | Read | May start unprompted |
 |---------|------|----------------------|
-| `next` | [ops/next.md](ops/next.md) ("what's next", "what now"; names the one next step for this project and explains it; read only) | yes, read only |
+| `next` | the `/laneconductor:next` command ("what's next", "what now"; names the one next step for this project and explains it; read only) | yes, read only |
 | `suggest-skills` | [ops/suggest-skills.md](ops/suggest-skills.md) (which skills fit this lane, track Type and stack, and what is missing; shows install commands, never runs them) | yes, read only |
 | `plan` | [lanes/plan.md](lanes/plan.md) | yes |
 | `brainstorm` | [lanes/brainstorm.md](lanes/brainstorm.md) | yes |
@@ -48,24 +48,23 @@ help; it does not wrap or bundle them.
 | `merge`, `done` | [lanes/merge.md](lanes/merge.md) (the `done` lane's action) | yes |
 | `newTrack`, `updateTrack`, `reportaBug`, `featureRequest` | [ops/tracks.md](ops/tracks.md) (search first: the default is update, not create; with the parallel add-on use its `create_track` and `update_track`; otherwise edit the files as that file says) | yes |
 | `move`, `pulse`, `comment`, `revert`, `status`, `workflow`, `workflow set`, `init-tracks-summary` | [ops/tracks.md](ops/tracks.md) (lanes, statuses and transitions: [ops/lanes-and-statuses.md](ops/lanes-and-statuses.md)) | yes |
-| `run track N`, work a track end to end | [ops/working-a-track.md](ops/working-a-track.md) (lessons and guardrails; read the lane file for each lane you run) | yes |
-| `board`, `show the board`, `update the board` | [ops/board.md](ops/board.md) (a private artifact showing every track by lane; Claude creates and refreshes it; `board` opens it, `board refresh` rebuilds and republishes it; building the page needs the optional laneconductor-board add-on) | yes |
+| `run track N`, work a track end to end | [ops/working-a-track.md](ops/working-a-track.md) (lessons and guardrails; read the lane file for each lane you run; the one-command version, `/laneconductor-parallel:run`, is in the laneconductor-parallel add-on) | yes |
+| `board`, `show the board`, `update the board` | `/laneconductor-board:board`, in the laneconductor-board add-on (a private artifact showing every track by lane; `board refresh` rebuilds it; `/laneconductor:board` checks whether the add-on is installed and shows how to get it) | yes |
 | `delete` | [ops/tracks.md](ops/tracks.md) | only when named |
 | `setup` | [setup/setup.md](setup/setup.md) (add LaneConductor to this project: it writes first, files the plan as tracks, ends with the board and the first track) | only when named, or on `go` to the card of `next` |
 | `setup scaffold`, `setup scaffold generate` | [setup/scaffold.md](setup/scaffold.md) (straight to the files, no interview) (templates in [setup/templates.md](setup/templates.md)) | only when named |
 | `new-project` | [ops/new-project.md](ops/new-project.md) (a guided interview, the `conductor/` scaffold, the first tracks) | only when named |
-| `setup-deploy`, `setup-deploy generate` | [deploy/setup-deploy.md](deploy/setup-deploy.md) | only when named |
-| `deploy` | [deploy/deploy.md](deploy/deploy.md) | only when named |
+| `deploy`, `setup-deploy`, `setup-deploy generate` | `/laneconductor-deploy:deploy`, in the laneconductor-deploy plugin (not in this plugin; when it is missing, say so and name that plugin) | only when named |
 
 **Not sure what to do.** "I am not sure what to do", "what now" and "what's next" all mean `next`: it reads where the project
-stands and names the one next step, with the command and the reason ([ops/next.md](ops/next.md)).
+stands and names the one next step, with the command and the reason (the `/laneconductor:next` command).
 
 **The board.** `board` (or "show the board", "update the board"; `board refresh` rebuilds and republishes it) gives the project one private page that
 shows every track by lane, with a needs-attention list. The board script of the optional
 `laneconductor-board` add-on writes the page and its data (and the documents of the tracks that are not done,
 shown when a track is opened); Claude then publishes them as an artifact and keeps its URL in the optional
 settings file ([ops/settings.md](ops/settings.md), key `board.artifact_url`). It is a snapshot: it changes only
-when Claude refreshes it. Sharing it shares those documents. Steps are in [ops/board.md](ops/board.md), which also says what to show when the add-on is missing.
+when Claude refreshes it. Sharing it shares those documents. The steps ship with the add-on's `/laneconductor-board:board`; `/laneconductor:board` says what to show when the add-on is missing.
 
 **New project.** `new-project` starts a project from a short chat: it interviews the person one question at a
 time, writes the `conductor/` scaffold with no database, and creates the first tracks in the plan
@@ -168,7 +167,7 @@ The last chat message of a lane command (and of an owner-step reply) is six line
 1. **Outcome**, one line: what was done and where the track sits now, with its title and a gist: `Planned AM-1 "Title" (6 phases, 12 tests): <one clause on the approach>; parked at plan:success.`
 2. **Needed from the person**: what blocks the next step, three lines at most, one each (a supervised track: its Owner Action; a plan item marked unverified or open that blocks building). None: leave it out.
 3. **Next**: the command alone, for the lane the track now sits in (`/laneconductor:implement N`; after a merge, `/laneconductor:next`).
-4. **More**, word for word: ``More: `/laneconductor:board` (the track's card shows the next step with a Copy button), or say "show the plan".``
+4. **More**, word for word: ``More: `/laneconductor-board:board` (the track's card shows the next step to copy), or say "show the plan".``
 
 Findings, phase and test-case lists, risks and caveats go into the track's files and its one completion comment, not the chat; give them on "show the plan". Say nothing of commits or ignored tracks unless unusual.
 

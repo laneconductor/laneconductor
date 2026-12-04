@@ -1,8 +1,8 @@
 {
   "name": "laneconductor-board",
   "displayName": "LaneConductor Board",
-  "version": "1.10.22",
-  "description": "LaneConductor Board: an add-on for LaneConductor. A script and page that build a board of every track by lane, which Claude publishes as a private artifact.",
+  "version": "1.11.0",
+  "description": "LaneConductor Board: an add-on for LaneConductor. A script and page that build a board of every track by lane, which Claude publishes as a private artifact, with the board and explain commands.",
   "author": {
     "name": "Asaf Meller",
     "url": "https://github.com/meller"

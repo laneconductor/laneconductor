@@ -39,14 +39,18 @@ There are THREE plugins, built by the generator from the same sources (decision 
 the all-in-one plugin for an organization that is not Verified, so only a Markdown-only plugin can be submitted):
 
 - `laneconductor`, the BASE (`plugins/laneconductor`, profile `base`, the plugin submitted to the directory): Markdown, JSON and one PNG
-  only. The skill, every slash command, the read-only `plan-reviewer` subagent, README, `ADD-ONS.md`, LICENSE, icon and a manifest of
+  only. The skill, every slash command except the moved ones below (with proxies for `board` and `explain`), the read-only `plan-reviewer` subagent, README, `ADD-ONS.md`, LICENSE, icon and a manifest of
   fields the portal knows. No program, no `.mcp.json`, no package files, no `isolation` key. It works alone, by editing the track files.
 - `laneconductor-parallel` (add-on, our marketplace only, profile `parallel`): the connector (MCP server key `lc`), the scaffold script,
   `package.json` and lockfile at the root, and the `track-runner` subagent with `isolation: worktree`.
-- `laneconductor-board` (add-on, our marketplace only, profile `board`): the board script and its page. It works without the connector.
+- `laneconductor-board` (add-on, our marketplace only, profile `board`): the board script and its page, the `board` and `explain`
+  commands and `ops/board.md`. It works without the connector.
+- `laneconductor-deploy` (our marketplace only, profile `deploy`, Markdown only): the `deploy` command and the skill's `deploy/` guides.
 
-All slash commands live in the base (a plugin's slash prefix is its plugin name, so add-on commands would split what people type); the
-add-ons ship no `commands/` or `skills/`, and reach people through the base commands, the connector's MCP prompts and agents.
+Until track AM-10148 all slash commands lived in the base. To keep the base under 480 KiB of text (the directory accepts a new plugin over
+500 KiB only from a Verified organization), the owner moved `board` and `explain` to the board add-on (typed `/laneconductor-board:board`;
+the base keeps small proxies that name it or show the install commands), `run` to the parallel add-on (`/laneconductor-parallel:run`), and
+`deploy` to `laneconductor-deploy`. The catalog marks each with `addon`; the lane commands stay in the base.
 
 THE INTERFACE between the plugins (no dependency: the base comes from the directory, the add-ons from our marketplace). It is defined once,
 in `scripts/plugin-texts.mjs`, and tested in `connector/test/interop.test.mjs`:

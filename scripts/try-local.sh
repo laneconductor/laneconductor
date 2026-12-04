@@ -188,7 +188,7 @@ In the session:
   /laneconductor:new try the three plugins together
   /laneconductor:plan <the number it prints>
   /laneconductor:move <number> implement  a write through the connector is conflict-checked (a second session editing the same track is refused with CONFLICT)
-  /laneconductor:board                    builds the board with the board add-on's script and offers to publish it (say no unless you want an artifact)
+  /laneconductor-board:board              builds the board with the board add-on's script and offers to publish it (say no unless you want an artifact)
   with all three installed the base recommends nothing; to see the funnel, uninstall an add-on, start a new session, and ask for the board:
     claude plugin uninstall laneconductor-board@$try_name --scope local
 The disable of your own laneconductor plugin (step 4, if any was needed) is recorded only in $scratch/.claude/settings.local.json. It applies to the

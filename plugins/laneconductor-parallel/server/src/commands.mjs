@@ -8,7 +8,8 @@
 //
 // An entry: name, group, title, description (one line), example (one natural phrase), args [{ name, hint, description, required }],
 // connector (the procedure uses connector tools: the Claude adapter adds the fallback line), readOnly (the command writes nothing: the adapter says the tools are for reading), needsBoardScript (set when the command needs the
-// board script of the optional board add-on for a part of its work), procedure (text with {{arg}} placeholders), or `render: 'help'`.
+// board script of the optional board add-on for a part of its work), addon (track AM-10148: the command ships in that add-on, not in the base:
+// `board`, `parallel` or `deploy`), procedure (text with {{arg}} placeholders), or `render: 'help'`.
 
 export const GROUPS = ['start here', 'plan and deliver', 'create and manage', 'board', 'setup and deploy'];
 
@@ -121,7 +122,7 @@ export const COMMANDS = [
   {
     name: 'run', group: 'plan and deliver', title: 'Run a track end to end',
     description: 'Take a track through its lanes (code tracks: one sub-agent per track, in its own worktree)',
-    example: 'run track 10106 end to end', args: [TRACK], connector: true,
+    example: 'run track 10106 end to end', args: [TRACK], connector: true, addon: 'parallel',
     procedure: 'Run track {{track}} end to end. The guardrails are the skill file `ops/working-a-track.md`; read it, and read the lane guide for each lane you run.\n\n'
       + '1. Call `get_track` for the track (`list_tracks` first if I gave a title) and `get_context` for the lane it is in; `get_context` also lists where each lane goes next.\n'
       + `2. ${NON_DEV}DISPATCH now (typing the command is my yes): one sub-agent per track, each in its own worktree (isolation, parallel tracks, no collisions); independent phases of one track may each get their own, dependent phases run in order.\n`
@@ -232,7 +233,7 @@ export const COMMANDS = [
   {
     name: 'board', group: 'board', title: 'Board',
     description: 'Open the project board, or refresh it with the argument refresh',
-    example: 'open the board', needsBoardScript: 'refreshing', args: [ACTION('refresh', '`refresh` rebuilds the board from the track files and republishes it to its stored URL; empty opens the existing board.')],
+    example: 'open the board', needsBoardScript: 'refreshing', addon: 'board', args: [ACTION('refresh', '`refresh` rebuilds the board from the track files and republishes it to its stored URL; empty opens the existing board.')],
     procedure: 'Board: {{action}} (nothing given means open the existing board). This one command covers the board: no argument opens the existing board, `refresh` rebuilds and republishes it. If the argument is anything else, ask me which one I mean before doing anything.\n\n'
       + `If it is empty, open:\n${OPEN_BOARD}\n\nIf it is \`refresh\`, refresh:\n${REFRESH_BOARD}`,
   },
@@ -240,7 +241,7 @@ export const COMMANDS = [
     // Track AM-10157: the measuring script (AM-10155) stays in the board add-on; this command only finds and runs it.
     name: 'explain', group: 'board', title: 'Explain',
     description: 'Explain where an agent run\'s time and tokens went for one track, or give a project summary of the tracks already explained (the argument statistics), like an SQL EXPLAIN',
-    example: 'explain track 10106', needsBoardScript: 'always',
+    example: 'explain track 10106', needsBoardScript: 'always', addon: 'board',
     args: [{ name: 'target', hint: 'track number | statistics', description: 'A track number (10106 or AM-10106) explains that one track; `statistics` (also `summary` or `project`) gives the project summary of the tracks that were already explained; empty means ask me which track.', required: false }],
     procedure: 'Explain: {{target}} (nothing given means ask me which track). Show where the time and the tokens of an agent run went, like an SQL EXPLAIN. The numbers come from the explain script (`lc-explain.mjs`) of the board add-on: never work them out, estimate them or write the report by hand.\n\n'
       + '1. What I gave: a track number (`10106` or `AM-10106`) explains that one track; `statistics`, `summary` or `project` (the same thing) gives the project summary; empty: ask which track, and name the track that is in the running lane (`**Lane Status**: running` in its `index.md`) when exactly one is, with none or several ask without naming one. There is no `all`: if I ask to explain all tracks, say that explaining every track is slow and is not offered as one step, and tell me to explain the tracks I care about one by one and then run the summary. Anything else: ask which one I mean.\n'
@@ -270,7 +271,7 @@ export const COMMANDS = [
   {
     name: 'deploy', group: 'setup and deploy', title: 'Deploy',
     description: 'Set up, run, check or roll back deployment for this project (runs only because you named it)',
-    example: 'deploy this project',
+    example: 'deploy this project', addon: 'deploy',
     args: [ACTION('status | history | rollback | setup', '`status` compares the local, recorded and live versions; `history` lists the versions deployed; `rollback` goes back to a chosen version; `setup` generates the deploy configuration; empty runs the deployment.')],
     procedure: 'Deploy: {{action}}. This runs only because I named it; do nothing else with it.\n\n'
       + 'Follow the skill file `deploy/deploy.md` (it covers `status`, `history` and `rollback` too), or `deploy/setup-deploy.md` when the action is `setup`. Read the file in full first and show me each deploy command before you run it; never deploy or roll back without my yes.',
@@ -295,19 +296,27 @@ export function fillProcedure(cmd, values = {}) {
   });
 }
 
-/** The command lines of `help`, grouped, one example phrase per command (no closing note). Adapters add their own note. */
+/** The command lines of `help`, grouped, one example phrase per command (no closing note). Adapters add their own note; `line(cmd, text)` lets an adapter add to a command's line (where it ships). */
 export const NOT_SURE = 'Not sure where to go? Use `next`: it reads this project and names the one step.';
-export function helpLines(intro = 'LaneConductor commands. Say one in your own words, or use it as a prompt.') {
+export function helpLines(intro = 'LaneConductor commands. Say one in your own words, or use it as a prompt.', line = (c, text) => text) {
   const lines = [intro, NOT_SURE, ''];
   for (const g of GROUPS) {
     lines.push(`${g[0].toUpperCase()}${g.slice(1)}`);
     for (const c of COMMANDS.filter((x) => x.group === g)) {
       const args = argumentHint(c);
-      lines.push(`- ${c.name}${args ? ` ${args}` : ''}: ${c.description}. Example: "${c.example}"`);
+      lines.push(line(c, `- ${c.name}${args ? ` ${args}` : ''}: ${c.description}. Example: "${c.example}"`));
     }
     lines.push('');
   }
   return lines;
+}
+
+/** The add-on names of the catalog's `addon` field, in words. */
+export const ADDON_WORDS = { board: 'the board add-on', parallel: 'the parallel add-on', deploy: 'the deploy plugin' };
+/** One sentence on which commands ship in an add-on rather than in the base (track AM-10148), from the catalog's `addon` field. */
+export function addonHomesLine() {
+  const homes = Object.keys(ADDON_WORDS).map((a) => [a, COMMANDS.filter((c) => c.addon === a).map((c) => c.name)]).filter(([, n]) => n.length);
+  return `Shipped in another plugin, not in the base: ${homes.map(([a, n]) => `${n.join(', ')} (${ADDON_WORDS[a]})`).join('; ')}.`;
 }
 
 /** The list `help` returns, grouped, one example phrase per command, and the note on the board script. */
@@ -315,7 +324,8 @@ export function helpText() {
   const needs = COMMANDS.filter((c) => c.needsBoardScript);
   return [...helpLines(),
     `Needs the board add-on's script: ${needs.map((c) => `${c.name}${c.needsBoardScript === 'refreshing' ? ' (only to refresh)' : ''}`).join(', ')}. `
-    + 'Without it they say so and stop; every other command works through the connector tools or by editing the track files.',
+    + 'Without it they say so and stop; every other command works through the connector tools or by editing the track files. '
+    + addonHomesLine(),
   ].join('\n');
 }
 
@@ -325,6 +335,6 @@ export const renderCommand = (cmd, values) => (cmd.render === 'help' ? helpText(
 /** Machine-readable form for the `help` tool: grouped, one example each. */
 export function helpData() {
   return {
-    commands: COMMANDS.map((c) => ({ name: c.name, group: c.group, description: c.description, arguments: argumentHint(c), example: c.example, needs_board_script: c.needsBoardScript ?? null })),
+    commands: COMMANDS.map((c) => ({ name: c.name, group: c.group, description: c.description, arguments: argumentHint(c), example: c.example, needs_board_script: c.needsBoardScript ?? null, addon: c.addon ?? null })),
   };
 }

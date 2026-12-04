@@ -116,8 +116,8 @@ worktree, no question about one; work its lane in this session.
 With the laneconductor-parallel add-on installed (Claude Code or Cowork, not chat), dispatch its `laneconductor-parallel:track-runner`
 subagent for a code track: one per track, each in its own worktree, so code stays off the primary checkout and tracks do not collide.
 Show the agent and one-line prompt first; typing the command is the yes, and "do it here" declines. Independent phases of one track
-(different files, no shared output) may each get one; run dependent phases in order. `/laneconductor:run N`, `:implement N` and
-`:review N` do this. It never merges or pushes.
+(different files, no shared output) may each get one; run dependent phases in order. `/laneconductor-parallel:run N` (in that add-on),
+`/laneconductor:implement N` and `:review N` do this. It never merges or pushes.
 
 Without the add-on, work the lane in this session, or by hand in a worktree: `git worktree add .worktrees/track-N -b track-N`,
 a separate session started in that folder, one track per worktree, and never `git add -A` there. Say what the add-on adds
@@ -249,6 +249,6 @@ The last chat message of a lane command (and of an owner-step reply) is six line
 1. **Outcome**, one line: what was done and where the track sits now, with its title and a gist: `Planned AM-1 "Title" (6 phases, 12 tests): <one clause on the approach>; parked at plan:success.`
 2. **Needed from the person**: what blocks the next step, three lines at most, one each (a supervised track: its Owner Action; a plan item marked unverified or open that blocks building). None: leave it out.
 3. **Next**: the command alone, for the lane the track now sits in (`/laneconductor:implement N`; after a merge, `/laneconductor:next`).
-4. **More**, word for word: ``More: `/laneconductor:board` (the track's card shows the next step with a Copy button), or say "show the plan".``
+4. **More**, word for word: ``More: `/laneconductor-board:board` (the track's card shows the next step to copy), or say "show the plan".``
 
 Findings, phase and test-case lists, risks and caveats go into the track's files and its one completion comment, not the chat; give them on "show the plan". Say nothing of commits or ignored tracks unless unusual.

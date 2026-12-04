@@ -25,5 +25,5 @@ under this license or any other license, including a commercial one.
 If you cannot agree to that, please do not send code; an issue or a discussion is always welcome.
 
 ## What helps most
-Measurements. If you run `/laneconductor:explain` on your own agent runs, I would like
+Measurements. If you run `/laneconductor-board:explain` (board add-on) on your own agent runs, I would like
 to hear what it showed.

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { REPO, RELS, NAMES, buildPlugin, diffAgainstDisk, setupRecommendBlock, frontDoorBlock, RECOMMEND_MARKER, ADDONS, NEXT_JOURNEY } from '../../scripts/build-plugin.mjs';
+import { REPO, RELS, NAMES, buildPlugin, diffAgainstDisk, setupRecommendBlock, frontDoorBlock, RECOMMEND_MARKER, ADDONS, NEXT_JOURNEY, shippedSkill } from '../../scripts/build-plugin.mjs';
 import { ADDONS_INSTALL, STARTER, installCommands } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS, GROUPS, helpText, helpLines, fillProcedure } from '../src/commands.mjs';
 import { buildInstructions } from '../src/instructions.mjs';
@@ -212,19 +212,25 @@ test('TC-8, TC-29: the generated next command is read only: it carries the argum
 test('TC-9, TC-10: the parallel add-on offers next as a prompt, and the plugin map lists it for the base and the add-on; the build is current', () => {
   const map = read(path.join(REPO, 'docs/plugin-map.md'));
   assert.match(map, /`next`, `suggest-skills`, `help`, `plan`/, 'MCP prompts');
-  assert.match(map, /\(`board`, `brainstorm`, `bug`, `comment`, `deploy`, `explain`, `feature`, `help`, `implement`, `merge`, `move`, `new`, `new-project`, `next`/);
+  assert.match(map, /\(`board`, `brainstorm`, `bug`, `comment`, `explain`, `feature`, `help`, `implement`, `merge`, `move`, `new`, `new-project`, `next`/, 'the base commands (deploy and run ship in other plugins, track AM-10148)');
   assert.deepEqual(diffAgainstDisk(REPO), []);
 });
 
 test('TC-11, TC-12: the recommendation block in ops/next.md is the setup block for the add-ons, from the one catalog, with their commands and the one-line add-ons install in its own bash block', () => {
-  const text0 = String(buildPlugin(REPO, 'base').get('skills/laneconductor/ops/next.md').content);
+  // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full.
+  const text0 = String(buildPlugin(REPO, 'base').get('commands/next.md').content);
   const block = frontDoorBlock(ADDONS); // next keeps the add-ons offer of the front door (the entries and the one line, without the setup-time prose); the full starter set is setup's and new-project's
   for (const profile of ['base']) {
     const files = buildPlugin(REPO, profile);
-    const text = String(files.get('skills/laneconductor/ops/next.md').content);
+    // The skill text as the generator ships it (inside the next command since track AM-10148 Task 7.4) carries the block verbatim; the
+    // command carries it with the two "counts as installed" lines reworded, because a command does no Glob outside the project.
+    const text = shippedSkill(REPO).get('ops/next.md');
     assert.ok(text.includes(block), 'next.md carries the front door block verbatim');
+    const cmd = String(files.get('commands/next.md').content);
+    for (const line of block.split('\n').filter((l) => !l.includes('It counts as installed when'))) assert.ok(cmd.includes(line), `the next command carries: ${line.slice(0, 80)}`);
+    for (const e of ADDONS) assert.ok(cmd.includes(`- \`${e.name}\``), `the next command offers ${e.name}`);
     assert.ok(String(files.get('skills/laneconductor/ops/new-project.md').content).includes(setupRecommendBlock()));
-    assert.ok(!text.includes(RECOMMEND_MARKER), 'the marker is replaced');
+    assert.ok(!text.includes(RECOMMEND_MARKER) && !cmd.includes(RECOMMEND_MARKER), 'the marker is replaced');
   }
   assert.ok(NEXT_MD.includes(RECOMMEND_MARKER), 'the source holds the marker, not the text');
   for (const e of ADDONS) assert.ok(!NEXT_MD.includes(e.name), `the source ops/next.md names no add-on by hand (${e.name})`);
@@ -279,7 +285,7 @@ function textRuleHits(text, { allowBacklog = false } = {}) {
 test('TC-27, TC-30: ops/next.md, the next command, the help line and the journey block pass the text rules', () => {
   assert.deepEqual(textRuleHits(NEXT_MD, { allowBacklog: true }), []);
   assert.deepEqual(textRuleHits(read(path.join(BASE, 'commands/next.md'))), []);
-  assert.deepEqual(textRuleHits(read(path.join(BASE, 'skills/laneconductor/ops/next.md')), { allowBacklog: true }), []);
+  assert.deepEqual(textRuleHits(shippedSkill(REPO).get('ops/next.md'), { allowBacklog: true }), []); // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full
   assert.deepEqual(textRuleHits(helpLines().slice(0, 2).join('\n')), []);
   assert.deepEqual(textRuleHits(fillProcedure(next, {})), []);
 });
@@ -288,7 +294,8 @@ test('TC-28: the base stays Markdown, JSON and one image: this feature adds only
   const files = [...buildPlugin(REPO, 'base').keys()];
   const odd = files.filter((f) => f !== 'LICENSE' && !/\.(md|json|png)$/.test(f));
   assert.deepEqual(odd, []);
-  assert.ok(files.includes('commands/next.md') && files.includes('skills/laneconductor/ops/next.md'));
+  // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full.
+  assert.ok(files.includes('commands/next.md') && !files.includes('skills/laneconductor/ops/next.md'));
 });
 
 test('the NAMES used by the journey are the base plugin name', () => {
@@ -319,7 +326,7 @@ test('the generated next command card points at the lane reference in words, nev
 });
 
 test('first run: S02 and S03 (explain level) say, once and only when the board add-on is installed, that the board shows the same step; S04 and the close of setup say it in the first-track card', () => {
-  const sentence = "`/laneconductor:board` opens the whole project as a board, and its What's next button shows the same step as `/laneconductor:next`";
+  const sentence = "the board add-on opens the whole project as a board, and its What's next button shows the same step as `/laneconductor:next`";
   const setup = read(path.join(SRC, 'setup/setup.md'));
   assert.equal(NEXT_MD.split(sentence).length - 1, 1, 'next.md says it once');
   assert.match(NEXT_MD, /When the board add-on is installed|when it is installed/, 'next.md: conditional');
@@ -329,5 +336,5 @@ test('first run: S02 and S03 (explain level) say, once and only when the board a
   assert.match(rows.S04, /first-track card/, 'S04 shows the first-track card, which has its own board line');
   assert.match(NEXT_MD, /At the explain level in S02 and S03 add one sentence, once/);
   assert.deepEqual(textRuleHits(sentence), []);
-  assert.ok(String(buildPlugin(REPO, 'base').get('skills/laneconductor/ops/next.md').content).includes(sentence), 'the generated base carries it');
+  assert.ok(String(buildPlugin(REPO, 'base').get('commands/next.md').content).includes(sentence), 'the generated next command carries it'); // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full
 });

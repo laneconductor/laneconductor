@@ -40,8 +40,10 @@ test('the catalog: one entry per recommended plugin with every field, unique nam
   assert.deepEqual(ADDONS.map((e) => e.name), ['laneconductor-parallel', 'laneconductor-board']);
 });
 
-test('every plugin named anywhere in the generated text is a catalog entry (or the base itself)', () => {
-  const known = new Set([...RECOMMENDED.map((e) => e.name), NAMES.base]);
+test('every plugin named anywhere in the generated text is a catalog entry (or the base itself, or the deploy plugin)', () => {
+  // Track AM-10148: the deploy plugin is named by help, the routing table and the READMEs (where `deploy` now ships), but it is not offered
+  // as a catalog entry (the owner decided no proxy and no offer for it).
+  const known = new Set([...RECOMMENDED.map((e) => e.name), NAMES.base, NAMES.deploy]);
   const marketplaces = new Set([market.name, ...RECOMMENDED.map((e) => e.source.marketplace)]);
   const unknown = [];
   for (const [rel, text] of generated()) {
@@ -81,8 +83,9 @@ test('the entries\' install commands match the marketplace file', () => {
   }
   assert.equal(market.plugins[0].name, NAMES.base, 'the base comes first, then the add-ons in catalog order');
   assert.deepEqual(market.plugins.slice(1, 1 + ADDONS.length).map((p) => p.name), ADDONS.map((e) => e.name));
-  // The skill packs (track AM-10129) follow the add-ons; they are not catalog entries until the advisor catalog gets them (task 3.6, in a later base release).
-  assert.deepEqual(market.plugins.slice(1 + ADDONS.length).map((p) => p.name), readPacks(REPO).map((p) => p.name));
+  // The deploy plugin (track AM-10148) follows the add-ons, then the skill packs (track AM-10129); neither is a catalog entry.
+  assert.equal(market.plugins[1 + ADDONS.length].name, NAMES.deploy);
+  assert.deepEqual(market.plugins.slice(2 + ADDONS.length).map((p) => p.name), readPacks(REPO).map((p) => p.name));
 });
 
 test('an entry that installs code says so plainly, everywhere the install commands are shown; installs_code matches what the folder really ships', () => {
@@ -105,8 +108,9 @@ test('an entry that installs code says so plainly, everywhere the install comman
   }
   // The board commands' fallback and ops/board.md name the board entry's note.
   const boardNote = installsNote(NAMES.board);
-  for (const rel of ['commands/board.md', 'skills/laneconductor/ops/board.md']) assert.ok(fs.readFileSync(path.join(BASE, rel), 'utf8').includes(boardNote), rel);
-  assert.ok(fs.readFileSync(path.join(BASE, 'commands/run.md'), 'utf8').includes(installsNote(NAMES.parallel)), 'run, when it mentions the parallel add-on, says it installs a local program');
+  // Track AM-10148: the base keeps the board proxies; the board command and ops/board.md ship in the board add-on, run in the parallel add-on.
+  for (const rel of [`${RELS.base}/commands/board.md`, `${RELS.base}/commands/explain.md`, `${RELS.board}/commands/board.md`, `${RELS.board}/skills/laneconductor/ops/board.md`]) assert.ok(fs.readFileSync(path.join(REPO, rel), 'utf8').includes(boardNote), rel);
+  assert.ok(fs.readFileSync(path.join(REPO, RELS.parallel, 'commands/run.md'), 'utf8').includes(installsNote(NAMES.parallel)), 'run, when it mentions the parallel add-on, says it installs a local program');
   assert.ok(fs.readFileSync(path.join(BASE, 'README.md'), 'utf8').includes('It is Markdown only'), 'the base says it installs no program');
   assert.match(fs.readFileSync(path.join(BASE, '.claude-plugin/plugin.json'), 'utf8'), /Markdown only/);
 });

@@ -94,7 +94,7 @@ End with ONE message, filled in from what you did and nothing else:
 > Created `conductor/` (context files, `tracks/`), a git repository and the `.gitignore` lines. First track in the plan lane: 1 Walking skeleton.
 > Tracks are private (git-ignored): there is no remote to share them with. Say 'commit my tracks' to share them.
 > The conductor files are not committed; say commit when you want them committed.
-> **See it on the board:** the board line of the first-track card ([next.md](next.md)).
+> **See it on the board:** the board line of the first-track card of the `next` command.
 > **Plan the first track:** `/laneconductor:plan 1` ("Walking skeleton").
 > Board, or plan the first track?
 

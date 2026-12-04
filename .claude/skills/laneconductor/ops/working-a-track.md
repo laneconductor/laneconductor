@@ -32,8 +32,8 @@ worktree, no question about one; work its lane in this session.
 With the laneconductor-parallel add-on installed (Claude Code or Cowork, not chat), dispatch its `laneconductor-parallel:track-runner`
 subagent for a code track: one per track, each in its own worktree, so code stays off the primary checkout and tracks do not collide.
 Show the agent and one-line prompt first; typing the command is the yes, and "do it here" declines. Independent phases of one track
-(different files, no shared output) may each get one; run dependent phases in order. `/laneconductor:run N`, `:implement N` and
-`:review N` do this. It never merges or pushes.
+(different files, no shared output) may each get one; run dependent phases in order. `/laneconductor-parallel:run N` (in that add-on),
+`/laneconductor:implement N` and `:review N` do this. It never merges or pushes.
 
 Without the add-on, work the lane in this session, or by hand in a worktree: `git worktree add .worktrees/track-N -b track-N`,
 a separate session started in that folder, one track per worktree, and never `git add -A` there. Say what the add-on adds
