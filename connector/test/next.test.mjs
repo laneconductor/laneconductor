@@ -326,7 +326,7 @@ test('the generated next command card points at the lane reference in words, nev
 });
 
 test('first run: S02 and S03 (explain level) say, once and only when the board add-on is installed, that the board shows the same step; S04 and the close of setup say it in the first-track card', () => {
-  const sentence = "`/laneconductor-board:board` opens the whole project as a board, and its What's next button shows the same step as `/laneconductor:next`";
+  const sentence = "the board add-on opens the whole project as a board, and its What's next button shows the same step as `/laneconductor:next`";
   const setup = read(path.join(SRC, 'setup/setup.md'));
   assert.equal(NEXT_MD.split(sentence).length - 1, 1, 'next.md says it once');
   assert.match(NEXT_MD, /When the board add-on is installed|when it is installed/, 'next.md: conditional');

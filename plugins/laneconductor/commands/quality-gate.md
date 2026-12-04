@@ -261,6 +261,6 @@ The last chat message of a lane command (and of an owner-step reply) is six line
 1. **Outcome**, one line: what was done and where the track sits now, with its title and a gist: `Planned AM-1 "Title" (6 phases, 12 tests): <one clause on the approach>; parked at plan:success.`
 2. **Needed from the person**: what blocks the next step, three lines at most, one each (a supervised track: its Owner Action; a plan item marked unverified or open that blocks building). None: leave it out.
 3. **Next**: the command alone, for the lane the track now sits in (`/laneconductor:implement N`; after a merge, `/laneconductor:next`).
-4. **More**, word for word: ``More: `/laneconductor-board:board` (board add-on; the track's card shows the next step with a Copy button), or say "show the plan".``
+4. **More**, word for word: ``More: `/laneconductor-board:board` (the track's card shows the next step to copy), or say "show the plan".``
 
 Findings, phase and test-case lists, risks and caveats go into the track's files and its one completion comment, not the chat; give them on "show the plan". Say nothing of commits or ignored tracks unless unusual.
