@@ -10,7 +10,10 @@
 // and WARNED about 2 unrecognized fields in plugin.json (documentationUrl, supportUrl; the listing field privacyPolicyUrl IS
 // allowed). A reviewer hold about the publisher name needs no action. The portal's Validate on the Lite folder (the same shape as the
 // base) PASSED with no blocking issues. Older rules from the 2026-11-17 run are kept: no hooks, no `.claude/skills` folder inside,
-// `allowed-tools` entries only from Read, Grep, Glob, LS, a square icon, a README of 40 words, each file under 256 KiB and at most 512 files.
+// `allowed-tools` entries only from Read, Grep, Glob, LS, a README of 40 words, each file under 256 KiB and at most 512 files.
+// On 2026-12-04 the directory POLICY (run on a real submit, not by Validate) refused base 1.10.1 for "Images or fonts that can't be
+// checked" (.claude-plugin/icon.png, which nothing in the plugin used): so the base ships no image or font at all; the listing icon is
+// uploaded in the portal.
 // NOT emulated (portal-only): the policy holds a reviewer reads, whether the portal also inspects subagent `tools:` lists, and its content
 // scanners beyond the patterns below. The agent keys we ship besides the documented ones (`maxTurns`, `color`) were present in the
 // report's input and were not flagged.
@@ -34,6 +37,7 @@ const BASE = path.join(REPO, PLUGIN_REL);
 const KIB = 1024;
 const TEXT_EXT = /\.(md|markdown|txt|json|ya?ml)$/i;
 const IMAGE_EXT = /\.(png|jpe?g|gif|webp|ico)$/i;
+const IMAGE_OR_FONT_EXT = /\.(png|jpe?g|gif|webp|ico|svg|bmp|tiff?|avif|woff2?|ttf|otf|eot)$/i;
 const ALLOWED_TOOLS = ['Read', 'Grep', 'Glob', 'LS'];
 // plugin.json keys the portal knows. documentationUrl and supportUrl are NOT on it (warned 2026-11-18); privacyPolicyUrl is.
 const MANIFEST_KEYS = ['name', 'displayName', 'version', 'description', 'author', 'license', 'homepage', 'repository', 'keywords', 'privacyPolicyUrl', 'icon'];
@@ -122,6 +126,7 @@ export function checkPortal(dir) {
     const base = path.basename(rel);
     const ok = TEXT_EXT.test(base) || IMAGE_EXT.test(base) || /^LICENSE(\.(md|txt))?$/.test(base);
     if (!ok) problems.push(`${rel}: file type not allowed (only Markdown, text, JSON, YAML, LICENSE and PNG/JPEG/GIF/WebP/ICO)`);
+    if (IMAGE_OR_FONT_EXT.test(base)) problems.push(`${rel}: image or font file (refused by the directory policy 2026-12-04: "Images or fonts that can't be checked")`);
     if (/\.(mjs|cjs|js|ts|sh|bash|zsh|py|rb|ps1|bat|cmd|exe|node|wasm)$/i.test(base)) problems.push(`${rel}: script or program file`);
     if (PACKAGE_FILES.test(base)) problems.push(`${rel}: package installs and package-manager config are blocked`);
     if (base === '.mcp.json') problems.push(`${rel}: .mcp.json (local MCP server) is blocked`);
@@ -136,27 +141,14 @@ export function checkPortal(dir) {
     if (['server', 'conductor', 'bin', 'scripts'].includes(e.rel)) problems.push(`${e.rel}: a program folder (server/, conductor/, bin/ and scripts/ do not belong in the base)`);
   }
   const own = files.filter((r) => r.startsWith('.claude-plugin/')).sort();
-  if (JSON.stringify(own) !== JSON.stringify(['.claude-plugin/icon.png', '.claude-plugin/plugin.json'])) problems.push(`.claude-plugin holds ${JSON.stringify(own)}; expected exactly plugin.json and icon.png`);
+  if (JSON.stringify(own) !== JSON.stringify(['.claude-plugin/plugin.json'])) problems.push(`.claude-plugin holds ${JSON.stringify(own)}; expected exactly plugin.json`);
 
   // Manifest.
   let manifest = {};
   try { manifest = JSON.parse(fs.readFileSync(path.join(dir, '.claude-plugin/plugin.json'), 'utf8')); } catch (e) { problems.push(`plugin.json: ${e.message}`); }
   for (const k of Object.keys(manifest)) if (!MANIFEST_KEYS.includes(k)) problems.push(`plugin.json: key "${k}" is not on the allowed list (${MANIFEST_KEYS.join(', ')})`);
 
-  // Icon: a square PNG of 512 to 2048 px under 2 MB.
-  const iconRel = manifest.icon ? String(manifest.icon).replace(/^\.\//, '') : '.claude-plugin/icon.png';
-  const iconAbs = path.join(dir, iconRel);
-  if (!fs.existsSync(iconAbs)) problems.push(`icon: ${iconRel} is missing`);
-  else {
-    const buf = fs.readFileSync(iconAbs);
-    const info = pngInfo(buf);
-    if (!info.ok) problems.push(`icon: ${iconRel} is not a valid PNG`);
-    else {
-      if (info.width !== info.height) problems.push(`icon: ${info.width}x${info.height} is not square`);
-      if (info.width < 512 || info.width > 2048) problems.push(`icon: ${info.width} px is outside 512 to 2048`);
-    }
-    if (buf.length >= 2 * KIB * KIB) problems.push(`icon: ${buf.length} bytes (limit 2 MB)`);
-  }
+  if (manifest.icon) problems.push(`plugin.json: "icon" points at an image, and the base ships none (the listing icon is uploaded in the portal)`);
 
   // README: at least 40 words outside code blocks.
   const readmePath = path.join(dir, 'README.md');
@@ -231,9 +223,10 @@ test('the base holds only the Markdown variant: files, manifest fields, identity
   const files = filesOf(BASE);
   const top = new Set(files.map((r) => r.split('/')[0]));
   assert.deepEqual([...top].sort(), ['.claude-plugin', 'LICENSE', 'README.md', 'agents', 'commands', 'skills']);
-  assert.ok(files.includes('skills/laneconductor/SKILL.md') && files.includes('skills/laneconductor/ADD-ONS.md') && files.includes('.claude-plugin/icon.png'));
+  assert.ok(files.includes('skills/laneconductor/SKILL.md') && files.includes('skills/laneconductor/ADD-ONS.md'));
+  assert.ok(!files.some((f) => IMAGE_OR_FONT_EXT.test(f)), 'the base ships no image or font (directory policy, 2026-12-04)');
   assert.deepEqual(files.filter((r) => r.startsWith('agents/')), ['agents/plan-reviewer.md'], 'the base ships the read-only plan-reviewer only');
-  for (const f of files) assert.ok(TEXT_EXT.test(f) || IMAGE_EXT.test(f) || f === 'LICENSE', `${f}: unexpected type`);
+  for (const f of files) assert.ok(TEXT_EXT.test(f) || f === 'LICENSE', `${f}: unexpected type`);
   assert.ok(files.length <= 512);
   const manifest = JSON.parse(read('.claude-plugin/plugin.json'));
   const version = JSON.parse(fs.readFileSync(path.join(REPO, 'connector/package.json'), 'utf8')).version;
@@ -247,8 +240,6 @@ test('the base holds only the Markdown variant: files, manifest fields, identity
   assert.equal(manifest.mcpServers, undefined);
   assert.equal(manifest.privacyPolicyUrl, 'https://github.com/laneconductor/laneconductor/blob/main/docs/privacy.md');
   assert.equal(PRIVACY_URL, manifest.privacyPolicyUrl);
-  const info = pngInfo(fs.readFileSync(path.join(BASE, '.claude-plugin/icon.png')));
-  assert.ok(info.ok && info.width === 1024 && info.height === 1024, JSON.stringify(info));
   assert.ok(fs.readFileSync(path.join(BASE, 'LICENSE')).equals(fs.readFileSync(path.join(REPO, 'LICENSE'))), 'LICENSE is the repository LICENSE');
   const market = JSON.parse(fs.readFileSync(path.join(REPO, MARKETPLACE_REL), 'utf8'));
   assert.equal(market.plugins[0].name, 'laneconductor', 'the base is listed first');
@@ -298,9 +289,9 @@ test('each emulated rule fires on a copy of the base that breaks it', (t) => {
     ['allowed-tools in the skill', edit('skills/laneconductor/SKILL.md', (x) => x.replace('argument-hint:', 'allowed-tools: Read, Grep\nargument-hint:')), /allowed-tools must be absent from the skill|frontmatter key "allowed-tools"/],
     ['allowed-tools Bash in a command', put('commands/x.md', '---\ndescription: x\nallowed-tools: Read, Bash\n---\nbody\n'), /commands\/x\.md: allowed-tools names Bash/],
     ['allowedTools Edit in an agent', put('agents/x.md', '---\nname: x\nallowedTools:\n  - Read\n  - Edit\n---\nbody\n'), /agents\/x\.md: allowedTools names Edit/],
-    ['no icon', (dir) => fs.rmSync(path.join(dir, '.claude-plugin/icon.png')), /icon: .*missing/],
-    ['a non-square icon', (dir) => { const f = path.join(dir, '.claude-plugin/icon.png'); const b = fs.readFileSync(f); b.writeUInt32BE(900, 20); fs.writeFileSync(f, b); }, /not square/],
-    ['a corrupt icon', put('.claude-plugin/icon.png', 'not a png'), /not a valid PNG/],
+    ['an icon (refused by the directory policy 2026-12-04)', put('.claude-plugin/icon.png', Buffer.from([0x89, 0x50, 0x4e, 0x47])), /\.claude-plugin\/icon\.png: image or font file/],
+    ['a font', put('skills/laneconductor/x.woff2', 'f'), /x\.woff2: image or font file/],
+    ['an icon in the manifest', manifestWith({ icon: './.claude-plugin/icon.png' }), /"icon" points at an image/],
     ['a short README', put('README.md', 'Too short.\n'), /README\.md: \d+ words/],
     ['no README', (dir) => fs.rmSync(path.join(dir, 'README.md')), /README\.md is missing/],
     ['no LICENSE', (dir) => fs.rmSync(path.join(dir, 'LICENSE')), /LICENSE is missing/],

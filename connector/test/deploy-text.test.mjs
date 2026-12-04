@@ -150,10 +150,10 @@ test('the deploy command names the subcommands in its argument hint and its text
 });
 
 // TC-7: the base plugin stays Markdown only for this track
-test('TC-7 the base plugin has no script added: only text, JSON and the icon ship', () => {
+test('TC-7 the base plugin has no script added: only text and JSON ship (no icon since 1.10.2)', () => {
   const root = path.join(REPO, 'plugins/laneconductor');
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-  const bad = walk(root).filter((f) => !/\.(md|json|png)$/.test(f) && !/\/LICENSE$/.test(f));
+  const bad = walk(root).filter((f) => !/\.(md|json)$/.test(f) && !/\/LICENSE$/.test(f));
   assert.deepEqual(bad.map((f) => path.relative(root, f)), []);
   assert.ok(!walk(root).some((f) => /deploys\.mjs$/.test(f)), 'the logic module ships with the add-ons, not the base');
 });
