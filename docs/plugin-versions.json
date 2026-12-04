@@ -9,7 +9,7 @@
     "laneconductor-gemini": "0.1.1",
     "laneconductor-node-postgres": "0.1.0",
     "laneconductor-nodejs-frontend": "0.1.0",
-    "laneconductor-parallel": "1.10.0",
+    "laneconductor-parallel": "1.10.1",
     "laneconductor-skill-from-code": "0.2.0"
   }
 }

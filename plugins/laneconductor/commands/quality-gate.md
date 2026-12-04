@@ -58,7 +58,7 @@ A non-dev track has no branch, so a pass closes it as `done:success`: nothing to
      project-wide standards.
    - Scan modified files for hardcoded secrets and check `.gitignore` covers the Zero-Secrets
      patterns.
-   - If a command's tool is missing (for example `playwright`), install it or report a failure.
+   - If a command's test runner is missing, install it as a project dependency or report a failure.
    - Non-dev tracks that passed KPI have no code to check; skip them.
 
    **2a. Run the product, not just the code.** Unit tests show the code does what its author
