@@ -1,0 +1,20 @@
+{
+  "name": "laneconductor-deploy",
+  "displayName": "LaneConductor Deploy",
+  "version": "0.1.0",
+  "description": "LaneConductor Deploy: the deploy command for LaneConductor projects, in Markdown only: set up, run, check and roll back a deployment, with a record of each run. Nothing runs without your yes.",
+  "author": {
+    "name": "Asaf Meller",
+    "url": "https://github.com/meller"
+  },
+  "homepage": "https://laneconductor.com",
+  "repository": "https://github.com/meller/laneconductor",
+  "license": "Elastic-2.0",
+  "keywords": [
+    "laneconductor",
+    "deploy",
+    "rollback",
+    "git"
+  ],
+  "privacyPolicyUrl": "https://github.com/meller/laneconductor/blob/main/docs/privacy.md"
+}

@@ -11,17 +11,17 @@ dependency on the base plugin or on the connector: it is one script and one page
 
 ## What is in it
 
-- the board script, `server/bin/lc-board.mjs`, and its page, `server/src/board-page.html`. The base plugin's `board` command (no argument opens the board, `board refresh` rebuilds and republishes it)
+- the board script, `server/bin/lc-board.mjs`, and its page, `server/src/board-page.html`. This add-on's `board` command, `/laneconductor-board:board` (no argument opens the board, `board refresh` rebuilds and republishes it),
   finds the script (it Globs for `**/laneconductor-board/**/bin/lc-board.mjs` under
   `~/.claude/plugins/cache`, where installed plugins live) and runs it; it shows how to install this add-on when it does not find it.
 
-- no commands of its own: everything is typed under `/laneconductor:`. The base command `/laneconductor:board refresh` rebuilds the board and publishes only the files that changed (a partial publish: one track edited sends `board.json`, that track's document and a small `manifest.json`); the first publish, a conflict or a failure publishes everything. It needs a stored board.
+- two commands, `/laneconductor-board:board` and `/laneconductor-board:explain` (before 1.11.0 they were in the base plugin, whose `/laneconductor:board` and `/laneconductor:explain` now only check for this add-on). `/laneconductor-board:board refresh` rebuilds the board and publishes only the files that changed (a partial publish: one track edited sends `board.json`, that track's document and a small `manifest.json`); the first publish, a conflict or a failure publishes everything. It needs a stored board.
 - two hooks (`hooks/hooks.json`, one script, `hooks/lc-board-hook.mjs`) that note when a track changed (Edit or Write of a track file, the connector's `create_track` and
-  `update_track`) in the plugin's data directory, never in your project. By default, when Claude finishes a turn after a track changed and `board.artifact_url` is stored, it is asked once to run `/laneconductor:board refresh`, and so is it when a lane starts running (plan, implement, review or quality gate), so the board shows the work as it begins; the refresh it asks for is quiet and reports nothing unless it failed. Set `board.auto_update: false` in `.laneconductor.json` to turn that off. With no stored board they do nothing at all.
+  `update_track`) in the plugin's data directory, never in your project. By default, when Claude finishes a turn after a track changed and `board.artifact_url` is stored, it is asked once to run `/laneconductor-board:board refresh`, and so is it when a lane starts running (plan, implement, review or quality gate), so the board shows the work as it begins; the refresh it asks for is quiet and reports nothing unless it failed. Set `board.auto_update: false` in `.laneconductor.json` to turn that off. With no stored board they do nothing at all.
   The hooks make no network request, run no program but a read-only `git` and print no file text.
 - an open board refreshes its own view: while its tab is visible the page reads a tiny index, `version.json` (the board's generated time, about 60 bytes), every 15 seconds and never the board itself. When a newer board was published it reloads itself, unless you have a track open or a search typed; then it shows a "newer board" button instead. One automatic reload per two minutes at most.
 
-This add-on adds no slash commands. You can also run the script yourself:
+You can also run the script yourself:
 `node server/bin/lc-board.mjs --repo . --site <dir> --json` writes `board.html`, `board.json`, `manifest.json`, one documents file per track that
 is not done, and a few shard files (`docs-done/<k>.json`, about 20 finished tracks or 1 MB each) that hold the documents of the finished tracks, into `<dir>`, which must be outside `conductor/`; with `--previous <the manifest.json read from the live artifact>` its JSON also lists what changed.
 

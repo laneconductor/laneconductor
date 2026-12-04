@@ -67,7 +67,8 @@
         "a secret and personal-data scan",
         "an advice log and a health report",
         "a scaffold script for a new project",
-        "the `track-runner` sub-agent: one per track, each in its own git worktree"
+        "the `track-runner` sub-agent: one per track, each in its own git worktree",
+        "the `run` command (`/laneconductor-parallel:run`), which takes a track through its lanes"
       ],
       "setup_fit": "the git history shows several authors, the project has CI files or several services, or the person wants tracks worked in parallel or by sub-agents",
       "detect": "its connector tools exist (`mcp__plugin_laneconductor-parallel_lc__*`), or its agent `laneconductor-parallel:track-runner` is listed",
@@ -109,6 +110,7 @@
       "skills": [],
       "adds": [
         "the script that builds the board page and data from the track files; Claude publishes them as a private artifact, only with the person's approval",
+        "the `board` and `explain` commands (`/laneconductor-board:board`, `/laneconductor-board:explain`)",
         "it works with or without the other add-on"
       ],
       "setup_fit": "a team will follow the tracks, the project already has more than a handful of them, or the person wants an overview of every track by lane",

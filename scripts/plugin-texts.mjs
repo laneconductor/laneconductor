@@ -25,9 +25,23 @@ export const MARKETPLACE = 'laneconductor'; // the marketplace name (.claude-plu
 export const MARKETPLACE_SOURCE = 'meller/laneconductor';
 
 export const PROFILES = ['base', 'parallel', 'board'];
-export const NAMES = { base: 'laneconductor', parallel: 'laneconductor-parallel', board: 'laneconductor-board' };
+// `deploy` (track AM-10148, owner decision 2026-12-04): a fourth plugin, Markdown only, built beside the three (not one of PROFILES, whose
+// plugin map, READMEs and tests are about the base and its two add-ons): the `deploy` command and the deploy skill files.
+export const NAMES = { base: 'laneconductor', parallel: 'laneconductor-parallel', board: 'laneconductor-board', deploy: 'laneconductor-deploy' };
 export const RELS = Object.fromEntries(PROFILES.map((p) => [p, `plugins/${NAMES[p]}`]));
-export const DISPLAY = { base: 'LaneConductor', parallel: 'LaneConductor Parallel', board: 'LaneConductor Board' };
+export const DEPLOY_REL = `plugins/${NAMES.deploy}`;
+export const DISPLAY = { base: 'LaneConductor', parallel: 'LaneConductor Parallel', board: 'LaneConductor Board', deploy: 'LaneConductor Deploy' };
+
+// Track AM-10148 (owner decision 2026-12-04): the base must stay under 500 KiB of text (the directory accepts more only from a Verified
+// organization), so four commands ship in other plugins. The catalog's `addon` field says which (`board`, `parallel` or `deploy`); the base
+// keeps a short proxy for `board` and `explain` (it checks for the board add-on and names its command, or shows how to get it), nothing for
+// `run` and `deploy` beyond help. The skill files only those commands follow leave the base too (they ship with the command).
+export const PROXY_COMMANDS = ['board', 'explain'];
+export const MOVED_SKILL_FILES = { board: ['ops/board.md'], deploy: ['deploy/deploy.md', 'deploy/setup-deploy.md'] };
+/** The slash command as typed in Claude Code: `/laneconductor-board:board` for a command that ships in the board add-on. */
+export const slashOf = (cmd) => `/${NAMES[cmd.addon ?? 'base']}:${cmd.name}`;
+/** The first version of the board add-on that ships the board and explain commands; an older one installed means: update it. */
+export const BOARD_COMMANDS_SINCE = '1.11.0';
 
 // The interface between the plugins, written down in connector/ARCHITECTURE.md: the connector's MCP server key, the tool prefix Claude
 // Code derives from plugin name + server key, the sub-agent name, and where the board script lives.
@@ -68,6 +82,9 @@ export const installCommands = (profileOrName) => derivedInstall(entryFor(profil
 /** The same two steps typed inside a session (slash commands, so inline code, not a shell block). */
 export const sessionInstallCommands = (profileOrName) => installCommands(profileOrName).map((c) => c.replace(/^claude plugin /, '/plugin '));
 export const installBlock = (profileOrName) => `${installCommands(profileOrName).map((c) => `\`\`\`bash\n${c}\n\`\`\``).join('\n\n')}\n\nThen run \`${RELOAD_COMMAND}\` in the session. Inside a session you can type ${sessionInstallCommands(profileOrName).map((c) => `\`${c}\``).join(' and ')} instead (that opens the plugin's details for review).`;
+/** The deploy plugin is in the marketplace but not in the catalog (the base offers it nowhere; help names it): its install, from the same source. */
+export const DEPLOY_ENTRY = { name: NAMES.deploy, source: { marketplace: MARKETPLACE, add: MARKETPLACE_SOURCE, plugin: NAMES.deploy } };
+export const deployInstallBlock = () => installBlock(DEPLOY_ENTRY);
 /** The one visible difference between entries: a plugin that installs code says so plainly. */
 export const installsNote = (profileOrName) => {
   const e = entryFor(profileOrName);
@@ -313,6 +330,21 @@ export function skillAdvisorReadmeBlock() {
 \`/${NAMES.base}:suggest-skills\` and the start of each lane may suggest a skill. **It installs nothing without your yes and never runs an install itself**: it shows the commands for you to run. To look, it runs only \`claude plugin list\` and reads \`.claude/skills/\` and \`~/.claude/skills/\`. Your "do not ask again" goes in \`.laneconductor.json\`, after a yes. Sources, all public: ${sources}. A plugin that installs a program or a hosted connection says so first.`;
 }
 
+// Track AM-10148: the base's routing rows and links for what moved to other plugins (the board, explain, run and deploy commands and the skill
+// files ops/board.md and deploy/), so the shipped skill names where each one lives and links to no file it no longer has.
+const MOVED_SKILL_EDITS = {
+  'SKILL.md': [
+    ['(lessons and guardrails; read the lane file for each lane you run) |', `(lessons and guardrails; read the lane file for each lane you run; the one-command version, \`/${NAMES.parallel}:run\`, is in the ${NAMES.parallel} add-on) |`],
+    [/\| \[ops\/board\.md\]\(ops\/board\.md\) \(a private artifact[^\n]*\| yes \|/, `| \`/${NAMES.board}:board\`, in the ${NAMES.board} add-on (a private artifact showing every track by lane; \`board refresh\` rebuilds it; \`/${NAMES.base}:board\` checks whether the add-on is installed and shows how to get it) | yes |`],
+    [/\| `setup-deploy`, `setup-deploy generate` \| [^\n]*\n\| `deploy` \| \[deploy\/deploy\.md\]\(deploy\/deploy\.md\) \| only when named \|/, `| \`deploy\`, \`setup-deploy\` | \`/${NAMES.deploy}:deploy\`, in the ${NAMES.deploy} plugin (not in this plugin; when it is missing, say so and name that plugin) | only when named |`],
+    ['Steps are in [ops/board.md](ops/board.md), which also says what to show when the add-on is missing.', `The steps ship with the add-on's \`/${NAMES.board}:board\`; \`/${NAMES.base}:board\` says what to show when the add-on is missing.`],
+  ],
+  'ops/settings.md': [
+    ['board URL ([board.md](board.md), step 3b, which asks first)', 'board URL (the board command of the board add-on, which asks first)'],
+    ['| the board commands ([board.md](board.md)) |', '| the board add-on\'s commands |'],
+  ],
+};
+
 export function skillEdits() {
   const recommend = [RECOMMEND_MARKER, setupRecommendBlock()];
   return {
@@ -322,7 +354,8 @@ export function skillEdits() {
     ],
     'ops/new-project.md': [recommend],
     'ops/next.md': [[RECOMMEND_MARKER, frontDoorBlock(ADDONS)], [TIPS_MARKER, skillTipsBlock()], [CURRENT_TRACK_MARKER, CURRENT_TRACK], [ONE_LINE_MARKER, oneLineBlock()]],
-    'SKILL.md': [[TRACK_CONTEXT_MARKER, TRACK_CONTEXT]],
+    'SKILL.md': [[TRACK_CONTEXT_MARKER, TRACK_CONTEXT], ...MOVED_SKILL_EDITS['SKILL.md']],
+    'ops/settings.md': MOVED_SKILL_EDITS['ops/settings.md'],
     'ops/suggest-skills.md': [[CURRENT_TRACK_MARKER, CURRENT_TRACK], [RULES_MARKER, OFFER_RULES], [SKILLS_MARKER, skillsCatalogBlock()]],
     'ops/tracks.md': [[TYPE_OFFER_MARKER, typeOfferBlock()]],
     ...Object.fromEntries(['brainstorm', 'plan', 'implement', 'review', 'quality-gate', 'merge'].map((lane) => [`lanes/${lane}.md`, [[LANE_OFFER_MARKER, laneOfferBlock(lane)]]])),
@@ -476,9 +509,26 @@ export const BASE_EXTRAS = {
   run: [`In Claude Code the add-on's sub-agent is \`${TRACK_RUNNER_AGENT}\`. See "Plugin users" in the skill's \`ops/working-a-track.md\`.`],
   'review-plan': [`Dispatch the \`${NAMES.base}:plan-reviewer\` subagent (read only) with that prompt.`],
   help: [`In Claude Code, type a command as \`/${NAMES.base}:<name>\`, for example \`/${NAMES.base}:plan 10106\`; typing \`/${NAMES.base}:\` lists them all.`],
-  explain: [`In Claude Code, type it as \`/${NAMES.base}:explain 10106\` or \`/${NAMES.base}:explain statistics\` (also \`summary\` or \`project\`); a track missing from the summary needs \`/${NAMES.base}:explain <number>\` first; after \`/${NAMES.base}:board refresh\` the board shows the report as the "Agent run" tab of the track.`, EXPLAIN_SCRIPT_NOTE],
-  board: [`In Claude Code, type the refresh as \`/${NAMES.base}:board refresh\`.`, PUBLISH_NOTE, OPEN_NOTE, BOARD_SCRIPT_NOTE],
+  explain: [`In Claude Code, type it as \`/${NAMES.board}:explain 10106\` or \`/${NAMES.board}:explain statistics\` (also \`summary\` or \`project\`); a track missing from the summary needs \`/${NAMES.board}:explain <number>\` first; after \`/${NAMES.board}:board refresh\` the board shows the report as the "Agent run" tab of the track.`, EXPLAIN_SCRIPT_NOTE],
+  board: [`In Claude Code, type the refresh as \`/${NAMES.board}:board refresh\`.`, PUBLISH_NOTE, OPEN_NOTE, BOARD_SCRIPT_NOTE],
+  run: [`In Claude Code this command is \`/${NAMES.parallel}:run\`, from this add-on; the lane commands (\`/${NAMES.base}:plan\`, \`:implement\`, \`:review\`, \`:quality-gate\`, \`:merge\`) are in the base.`],
+  deploy: [`In Claude Code this command is \`/${NAMES.deploy}:deploy\` (\`setup\`, \`status\`, \`history\`, \`rollback\`).`],
 };
+
+// ---- The proxies of the base (track AM-10148): `board` and `explain` ship in the board add-on ----
+const fences = (cmds) => cmds.map((c) => `\`\`\`bash\n${c}\n\`\`\``).join('\n\n');
+/** The two shell commands that update an installed plugin of the catalog (the marketplace first, then the plugin). */
+export const updateCommands = (profileOrName) => { const s = entryFor(profileOrName).source; return [`claude plugin marketplace update ${s.marketplace}`, `claude plugin update ${s.plugin}@${s.marketplace}`]; };
+/** The base's command for a command that moved to the board add-on: it checks for the add-on and names its command; it does none of the work. */
+export function proxyBody(cmd) {
+  const target = slashOf(cmd);
+  return [
+    `${cmd.title}: \`$ARGUMENTS\`. This command ships in the ${NAMES.board} add-on as \`${target}\`; here it only checks for that add-on. Run no script, build nothing by hand and publish nothing.`,
+    `1. If \`${target}\` is among the commands or skills this session lists, the add-on is installed: tell me in one line to type \`${target} $ARGUMENTS\` instead, and stop.`,
+    `2. Otherwise run \`claude plugin list\` once (read only, as a command of its own). If it lists \`${NAMES.board}\`, that version is older than ${BOARD_COMMANDS_SINCE}, which brought the command: say so and show me these as written (I run them, never you), then \`${RELOAD_COMMAND}\`:\n\n${fences(updateCommands('board'))}`,
+    `3. If it is not installed, say so in one sentence and show me these as written (I run them; never run an install command yourself). ${installsNote('board')}\n\n${installBlock('board')}`,
+  ].join('\n\n');
+}
 
 /** The one line that names the add-on's tools for a command whose catalog procedure uses them; generated, never hand-written. */
 export function connectorLine(cmd) {
@@ -488,7 +538,7 @@ export function connectorLine(cmd) {
   return `If the ${NAMES.parallel} add-on's tools are present (${tools.map((t) => `\`${toolRef(t)}\``).join(', ')}), use them instead of editing the files by hand: they refuse a write when someone edited first (a CONFLICT), so pass \`update_track\` the \`base\` from \`get_track\` and, after a CONFLICT, re-read and retry. If they are not present, the steps above are the whole job.`;
 }
 
-export const BASE_HELP_FOOTER = `Works on its own: every command edits the track files directly. Needs the ${NAMES.board} add-on: board (only to refresh), explain; without it it says so and shows how to get it. With the ${NAMES.parallel} add-on installed, the commands use its conflict-checked tools and dispatch its track-runner sub-agent.`;
+export const BASE_HELP_FOOTER = `Works on its own: every command of this plugin edits the track files directly. A command marked with another plugin lives there; without the ${NAMES.parallel} add-on, run the lane commands one by one instead of run. With the ${NAMES.parallel} add-on installed, the commands use its conflict-checked tools and dispatch its track-runner sub-agent.`;
 
 /**
  * The journey in four lines (install, type next, follow the step, what appears at the start), generated from the catalog so the README and

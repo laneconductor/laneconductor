@@ -588,7 +588,7 @@ td .act { border-top: 0; padding-top: 0; }
     s.textContent = ''; s.className = 'status error'; s.setAttribute('role', 'alert');
     var big = document.createElement('div'); big.className = 'big'; big.textContent = 'Could not load board.json';
     var sub = document.createElement('div'); sub.className = 'sub';
-    sub.textContent = 'The snapshot file next to this page is missing or unreadable (' + why + '). Ask Claude: /laneconductor:board refresh';
+    sub.textContent = 'The snapshot file next to this page is missing or unreadable (' + why + '). Ask Claude: /laneconductor-board:board refresh';
     s.appendChild(big); s.appendChild(sub);
   }
   function load() {
@@ -943,7 +943,7 @@ td .act { border-top: 0; padding-top: 0; }
   // Move menu: resolved at load, probed lazily, silent when absent) it can also compare board.json's commit with the repository's: a
   // "Check now" button and one automatic check on the first interaction, both a read of list_tracks with limit 1, never a write. The page
   // cannot rebuild or republish a board; only Claude can, so "Refresh board" copies the command to paste into a Claude session.
-  var REFRESH_CMD = '/laneconductor:board refresh';
+  var REFRESH_CMD = '/laneconductor-board:board refresh';
   var ONLY_CLAUDE = 'Only Claude can rebuild and republish a board; this page cannot. Paste the command into your Claude session.';
   var FRESH = { state: 'age', cap: false, dead: false, busy: false, note: '', touched: false, auto: false };
   var boardCommit = typeof D.commit === 'string' && /^[0-9a-f]{7,64}$/i.test(D.commit) ? D.commit.toLowerCase() : null;
@@ -1362,12 +1362,12 @@ td .act { border-top: 0; padding-top: 0; }
     host.appendChild(wrap);
   }
   // Track AM-10156: the Deployment tab. Per environment named in the ctx file, three Copy buttons whose prompts are plain text that only ask
-  // Claude to run the base command (`deploy status`, `deploy`, `deploy rollback`). Nothing from a record goes into a prompt: only the
+  // Claude to run the deploy plugin's command (`deploy status`, `deploy`, `deploy rollback`; track AM-10148 moved it out of the base). Nothing from a record goes into a prompt: only the
   // environment name, and only when it is lower-case letters, digits and dashes. The page never asks the live server and runs nothing.
   function deployPrompt(kind, env) {
-    if (kind === 'status') return 'Please run /laneconductor:deploy status ' + env + ' and tell me what is live there, which version and since when, and whether the local copy, the last record and the live server agree. It only reads: change no file and deploy nothing.';
-    if (kind === 'deploy') return 'Please run /laneconductor:deploy ' + env + ': show me the environment, the version, the command and what shipped since the last deploy, and run nothing until I say yes naming the environment and the command.';
-    return 'Please run /laneconductor:deploy rollback ' + env + ': list the versions deployed, ask me which one I want, show me the exact command, and run nothing until I say yes naming the environment, the version and the command.';
+    if (kind === 'status') return 'Please run /laneconductor-deploy:deploy status ' + env + ' and tell me what is live there, which version and since when, and whether the local copy, the last record and the live server agree. It only reads: change no file and deploy nothing.';
+    if (kind === 'deploy') return 'Please run /laneconductor-deploy:deploy ' + env + ': show me the environment, the version, the command and what shipped since the last deploy, and run nothing until I say yes naming the environment and the command.';
+    return 'Please run /laneconductor-deploy:deploy rollback ' + env + ': list the versions deployed, ask me which one I want, show me the exact command, and run nothing until I say yes naming the environment, the version and the command.';
   }
   function drawDeployButtons(host, envs) {
     var names = (Array.isArray(envs) ? envs : []).filter(function (e) { return typeof e === 'string' && /^[a-z0-9][a-z0-9-]{0,30}$/.test(e); });

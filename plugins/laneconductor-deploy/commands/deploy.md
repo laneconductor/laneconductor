@@ -8,6 +8,8 @@ This command carries the skill text it uses, at the end under "Reference". Do no
 
 Follow `deploy/deploy.md` (it covers `status`, `history` and `rollback` too), or `deploy/setup-deploy.md` when the action is `setup`; both are under "Reference" below. Show me each deploy command before you run it; never deploy or roll back without my yes.
 
+In Claude Code this command is `/laneconductor-deploy:deploy` (`setup`, `status`, `history`, `rollback`).
+
 ## Reference
 
 From the skill files this command names, copied here: whole files, or only the sections the command uses.

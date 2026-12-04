@@ -4,14 +4,15 @@ LaneConductor Parallel is an optional add-on for LaneConductor, which keeps a pr
 track under `conductor/tracks/`). It lets several Claude sessions, people or sub-agents work on tracks at the same time without
 overwriting each other, each track in its own git worktree.
 
-Version 1.9.20. It is distributed from the marketplace `meller/laneconductor`, not from Anthropic's directory, and it has no
+Version 1.10.0. It is distributed from the marketplace `meller/laneconductor`, not from Anthropic's directory, and it has no
 dependency on the base plugin: it works alone (its tools and the sub-agent), and best together with the base `laneconductor`.
 
 | Plugin | Provides |
 | :--- | :--- |
-| `laneconductor` (base) | the `laneconductor` skill, every slash command (`/laneconductor:<name>`), the `plan-reviewer` subagent. Markdown only. |
-| `laneconductor-parallel` (add-on) | the connector's tools (`mcp__plugin_laneconductor-parallel_lc__*`) and MCP prompts, the `track-runner` subagent (one per track, in its own worktree), `lc-scaffold.mjs`. No slash commands. |
-| `laneconductor-board` (add-on) | `lc-board.mjs` and its page and hooks. No slash commands; refresh with `/laneconductor:board refresh`. |
+| `laneconductor` (base) | the `laneconductor` skill, the slash commands (`/laneconductor:<name>`), the `plan-reviewer` subagent. Markdown only. |
+| `laneconductor-parallel` (add-on) | the connector's tools (`mcp__plugin_laneconductor-parallel_lc__*`) and MCP prompts, the `track-runner` subagent (one per track, in its own worktree), `lc-scaffold.mjs`, the command `/laneconductor-parallel:run`. |
+| `laneconductor-board` (add-on) | `lc-board.mjs` and its page and hooks, the commands `/laneconductor-board:board`, `/laneconductor-board:explain`. |
+| `laneconductor-deploy` | the command `/laneconductor-deploy:deploy` and the deploy guides. Markdown only. |
 
 ## What is in it
 
@@ -24,7 +25,7 @@ dependency on the base plugin: it works alone (its tools and the sub-agent), and
   back; it never merges or pushes;
 - the scaffold script `server/bin/lc-scaffold.mjs`, which the base's `new-project` command uses when it finds it.
 
-It adds no slash commands: the commands are in the base plugin, which detects this add-on and uses its tools. Without the base, the
+It adds one slash command, `/laneconductor-parallel:run`, which takes a track through its lanes (before 1.10.0 it was in the base plugin); the other commands are in the base plugin, which detects this add-on and uses its tools. Without the base, the
 connector's tools and prompts and the subagent still work.
 
 ## Install

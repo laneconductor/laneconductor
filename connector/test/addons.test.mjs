@@ -40,18 +40,19 @@ function importsResolveInside(plugin, allowedBare) {
   }
 }
 
-test('laneconductor-parallel ships the connector, the scaffold script, the guides and the track-runner; every import resolves inside it; no slash commands', () => {
+test('laneconductor-parallel ships the connector, the scaffold script, the guides and the track-runner; every import resolves inside it; one slash command, run (track AM-10148)', () => {
   const manifest = readJson(path.join(PARALLEL, '.claude-plugin/plugin.json'));
   assert.equal(manifest.name, 'laneconductor-parallel');
   assert.equal(manifest.dependencies, undefined);
   const files = walk(PARALLEL);
   for (const f of ['agents/track-runner.md', '.mcp.json', 'package.json', 'package-lock.json', 'server/bin/lc-connector.mjs', 'server/bin/lc-scaffold.mjs', '.claude-plugin/icon.png', 'README.md', 'LICENSE']) assert.ok(files.includes(f), f);
   assert.ok(files.some((f) => f.startsWith('server/guides/')), 'the lane guides ship (read by path)');
-  assert.ok(!files.some((f) => f.startsWith('commands/') || f.startsWith('skills/')), 'all slash commands and the skill live in the base');
+  assert.deepEqual(files.filter((f) => f.startsWith('commands/')), ['commands/run.md'], 'run is the one command of this add-on (track AM-10148); the others live in the base');
+  assert.ok(!files.some((f) => f.startsWith('skills/')), 'the skill lives in the base');
   importsResolveInside(PARALLEL, new Set(['@modelcontextprotocol/server', 'zod']));
   assert.ok(!files.includes('server/bin/lc-board.mjs') && !files.includes('server/src/board-page.html'), 'the board belongs to the board add-on');
   const readme = fs.readFileSync(path.join(PARALLEL, 'README.md'), 'utf8').replace(/\s+/g, ' ');
-  assert.match(readme, /It adds no slash commands/);
+  assert.match(readme, /It adds one slash command, `\/laneconductor-parallel:run`/);
   assert.match(readme, /no dependency on the base plugin/);
 });
 
@@ -61,8 +62,9 @@ test('laneconductor-board ships the script and its page, imports no npm package,
   assert.equal(manifest.dependencies, undefined);
   const files = walk(BOARD);
   for (const f of [BOARD_SCRIPT_REL, 'server/src/board-page.html', 'server/src/board.mjs', 'server/src/board-docs.mjs', 'server/src/scan.mjs', '.claude-plugin/icon.png', 'README.md', 'LICENSE']) assert.ok(files.includes(f), f);
-  assert.ok(!files.some((f) => f.startsWith('skills/') || f.startsWith('agents/')), 'no skill or agents');
-  assert.deepEqual(files.filter((f) => f.startsWith('commands/')), [], 'no commands: everything is typed under /laneconductor: (the base `board refresh` is the partial publish)');
+  assert.ok(!files.some((f) => f.startsWith('agents/')), 'no agents');
+  assert.deepEqual(files.filter((f) => f.startsWith('skills/')), ['skills/laneconductor/ops/board.md'], 'the board guide moved here with its command (track AM-10148); no SKILL.md, so no second skill');
+  assert.deepEqual(files.filter((f) => f.startsWith('commands/')), ['commands/board.md', 'commands/explain.md'], 'board and explain moved here from the base (track AM-10148)');
   assert.ok(!files.includes('.mcp.json') && !files.includes('package.json') && !files.includes('server/bin/lc-connector.mjs'));
   importsResolveInside(BOARD, new Set());
   assert.ok(fs.readFileSync(path.join(BOARD, 'server/src/board-page.html')).equals(fs.readFileSync(path.join(REPO, 'connector/src/board-page.html'))), 'the page is the repository\'s page');

@@ -11,7 +11,7 @@ This command carries the skill text it uses, at the end under "Reference". Do no
 3. Change state by editing the track files directly, following the skill's `ops/tracks.md` (it has the formats): re-read a file right before editing it and change only the lines you mean to change. Ask me before any merge or push.
 4. If I ask for the board along the way, follow the `board` command; building it needs the board add-on.
 
-In Claude Code the add-on's sub-agent is `laneconductor-parallel:track-runner`. See "Plugin users" in the skill's `ops/working-a-track.md`.
+In Claude Code this command is `/laneconductor-parallel:run`, from this add-on; the lane commands (`/laneconductor:plan`, `:implement`, `:review`, `:quality-gate`, `:merge`) are in the base.
 
 If the laneconductor-parallel add-on's tools are present (`mcp__plugin_laneconductor-parallel_lc__get_track`, `mcp__plugin_laneconductor-parallel_lc__list_tracks`, `mcp__plugin_laneconductor-parallel_lc__get_context`, `mcp__plugin_laneconductor-parallel_lc__update_track`), use them instead of editing the files by hand: they refuse a write when someone edited first (a CONFLICT), so pass `update_track` the `base` from `get_track` and, after a CONFLICT, re-read and retry. If they are not present, the steps above are the whole job.
 
@@ -53,8 +53,8 @@ worktree, no question about one; work its lane in this session.
 With the laneconductor-parallel add-on installed (Claude Code or Cowork, not chat), dispatch its `laneconductor-parallel:track-runner`
 subagent for a code track: one per track, each in its own worktree, so code stays off the primary checkout and tracks do not collide.
 Show the agent and one-line prompt first; typing the command is the yes, and "do it here" declines. Independent phases of one track
-(different files, no shared output) may each get one; run dependent phases in order. `/laneconductor:run N`, `:implement N` and
-`:review N` do this. It never merges or pushes.
+(different files, no shared output) may each get one; run dependent phases in order. `/laneconductor-parallel:run N` (in that add-on),
+`/laneconductor:implement N` and `:review N` do this. It never merges or pushes.
 
 Without the add-on, work the lane in this session, or by hand in a worktree: `git worktree add .worktrees/track-N -b track-N`,
 a separate session started in that folder, one track per worktree, and never `git add -A` there. Say what the add-on adds

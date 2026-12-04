@@ -2,7 +2,7 @@
 
 LaneConductor teaches Claude a plan-first way of working on a project whose plans are plain files in git: one folder per track
 under `conductor/tracks/`, holding `index.md` (state markers), `spec.md`, `plan.md`, `test.md` and `conversation.md`. It covers how
-to plan, implement, review, quality-gate and merge a track, how to set LaneConductor up in a new project, and how to deploy.
+to plan, implement, review, quality-gate and merge a track, and how to set LaneConductor up in a new project.
 
 Version {{VERSION}}.
 
@@ -17,7 +17,9 @@ It is Markdown only, and it works on its own:
 - the `laneconductor` skill: the lane guides (`plan`, `brainstorm`, `implement`, `review`, `quality-gate`, `merge`), the track
   operations (create, move, comment, status, workflow) and the working-a-track guardrails;
 - slash commands, run as `/laneconductor:<name>` (type `/laneconductor:` to list them; `help` shows each with an example phrase);
-  `setup`, `new-project` and `deploy` run only when you name them;
+  `setup` and `new-project` run only when you name them. Since 1.10.0 `board` and `explain` are in the board add-on (the base's
+  `/laneconductor:board` and `/laneconductor:explain` check for it), `run` is in the parallel add-on and `deploy` is in the plugin
+  `laneconductor-deploy`;
 - a lane-to-skill map: each lane guide ends with a short "Skills that help here" section that suggests skills worth using at that
   lane (if you have them installed); `conductor/workflow.json` may carry an optional `skills` object naming your own per lane;
 - one read-only subagent, `plan-reviewer`, which reads a track's spec and plan and reports gaps without changing anything.

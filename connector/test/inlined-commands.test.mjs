@@ -6,11 +6,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO, RELS, INLINED_COMMANDS, REFERENCES, REFERENCE_COMMANDS, BOARD_SCRIPT_COMMANDS, buildPlugin, setupRecommendBlock, frontDoorBlock } from '../../scripts/build-plugin.mjs';
+import { REPO, RELS, NAMES, INLINED_COMMANDS, REFERENCES, REFERENCE_COMMANDS, BOARD_SCRIPT_COMMANDS, buildPlugin, setupRecommendBlock, frontDoorBlock } from '../../scripts/build-plugin.mjs';
+import { COMMANDS } from '../src/commands.mjs';
 
 const BASE = path.join(REPO, RELS.base);
 const SKILL = path.join(REPO, '.claude/skills/laneconductor');
-const cmd = (name) => fs.readFileSync(path.join(BASE, `commands/${name}.md`), 'utf8');
+// Track AM-10148: a command whose catalog entry names an `addon` ships in that plugin (the base keeps only a proxy for board and explain).
+const home = (name) => path.join(REPO, `plugins/${NAMES[COMMANDS.find((c) => c.name === name)?.addon ?? 'base']}`);
+const cmd = (name) => fs.readFileSync(path.join(home(name), `commands/${name}.md`), 'utf8');
 const src = (rel) => fs.readFileSync(path.join(SKILL, rel), 'utf8');
 /** The body without the one notice paragraph, which names the plugin folder in order to forbid reading it. */
 const NO_READ = [...new Set([...INLINED_COMMANDS, ...REFERENCE_COMMANDS])].filter((n) => !BOARD_SCRIPT_COMMANDS.includes(n));
@@ -77,7 +80,7 @@ test('no command that carries its text tells the model to read or search a plugi
     assert.doesNotMatch(t, /\]\([^)]*\.md\)/, `${n}: a Markdown link to a skill file does not resolve from a command`);
     assert.doesNotMatch(t, /Follow (?:the )?(?:skill file )?`(?:ops|lanes|setup)\//, `${n}: sends the model to a skill file`);
     // Any skill file path that is still named must say it is a reference (the notice does), or be the explicit write-step pointer.
-    for (const m of t.matchAll(/`((?:ops|lanes|setup|deploy)\/[A-Za-z0-9._-]+)`/g)) assert.ok(fs.existsSync(path.join(BASE, 'skills/laneconductor', m[1])), `${n} names ${m[1]}, which does not ship`);
+    for (const m of t.matchAll(/`((?:ops|lanes|setup|deploy)\/[A-Za-z0-9._-]+)`/g)) assert.ok([home(n), BASE].some((d) => fs.existsSync(path.join(d, 'skills/laneconductor', m[1]))), `${n} names ${m[1]}, which ships neither with it nor in the base`);
   }
   assert.match(cmd('setup'), /Do not Glob or Read the plugin's install folder/);
   assert.ok(NO_READ.length === 20, `${NO_READ.length} commands carry their text`);

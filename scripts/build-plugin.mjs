@@ -23,7 +23,11 @@
 // No dependency between them: the base DETECTS the add-ons (the tools by their prefix, the agent by name, the board script by Glob), uses
 // them when present and recommends nothing, and otherwise mentions an add-on once, only when relevant, showing the install commands and
 // never running them. The interface (tool prefix, server key, script path, agent name) is in scripts/plugin-texts.mjs and
-// connector/ARCHITECTURE.md. All slash commands live in the base (a plugin's slash prefix is its name); the add-ons ship no commands/.
+// connector/ARCHITECTURE.md. A plugin's slash prefix is its name. Until track AM-10148 every slash command lived in the base; since then
+// (owner decision 2026-12-04, to keep the base's text under the directory's 500 KiB limit) the catalog's `addon` field moves four out:
+// `board` and `explain` to the board add-on (the base keeps a short proxy of each that checks for the add-on), `run` to the parallel
+// add-on, and `deploy`, with the deploy skill files, to a fourth plugin, `laneconductor-deploy` (Markdown only, its own version, built by
+// buildDeploy beside the three). A moved command is rendered exactly as the base renders its own, carrying the skill text it uses.
 //
 // Design: "agent-neutral core, Claude adapter" (see connector/ARCHITECTURE.md). Everything specific to Claude's plugin system
 // (manifests, frontmatter transforms, commands, agents, the marketplace file) lives here and in connector/plugin-extras/; the neutral core
@@ -57,12 +61,14 @@ import {
   DISPLAY, MARKETPLACE, MARKETPLACE_ADD_COMMAND, MARKETPLACE_SOURCE, MIGRATION_UNINSTALL_COMMAND, NAMES, PRIVACY_URL, PROFILES, RELOAD_COMMAND,
   RELS, REPO_URL, SCAFFOLD_SCRIPT_GLOB, SERVER_KEY, TRACK_RUNNER_AGENT, connectorLine, installBlock, installCommands, sessionInstallCommands, skillEdits, toolRef, toolsUsedBy,
   RECOMMEND_MARKER, setupRecommendBlock, frontDoorBlock, NEXT_JOURNEY, skillAdvisorReadmeBlock,
+  PROXY_COMMANDS, MOVED_SKILL_FILES, DEPLOY_REL, slashOf, proxyBody, updateCommands, BOARD_COMMANDS_SINCE, DEPLOY_ENTRY, deployInstallBlock,
 } from './plugin-texts.mjs';
 
 export {
   ADD_ONS_MD, PLUGINS_CACHE, ADDONS, CATALOG_REL, RECOMMENDED, addonsReadmeBlock, installsNote, BASE_HABITS, BASE_PROCEDURES, BOARD_SCRIPT_GLOB, BOARD_SCRIPT_REL, EXPLAIN_SCRIPT_GLOB, CONNECTOR_TOOL_PREFIX, MARKETPLACE_ADD_COMMAND, MIGRATION_UNINSTALL_COMMAND,
   NAMES, PRIVACY_URL, PROFILES, RELOAD_COMMAND, RELS, REPO_URL, SCAFFOLD_SCRIPT_GLOB, SERVER_KEY, TRACK_RUNNER_AGENT, connectorLine, installBlock, installCommands, sessionInstallCommands, skillEdits,
   toolRef, toolsUsedBy, RECOMMEND_MARKER, setupRecommendBlock, frontDoorBlock, NEXT_JOURNEY,
+  PROXY_COMMANDS, MOVED_SKILL_FILES, DEPLOY_REL, slashOf, proxyBody, updateCommands, BOARD_COMMANDS_SINCE, DEPLOY_ENTRY, deployInstallBlock,
 };
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -92,12 +98,16 @@ const KEYWORDS = {
   base: ['laneconductor', 'tracks', 'planning', 'git'],
   parallel: ['laneconductor', 'tracks', 'worktrees', 'git', 'mcp'],
   board: ['laneconductor', 'tracks', 'board', 'git'],
+  deploy: ['laneconductor', 'deploy', 'rollback', 'git'],
 };
 const DESCRIPTIONS = {
   base: 'LaneConductor: the plan-first process for tracks kept as files in git, in Markdown only: a skill, slash commands and a read-only plan reviewer. Optional add-ons add parallel work in worktrees and a board.',
-  parallel: 'LaneConductor Parallel: an add-on for LaneConductor. A local connector with conflict-checked track writes and automatic commits, and a track-runner subagent that works one track in its own git worktree.',
-  board: 'LaneConductor Board: an add-on for LaneConductor. A script and page that build a board of every track by lane, which Claude publishes as a private artifact.',
+  parallel: 'LaneConductor Parallel: an add-on for LaneConductor. A local connector with conflict-checked track writes and automatic commits, a track-runner subagent that works one track in its own git worktree, and the run command.',
+  board: 'LaneConductor Board: an add-on for LaneConductor. A script and page that build a board of every track by lane, which Claude publishes as a private artifact, with the board and explain commands.',
+  deploy: 'LaneConductor Deploy: the deploy command for LaneConductor projects, in Markdown only: set up, run, check and roll back a deployment, with a record of each run. Nothing runs without your yes.',
 };
+/** Track AM-10148: the fourth plugin, Markdown only, with its own version (connector/plugin-extras/versions.json, key `deploy`), like a skill pack. */
+export const DEPLOY_PROFILE = 'deploy';
 
 /** Deletes one top-level key (a single line, or a line plus its indented continuation) from the leading YAML frontmatter. */
 export function removeFrontmatterKey(text, key) {
@@ -189,12 +199,16 @@ function versionOverrides(repo) {
   if (!fs.existsSync(abs)) return {};
   const v = JSON.parse(fs.readFileSync(abs, 'utf8'));
   for (const [k, x] of Object.entries(v)) {
-    if (!PROFILES.includes(k) || !/^\d+\.\d+\.\d+$/.test(x)) throw new Error(`${VERSIONS_SRC}: ${JSON.stringify(k)}: ${JSON.stringify(x)} (keys are ${PROFILES.join(', ')}; values are semver)`);
+    if (![...PROFILES, DEPLOY_PROFILE].includes(k) || !/^\d+\.\d+\.\d+$/.test(x)) throw new Error(`${VERSIONS_SRC}: ${JSON.stringify(k)}: ${JSON.stringify(x)} (keys are ${[...PROFILES, DEPLOY_PROFILE].join(', ')}; values are semver)`);
   }
   return v;
 }
-/** The version of one plugin: its entry in versions.json, else connector/package.json. */
-export const pluginVersion = (profile, repo = REPO) => versionOverrides(repo)[profile] ?? readPkg(repo).version;
+/** The version of one plugin: its entry in versions.json, else connector/package.json. The deploy plugin must have its own entry. */
+export const pluginVersion = (profile, repo = REPO) => {
+  const own = versionOverrides(repo)[profile];
+  if (profile === DEPLOY_PROFILE && !own) throw new Error(`${VERSIONS_SRC}: the ${DEPLOY_PROFILE} plugin needs its own version`);
+  return own ?? readPkg(repo).version;
+};
 
 /** Copies the named files of connector/plugin-extras/ (e.g. agents/plan-reviewer.md) into the plugin; `transform(rel, text)` rewrites Markdown. */
 function addExtras(c, repo, rels, transform = (_, t) => t, src = EXTRAS_SRC) {
@@ -228,7 +242,9 @@ export function renderBaseCommand(cmd, readSkill = null) {
   if (readSkill && INLINED_COMMANDS.includes(cmd.name)) {
     body = inlineBody(cmd.name, readSkill);
   } else if (cmd.render === 'help') {
-    body = `Show me this list as it is; run nothing else.\n\n${helpLines('LaneConductor commands. Say one in your own words, or use it as a slash command.').join('\n')}\n${BASE_HELP_FOOTER}`;
+    // Track AM-10148: a command that ships in another plugin says where, by its slash name.
+    const where = (c, text) => (c.addon ? `${text} In the ${NAMES[c.addon]} ${c.addon === DEPLOY_PROFILE ? 'plugin' : 'add-on'}: \`${slashOf(c)}\`${PROXY_COMMANDS.includes(c.name) ? ` (\`/${NAMES.base}:${c.name}\` checks for it)` : ''}.` : text);
+    body = `Show me this list as it is; run nothing else.\n\n${helpLines('LaneConductor commands. Say one in your own words, or use it as a slash command.', where).join('\n')}\n${BASE_HELP_FOOTER}`;
   } else if (cmd.args.length <= 1) {
     body = procedure.replace(/\{\{\w+\}\}/g, '`$ARGUMENTS`');
   } else {
@@ -241,6 +257,46 @@ export function renderBaseCommand(cmd, readSkill = null) {
   const line = connectorLine(readSkill && INLINED_COMMANDS.includes(cmd.name) ? { ...cmd, procedure: `${cmd.procedure ?? ''}\n${[...body.matchAll(new RegExp(`${CONNECTOR_TOOL_PREFIX}(\\w+)`, 'g'))].map((m) => `\`${m[1]}\``).join(' ')}` } : cmd);
   const parts = [body, ...(BASE_EXTRAS[cmd.name] ?? []), ...(line ? [line] : []), ...(ref ? [ref] : [])];
   return `${front.join('\n')}\n${parts.join('\n\n')}\n`;
+}
+
+/** The base's short command for a command that ships in the board add-on (PROXY_COMMANDS): it checks for the add-on and names its command. */
+export function renderProxyCommand(cmd) {
+  const hint = argumentHint(cmd);
+  const front = ['---', `description: ${yamlValue(cmd.description)}`, ...(hint ? [`argument-hint: ${yamlValue(hint)}`] : []), '---'];
+  return `${front.join('\n')}\n${proxyBody(cmd)}\n`;
+}
+
+/** The catalog commands one plugin ships: the base those with no `addon`, an add-on those whose `addon` names it (track AM-10148). */
+export const commandsOf = (profile) => COMMANDS.filter((c) => (c.addon ?? 'base') === profile);
+/** The skill files that ship with another plugin, not with the base. */
+export const MOVED_FILES = Object.values(MOVED_SKILL_FILES).flat();
+
+/**
+ * The skill as the plugins ship it, keyed by path inside the skill: every file of the source (without legacy/) with its edits applied,
+ * SKILL.md with Habits appended, and the generated ADD-ONS.md. The base ships all but MOVED_FILES; the add-ons take their own from here.
+ */
+export function shippedSkill(repo = REPO) {
+  const edits = skillEdits();
+  const out = new Map();
+  for (const r of walk(path.join(repo, SKILL_SRC))) {
+    if (SKILL_EXCLUDE_DIRS.some((d) => r.startsWith(`${d}/`))) continue;
+    let text = fs.readFileSync(path.join(repo, SKILL_SRC, r), 'utf8');
+    if (edits[r]) text = transformSkillFile(r, text, edits);
+    // The directory allows only Read, Grep, Glob and LS in allowed-tools; the skill needs more, so the key is dropped and Claude Code
+    // applies its normal permission check instead.
+    if (r === 'SKILL.md') text = `${removeFrontmatterKey(text, 'allowed-tools').replace(/\n*$/, '\n')}${BASE_HABITS}`;
+    out.set(r, text);
+  }
+  out.set('ADD-ONS.md', ADD_ONS_MD);
+  return out;
+}
+const skillReader = (skill) => (r) => { if (!skill.has(r)) throw new Error(`no skill file ${r}`); return skill.get(r); };
+
+/** An add-on's commands (rendered as the base renders its own, carrying the skill text they use) and the skill files that moved with them. */
+function addMovedCommands(c, repo, profile) {
+  const skill = shippedSkill(repo);
+  for (const r of MOVED_SKILL_FILES[profile] ?? []) c.add(`skills/laneconductor/${r}`, skill.get(r));
+  for (const cmd of commandsOf(profile)) c.add(`commands/${cmd.name}.md`, renderBaseCommand(cmd, skillReader(skill)));
 }
 
 function manifest(profile, version) {
@@ -298,24 +354,19 @@ function commonFiles(c, repo, profile, pkg) {
 function buildBase(repo) {
   const c = collector(repo);
   const pkg = readPkg(repo);
-  const edits = skillEdits();
-  for (const r of walk(path.join(repo, SKILL_SRC))) {
-    if (SKILL_EXCLUDE_DIRS.some((d) => r.startsWith(`${d}/`))) continue;
+  const skill = shippedSkill(repo);
+  for (const [r, text] of skill) {
+    if (MOVED_FILES.includes(r)) continue; // track AM-10148: ships with its command in another plugin
     const dest = `skills/laneconductor/${r}`;
+    if (r === 'ADD-ONS.md') { c.add(dest, text); continue; }
     c.addFrom(`${SKILL_SRC}/${r}`, dest);
-    const f = c.files.get(dest);
-    let text = f.content.toString('utf8');
-    if (edits[r]) text = transformSkillFile(r, text, edits);
-    if (r === 'SKILL.md') {
-      // The directory allows only Read, Grep, Glob and LS in allowed-tools; the skill needs more, so the key is dropped and Claude Code
-      // applies its normal permission check instead.
-      text = `${removeFrontmatterKey(text, 'allowed-tools').replace(/\n*$/, '\n')}${BASE_HABITS}`;
-    }
-    f.content = Buffer.from(text);
+    c.files.get(dest).content = Buffer.from(text);
   }
-  c.add('skills/laneconductor/ADD-ONS.md', ADD_ONS_MD);
-  const readSkill = (r) => c.files.get(`skills/laneconductor/${r}`).content.toString('utf8');
-  for (const cmd of COMMANDS) c.add(`commands/${cmd.name}.md`, renderBaseCommand(cmd, readSkill));
+  const readSkill = skillReader(skill);
+  for (const cmd of COMMANDS) {
+    if (!cmd.addon) c.add(`commands/${cmd.name}.md`, renderBaseCommand(cmd, readSkill));
+    else if (PROXY_COMMANDS.includes(cmd.name)) c.add(`commands/${cmd.name}.md`, renderProxyCommand(cmd));
+  }
   addExtras(c, repo, AGENTS.base, baseAgent);
   commonFiles(c, repo, 'base', pkg);
   return c;
@@ -329,6 +380,7 @@ function buildParallel(repo) {
   const lock = JSON.parse(fs.readFileSync(path.join(repo, 'connector/package-lock.json'), 'utf8'));
   addServer(c, repo, { entries: SERVER_ENTRIES.parallel, assets: SERVER_ASSETS.parallel, dirs: SERVER_DIRS.parallel });
   addExtras(c, repo, AGENTS.parallel);
+  addMovedCommands(c, repo, 'parallel');
   // package.json + lockfile at the plugin root, derived from the connector's (runtime deps only).
   const name = NAMES.parallel;
   c.add('package.json', json({ name, version, type: pkg.type, dependencies: pkg.dependencies }));
@@ -358,8 +410,19 @@ function buildBoard(repo) {
   const pkg = readPkg(repo);
   addServer(c, repo, { entries: SERVER_ENTRIES.board, assets: SERVER_ASSETS.board, dirs: SERVER_DIRS.board });
   addExtras(c, repo, BOARD_EXTRAS, undefined, BOARD_EXTRAS_SRC);
+  addMovedCommands(c, repo, 'board');
   commonFiles(c, repo, 'board', pkg);
   return c;
+}
+
+/** DEPLOY (track AM-10148): Markdown only, like a skill pack: the deploy command, the deploy guides, README, LICENSE, icon and manifest. */
+export function buildDeploy(repo = REPO) {
+  const c = collector(repo);
+  addMovedCommands(c, repo, DEPLOY_PROFILE);
+  commonFiles(c, repo, DEPLOY_PROFILE, readPkg(repo));
+  const vars = { VERSION: pluginVersion(DEPLOY_PROFILE, repo), PRIVACY_URL, INSTALL_SELF: deployInstallBlock() };
+  c.add('README.md', fill(fs.readFileSync(path.join(repo, README_SRC, `${DEPLOY_PROFILE}.md`), 'utf8'), vars));
+  return c.files;
 }
 
 const BUILDERS = { base: buildBase, parallel: buildParallel, board: buildBoard };
@@ -401,7 +464,7 @@ export function buildPluginMap(facts) {
   L.push(`| | \`${base.name}\` (base) | \`${parallel.name}\` (add-on) | \`${board.name}\` (add-on) |`, '| :--- | :--- | :--- | :--- |');
   const row = (label, f) => L.push(`| ${label} | ${PROFILES.map((p) => f(facts[p])).join(' | ')} |`);
   row('Slash commands', (f) => {
-    if (f.profile === 'base') return `all of them, as \`/${f.name}:<name>\` (${f.commands.map((c) => `\`${c}\``).join(', ')})`;
+    if (f.profile === 'base') return `as \`/${f.name}:<name>\` (${f.commands.map((c) => `\`${c}\``).join(', ')}); ${PROXY_COMMANDS.map((c) => `\`${c}\``).join(' and ')} only check for the board add-on and name its command`;
     return f.commands.length ? `${f.commands.map((c) => `\`/${f.name}:${c}\``).join(', ')} only (the base commands detect the add-ons)` : 'none (the base commands detect the add-ons)';
   });
   row('Hooks', (f) => (f.hooks.length ? f.hooks.map((h) => `\`${h}\``).join(', ') : 'none'));
@@ -414,8 +477,9 @@ export function buildPluginMap(facts) {
   row('Installs code', (f) => { const e = RECOMMENDED.find((x) => x.name === f.name); return e?.installs_code ? `yes: ${e.installs}` : 'no'; });
   row('Needs the others', () => 'no: each works alone');
   L.push('', 'The base is the plugin prepared for Anthropic\'s directory; the add-ons are installed from the marketplace `' + MARKETPLACE_SOURCE + '` only. No plugin depends on another: the base looks at what is installed (the tools by their prefix, the agent by name, the board script by Glob), uses it when present and recommends nothing; when it is missing it mentions the add-on once, only when relevant, shows the install commands and never runs them.', '');
-  L.push('## Base commands and the add-ons', '');
-  L.push(`| Command | Works alone | Uses \`${parallel.name}\` when present | Needs \`${board.name}\` |`, '| :--- | :---: | :--- | :--- |');
+  L.push(`A fourth plugin, \`${NAMES.deploy}\`, holds the ${list(commandsOf(DEPLOY_PROFILE).map((c) => c.name))} command and the deploy guides (Markdown only, its own version, from the same marketplace). Four commands ship outside the base, so that the base stays under the directory's size limit for text (track AM-10148): ${COMMANDS.filter((c) => c.addon).map((c) => `\`${slashOf(c)}\``).join(', ')}.`, '');
+  L.push('## Commands and where they ship', '');
+  L.push(`| Command | Ships in | Works alone | Uses \`${parallel.name}\` when present | Needs \`${board.name}\` |`, '| :--- | :--- | :---: | :--- | :--- |');
   for (const cmd of COMMANDS) {
     const tools = toolsUsedBy(cmd.procedure);
     const uses = [
@@ -424,7 +488,8 @@ export function buildPluginMap(facts) {
       ...(cmd.name === 'new-project' ? ['its scaffold script'] : []),
     ].join(', ');
     const needs = cmd.needsBoardScript === 'always' ? 'yes' : cmd.needsBoardScript === 'refreshing' ? 'only to refresh' : '';
-    L.push(`| \`${cmd.name}\` | ${needs === 'yes' ? 'no (shows how to get the add-on)' : 'yes'} | ${uses || 'nothing'} | ${needs || 'no'} |`);
+    const home = cmd.addon ? `\`${NAMES[cmd.addon]}\`${PROXY_COMMANDS.includes(cmd.name) ? ` (the base's \`${cmd.name}\` checks for it)` : ''}` : `\`${NAMES.base}\``;
+    L.push(`| \`${cmd.name}\` | ${home} | ${needs === 'yes' ? 'no (shows how to get the add-on)' : 'yes'} | ${uses || 'nothing'} | ${needs || 'no'} |`);
   }
   L.push('');
   return L.join('\n');
@@ -438,9 +503,10 @@ export function shortMap(facts, profile = 'base') {
   return [
     '| Plugin | Provides |',
     '| :--- | :--- |',
-    `| \`${b.name}\` (base) | the ${list(b.skills, (s) => `\`${s}\``)} skill, every slash command (\`/${b.name}:<name>\`), the ${list(b.agents.map((a) => a.name), (a) => `\`${a}\``)} subagent. Markdown only. |`,
-    `| \`${p.name}\` (add-on) | the connector's tools (\`${CONNECTOR_TOOL_PREFIX}*\`) and MCP prompts, the ${list(p.agents.map((a) => a.name), (a) => `\`${a}\``)} subagent (one per track, in its own worktree), ${list(p.scripts.filter((s) => s !== 'lc-connector.mjs'), (s) => `\`${s}\``)}. No slash commands. |`,
-    `| \`${d.name}\` (add-on) | ${list(d.scripts.filter((s) => s !== 'lc-explain.mjs'), (s) => `\`${s}\``)} and its page and hooks. No slash commands; refresh with \`/${b.name}:board refresh\`. |`,
+    `| \`${b.name}\` (base) | the ${list(b.skills, (s) => `\`${s}\``)} skill, the slash commands (\`/${b.name}:<name>\`), the ${list(b.agents.map((a) => a.name), (a) => `\`${a}\``)} subagent. Markdown only. |`,
+    `| \`${p.name}\` (add-on) | the connector's tools (\`${CONNECTOR_TOOL_PREFIX}*\`) and MCP prompts, the ${list(p.agents.map((a) => a.name), (a) => `\`${a}\``)} subagent (one per track, in its own worktree), ${list(p.scripts.filter((s) => s !== 'lc-connector.mjs'), (s) => `\`${s}\``)}, the command ${list(p.commands, (c) => `\`/${p.name}:${c}\``)}. |`,
+    `| \`${d.name}\` (add-on) | ${list(d.scripts.filter((s) => s !== 'lc-explain.mjs'), (s) => `\`${s}\``)} and its page and hooks, the commands ${list(d.commands, (c) => `\`/${d.name}:${c}\``)}. |`,
+    `| \`${NAMES.deploy}\` | the command ${list(commandsOf(DEPLOY_PROFILE).map((c) => c.name), (c) => `\`/${NAMES.deploy}:${c}\``)} and the deploy guides. Markdown only. |`,
   ].join('\n');
 }
 
@@ -472,7 +538,7 @@ export function buildMarketplace(repo = REPO) {
   return json({
     name: MARKETPLACE,
     owner: { name: AUTHOR },
-    description: 'LaneConductor: the plan-first workflow for tracks kept as files in git, as a Markdown-only base plugin, two optional add-ons (parallel work and a board) and five skill packs.',
+    description: 'LaneConductor: the plan-first workflow for tracks kept as files in git, as a Markdown-only base plugin, two optional add-ons (parallel work and a board), a deploy plugin and skill packs.',
     plugins: [
       {
         name: NAMES.base,
@@ -483,16 +549,23 @@ export function buildMarketplace(repo = REPO) {
       {
         name: NAMES.parallel,
         source: `./${RELS.parallel}`,
-        description: 'Add-on: parallel work in git worktrees with conflict-checked track writes (a local connector) and a track-runner subagent.',
+        description: 'Add-on: parallel work in git worktrees with conflict-checked track writes (a local connector), a track-runner subagent and the run command.',
         author: { name: AUTHOR },
         ...ver('parallel'),
       },
       {
         name: NAMES.board,
         source: `./${RELS.board}`,
-        description: 'Add-on: the board script and page, a private snapshot of every track by lane; and opt-in hooks that keep it current. No commands: it is refreshed with /laneconductor:board refresh.',
+        description: 'Add-on: the board script and page, a private snapshot of every track by lane, with the board and explain commands (/laneconductor-board:board refresh rebuilds it); and opt-in hooks that keep it current.',
         author: { name: AUTHOR },
         ...ver('board'),
+      },
+      {
+        name: NAMES.deploy,
+        source: `./${DEPLOY_REL}`,
+        description: 'The deploy command for LaneConductor projects: set up, run, check and roll back a deployment, with a record of each run. Markdown only.',
+        author: { name: AUTHOR },
+        version: pluginVersion(DEPLOY_PROFILE, repo),
       },
       ...packMarketplaceEntries(readPacks(repo)), // the skill packs, each with its own version
     ],
@@ -504,6 +577,7 @@ export function buildAll(repo = REPO) {
   const { plugins, map } = buildEverything(repo);
   const out = new Map();
   for (const p of PROFILES) for (const [r, f] of plugins[p]) out.set(`${RELS[p]}/${r}`, f);
+  for (const [r, f] of buildDeploy(repo)) out.set(`${DEPLOY_REL}/${r}`, f);
   const packs = buildSkillPacks(repo);
   for (const [r, f] of packs.files) out.set(r, f);
   out.set(MARKETPLACE_REL, { content: Buffer.from(buildMarketplace(repo)), exec: false });
@@ -579,14 +653,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         process.stderr.write(`plugin output is out of date (run: node scripts/build-plugin.mjs):\n${problems.map((p) => `  ${p}`).join('\n')}\n`);
         process.exit(1);
       }
-      console.log(`${PLUGIN_RELS.join(', ')}, ${MARKETPLACE_REL} and ${PLUGIN_MAP_REL} are up to date.`);
+      console.log(`${[...PLUGIN_RELS, DEPLOY_REL].join(', ')}, ${MARKETPLACE_REL} and ${PLUGIN_MAP_REL} are up to date.`);
       console.log(`${readPacks().length} skill packs (scripts/skill-packs.json) are covered by the same check.`);
     } else if (profile !== undefined || out) {
       if (!profile) throw new Error('--out needs --profile <base|parallel|board>');
       if (!out) throw new Error(`profile ${profile}: pass --out <dir> (outside plugins/)`);
       console.log(`wrote ${writeProfile(profile, out)} files (profile ${profile}) into ${path.resolve(out)}`);
     } else {
-      console.log(`wrote ${writeAll()} files under ${PLUGIN_RELS.join('/, ')}/, ${readPacks().length} skill packs under plugins/, ${MARKETPLACE_REL} and ${PLUGIN_MAP_REL}`);
+      console.log(`wrote ${writeAll()} files under ${[...PLUGIN_RELS, DEPLOY_REL].join("/, ")}/, ${readPacks().length} skill packs under plugins/, ${MARKETPLACE_REL} and ${PLUGIN_MAP_REL}`);
     }
   } catch (e) {
     process.stderr.write(`${e.message}\n`);

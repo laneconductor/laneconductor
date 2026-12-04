@@ -3,7 +3,7 @@
   "owner": {
     "name": "Asaf Meller"
   },
-  "description": "LaneConductor: the plan-first workflow for tracks kept as files in git, as a Markdown-only base plugin, two optional add-ons (parallel work and a board) and five skill packs.",
+  "description": "LaneConductor: the plan-first workflow for tracks kept as files in git, as a Markdown-only base plugin, two optional add-ons (parallel work and a board), a deploy plugin and skill packs.",
   "plugins": [
     {
       "name": "laneconductor",
@@ -16,7 +16,7 @@
     {
       "name": "laneconductor-parallel",
       "source": "./plugins/laneconductor-parallel",
-      "description": "Add-on: parallel work in git worktrees with conflict-checked track writes (a local connector) and a track-runner subagent.",
+      "description": "Add-on: parallel work in git worktrees with conflict-checked track writes (a local connector), a track-runner subagent and the run command.",
       "author": {
         "name": "Asaf Meller"
       }
@@ -24,11 +24,20 @@
     {
       "name": "laneconductor-board",
       "source": "./plugins/laneconductor-board",
-      "description": "Add-on: the board script and page, a private snapshot of every track by lane; and opt-in hooks that keep it current. No commands: it is refreshed with /laneconductor:board refresh.",
+      "description": "Add-on: the board script and page, a private snapshot of every track by lane, with the board and explain commands (/laneconductor-board:board refresh rebuilds it); and opt-in hooks that keep it current.",
       "author": {
         "name": "Asaf Meller"
       },
-      "version": "1.10.22"
+      "version": "1.11.0"
+    },
+    {
+      "name": "laneconductor-deploy",
+      "source": "./plugins/laneconductor-deploy",
+      "description": "The deploy command for LaneConductor projects: set up, run, check and roll back a deployment, with a record of each run. Markdown only.",
+      "author": {
+        "name": "Asaf Meller"
+      },
+      "version": "0.1.0"
     },
     {
       "name": "laneconductor-nodejs-frontend",
