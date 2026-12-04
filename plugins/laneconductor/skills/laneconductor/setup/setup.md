@@ -13,7 +13,7 @@ Setup writes first: new files are additive and one line undoes them, so there is
 
 1. **Read the project** and ask nothing the files already answer:
    - The name and purpose (`package.json`, `pyproject.toml`, the README; else the folder name), the stack (dependencies and config files) and the commands that really exist (scripts in `package.json`, the Makefile, the CI files). The npm placeholder `echo "Error: no test specified"` is not a test command, and a lint config without a lint script is not a lint command.
-   - The plan documents ("The first-track card" in [next.md](../ops/next.md) says which): their items, counted for "Found your plan in `docs/plan.md`: 6 items"; nothing when there is none.
+   - The plan documents ("The first-track card" of the `next` command says which): their items, counted for "Found your plan in `docs/plan.md`: 6 items"; nothing when there is none.
    - The tracks choice, declared and never asked: private when something says the project is public (the README says public, public demo or open source; an open-source LICENSE file; a `package.json` `license` other than UNLICENSED or proprietary) or `git remote` is empty (nothing to share); committed when there is a remote and no such sign. Private tracks are git-ignored (step 3).
 2. **Stop and ask first, one line each, only for something unusual**: a `conductor/` folder with content (an older LaneConductor: how many tracks, in which naming form, which lanes; offer to finish the scaffold: write only what is missing, import nothing, change no track); no git repository (offer `git init` first); uncommitted changes in `.gitignore`, the one existing file setup edits (offer to go on, or to wait while they commit it). Anything else: write.
 3. **Write** the files that are missing ([../ops/new-project.md](../ops/new-project.md), step 3 "Scaffold"; the files and templates are in [scaffold.md](scaffold.md) and [templates.md](templates.md)). No existing file of the project is touched, and `.gitignore` only gets the lines it lacks. Add no walking-skeleton track.
@@ -30,7 +30,7 @@ Setup writes first: new files are additive and one line undoes them, so there is
 > Found your plan in `docs/plan.md`: 6 items. Filed the first four as tracks in the plan lane: 1 A publish checklist, 2 An /openapi.json door, 3 A /prompt paste pack, 4 Plugin packaging. Open question, not filed: browse-only dry-run variants.
 > Undo: `rm -r conductor`, then `git checkout .gitignore`.
 > The conductor files are not committed; say commit when you want them committed.
-> **See it on the board:** the board line of the first-track card ([next.md](../ops/next.md)).
+> **See it on the board:** the board line of the first-track card of the `next` command.
 > **Plan the first track:** `/laneconductor:plan 1` ("A publish checklist").
 > Board, or plan the first track?
 

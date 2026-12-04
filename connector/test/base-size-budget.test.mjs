@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { REPO, PLUGIN_REL } from '../../scripts/build-plugin.mjs';
+import { REPO, PLUGIN_REL, PARALLEL_REL, BOARD_REL, DEPLOY_REL, buildPlugin, BASE_COMMAND_ONLY_FILES } from '../../scripts/build-plugin.mjs';
 
 export const KIB = 1024;
 export const BUDGET_BYTES = 480 * KIB; // 491,520 bytes; the directory's limit is 500 KiB (512,000 bytes)
@@ -64,6 +64,26 @@ test('the budget fails above 480 KiB and passes at it', () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// Owner decision 2026-12-04 (option A): the base ships ops/next.md only inside the `next` command, which carries its full text.
+test('the base ships no ops/next.md, the next command carries it, and no shipped file of the base or an add-on links to it', () => {
+  assert.deepEqual(BASE_COMMAND_ONLY_FILES, { 'ops/next.md': 'next' });
+  const base = buildPlugin(REPO, 'base');
+  assert.ok(!base.has('skills/laneconductor/ops/next.md'), 'the generated base has no ops/next.md');
+  assert.ok(!fs.existsSync(path.join(REPO, PLUGIN_REL, 'skills/laneconductor/ops/next.md')), 'and none is on disk');
+  const cmd = String(base.get('commands/next.md').content);
+  assert.ok(cmd.includes('## The first-track card') && cmd.includes('| S23 |'), 'the next command carries the procedure');
+  const linksToNext = /\]\((?:[^)\s]*\/)?next\.md(?:#[^)]*)?\)/;
+  const offenders = [];
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  for (const rel of [PLUGIN_REL, PARALLEL_REL, BOARD_REL, DEPLOY_REL]) {
+    for (const f of walk(path.join(REPO, rel)).filter((x) => x.endsWith('.md') && !x.includes(`${path.sep}node_modules${path.sep}`))) {
+      if (linksToNext.test(fs.readFileSync(f, 'utf8'))) offenders.push(path.relative(REPO, f));
+    }
+  }
+  assert.deepEqual(offenders, [], 'a shipped Markdown file links to next.md, which the base no longer ships');
+  assert.ok(linksToNext.test('see [next.md](../ops/next.md)') && linksToNext.test('[ops/next.md](ops/next.md#levels)'), 'the check sees a link');
 });
 
 test(`the base plugin holds at most 480 KiB of text (${BUDGET_BYTES} bytes), a margin under the directory's 500 KiB for new plugins`, () => {

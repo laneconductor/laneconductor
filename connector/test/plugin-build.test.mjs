@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  buildAll, buildPlugin, diffAgainstDisk, transformSkillFile, removeFrontmatterKey, skillEdits, SKILL_EXCLUDE_DIRS, BASE_HABITS, REPO,
+  buildAll, buildPlugin, diffAgainstDisk, transformSkillFile, removeFrontmatterKey, skillEdits, SKILL_EXCLUDE_DIRS, BASE_COMMAND_ONLY_FILES, BASE_HABITS, REPO,
   PLUGIN_REL, PARALLEL_REL, BOARD_REL, PLUGIN_RELS, MARKETPLACE_REL, PLUGIN_MAP_REL, VERSIONS_REL, PROFILES, NAMES, RELS, installCommands, MARKETPLACE_ADD_COMMAND, pluginVersion,
 } from '../../scripts/build-plugin.mjs';
 import { SECRET_PATTERNS } from './helpers/secret-patterns.mjs';
@@ -252,7 +252,8 @@ test('skill: the parked legacy tier is not shipped and nothing points at it', ()
   const src = path.join(REPO, '.claude/skills/laneconductor');
   const shipped = listFiles(skillDir).sort();
   // Track AM-10148: ops/board.md and deploy/ ship with their commands in the board add-on and the deploy plugin.
-  const moved = ['ops/board.md', 'deploy/deploy.md', 'deploy/setup-deploy.md'];
+  // And (track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full) ops/next.md.
+  const moved = ['ops/board.md', 'deploy/deploy.md', 'deploy/setup-deploy.md', ...Object.keys(BASE_COMMAND_ONLY_FILES)];
   const wanted = [...listFiles(src).filter((r) => !r.startsWith('legacy/') && !moved.includes(r)), 'ADD-ONS.md'].sort();
   assert.deepEqual(shipped, wanted, 'the plugin skill is the source skill minus legacy/ and the moved files, plus ADD-ONS.md (setup/, lanes/, ops/ ship)');
   for (const dir of ['setup', 'lanes', 'ops']) assert.ok(shipped.some((r) => r.startsWith(`${dir}/`)), `${dir}/ ships`);

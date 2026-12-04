@@ -27,7 +27,8 @@ test('the quality gate notes a missing Serves and never fails a track for it', (
 });
 
 test('next prefers tracks that serve an active KPI, then tracks that name none, then tracks that serve only non-active ones', () => {
-  assert.match(base('skills/laneconductor/ops/next.md'), /3b\. \*\*KPI focus\.\*\* Active-KPI tracks \(`Serves`, `Focus` in `kpis\.md`\) first, then those naming none, then those serving only non-active KPIs\./);
+  // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full
+  assert.match(base('commands/next.md'), /3b\. \*\*KPI focus\.\*\* Active-KPI tracks \(`Serves`, `Focus` in `kpis\.md`\) first, then those naming none, then those serving only non-active KPIs\./);
 });
 
 test('setup writes kpis.md with an ID and a Focus column; the scaffold and the template agree', () => {

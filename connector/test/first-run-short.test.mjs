@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO, RELS } from '../../scripts/build-plugin.mjs';
+import { REPO, RELS, shippedSkill } from '../../scripts/build-plugin.mjs';
 import { BASE_PROCEDURES, ADDONS_INSTALL } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS } from '../src/commands.mjs';
 import { resolveLevel } from '../src/next.mjs';
@@ -135,8 +135,8 @@ test('the explain level still has everything the first card leaves out: the prim
   assert.match(door, /At the explain level in S02 and S03 add one sentence, once: `\/laneconductor:board` opens the whole project as a board/);
   assert.match(door, /At the default level, and in later runs with tracks, add-ons are not offered on the card/);
   assert.ok(NEXT_MD.includes('<!-- generated: recommended plugins -->'), 'the generated add-ons block is still in the file');
-  const gen = read(path.join(BASE, 'skills/laneconductor/ops/next.md'));
-  assert.ok(gen.includes('claude plugin install'), 'and carries the install commands in the shipped skill');
+  const gen = read(path.join(BASE, 'commands/next.md')); // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full
+  assert.ok(gen.includes('claude plugin install'), 'and carries the install commands in the shipped next command');
   // S03 repeats the same extras only at the explain level; S04 keeps its primer and the card, then the add-ons without the board (the card has the board line).
   assert.match(NEXT_MD.split('\n').find((l) => l.startsWith('| S03 |')), /Explain level: then the add-ons and the board/, 'S03');
   assert.match(NEXT_MD.split('\n').find((l) => l.startsWith('| S04 |')), /Explain level: the primer, the card, then the add-ons except the board/, 'S04');
@@ -188,7 +188,7 @@ test('the closing message of setup has the parts in order: project, what it crea
   assert.match(CLOSING[3], /^Found your plan in `docs\/plan\.md`: 6 items\. Filed the first four as tracks in the plan lane: 1 .+, 2 .+, 3 .+, 4 .+\. Open question, not filed: .+\.$/, 'the plan found, the first four filed, the question listed');
   assert.equal(CLOSING[4], 'Undo: `rm -r conductor`, then `git checkout .gitignore`.', 'the undo line, one line');
   assert.equal(CLOSING[5], 'The conductor files are not committed; say commit when you want them committed.', 'a statement, not a question');
-  assert.match(CLOSING[6], /^\*\*See it on the board:\*\* the board line of the first-track card \(\[next\.md\]\(\.\.\/ops\/next\.md\)\)\.$/);
+  assert.match(CLOSING[6], /^\*\*See it on the board:\*\* the board line of the first-track card of the `next` command\.$/);
   assert.match(CLOSING[7], /^\*\*Plan the first track:\*\* `\/laneconductor:plan 1` \("A publish checklist"\)\.$/, 'plan the first track, naming its title');
   assert.equal(CLOSING[8], 'Board, or plan the first track?');
   assert.deepEqual(CLOSING.filter((l) => /\?$/.test(l)), [CLOSING[8]], 'exactly one question, the last line');
@@ -300,8 +300,8 @@ test('the S04 row and the explain level: the default level is the card, the expl
 });
 
 test('one text: next, setup and new-project carry the same first-track card word for word, in the skill and in the generated commands', () => {
-  const shippedSkill = read(path.join(BASE, 'skills/laneconductor/ops/next.md'));
-  const want = section(shippedSkill, 'The first-track card');
+  // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full; the card is compared against the skill text as the generator ships it.
+  const want = section(shippedSkill(REPO).get('ops/next.md'), 'The first-track card');
   assert.ok(want.includes('**Next: your first track.**'));
   for (const name of ['next', 'setup', 'new-project']) {
     // (the generator may add its own closing line after the body of a command, so the card is compared as a prefix)

@@ -5,7 +5,7 @@ one of them (the board URL) private. Nothing needs it. Setup never creates, look
 or without it. Only the commands that read a key below open it.
 
 A file is created only when a person makes a choice that belongs in it (a different push policy), when Claude first stores the
-board URL (the board command of the board add-on, which asks first), when a person asks to keep a `next` level ([next.md](next.md), which asks first), or when a person says "don't ask again" to a skill offer (which asks first). Keep the file valid JSON and every key you did not mean to change as it was.
+board URL (the board command of the board add-on, which asks first), when a person asks to keep a `next` level (the `next` command, which asks first), or when a person says "don't ask again" to a skill offer (which asks first). Keep the file valid JSON and every key you did not mean to change as it was.
 
 ## Keys
 
@@ -18,7 +18,7 @@ board URL (the board command of the board add-on, which asks first), when a pers
 | `board.include_conversation` | `true` adds `conversation.md` to the board documents | off | the board script |
 | `board.auto_update` | `false` turns off the board add-on's end-of-turn prompt to refresh a stored board | on when a board is stored | the board add-on's hooks |
 | `project.name` | a string | the folder name | the board script |
-| `next.level` | `auto`, `explain`, `short` | `auto` | the `next` command only ([next.md](next.md)) |
+| `next.level` | `auto`, `explain`, `short` | `auto` | the `next` command only |
 | `skills.declined` | a list of skill-catalog entry names | none | the skill offers ([suggest-skills.md](suggest-skills.md)) |
 
 Example:

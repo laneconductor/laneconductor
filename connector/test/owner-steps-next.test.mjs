@@ -187,7 +187,7 @@ test('TC-11: an agent without the connector is told to compare dates with today\
 });
 
 test('TC-11: the generated base carries the same table and the same step, and the next command is still read only', () => {
-  const gen = fs.readFileSync(path.join(REPO, 'plugins/laneconductor/skills/laneconductor/ops/next.md'), 'utf8');
+  const gen = fs.readFileSync(path.join(REPO, 'plugins/laneconductor/commands/next.md'), 'utf8'); // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full
   for (const id of ['S22', 'S23']) assert.ok(gen.includes(rowOf(id)), id);
   assert.ok(gen.includes("4b. **Today's date.**"));
   const cmd = COMMANDS.find((c) => c.name === 'next');

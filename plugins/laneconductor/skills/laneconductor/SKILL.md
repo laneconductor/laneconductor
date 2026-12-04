@@ -38,7 +38,7 @@ help; it does not wrap or bundle them.
 
 | Command | Read | May start unprompted |
 |---------|------|----------------------|
-| `next` | [ops/next.md](ops/next.md) ("what's next", "what now"; names the one next step for this project and explains it; read only) | yes, read only |
+| `next` | the `/laneconductor:next` command ("what's next", "what now"; names the one next step for this project and explains it; read only) | yes, read only |
 | `suggest-skills` | [ops/suggest-skills.md](ops/suggest-skills.md) (which skills fit this lane, track Type and stack, and what is missing; shows install commands, never runs them) | yes, read only |
 | `plan` | [lanes/plan.md](lanes/plan.md) | yes |
 | `brainstorm` | [lanes/brainstorm.md](lanes/brainstorm.md) | yes |
@@ -57,7 +57,7 @@ help; it does not wrap or bundle them.
 | `deploy`, `setup-deploy`, `setup-deploy generate` | `/laneconductor-deploy:deploy`, in the laneconductor-deploy plugin (not in this plugin; when it is missing, say so and name that plugin) | only when named |
 
 **Not sure what to do.** "I am not sure what to do", "what now" and "what's next" all mean `next`: it reads where the project
-stands and names the one next step, with the command and the reason ([ops/next.md](ops/next.md)).
+stands and names the one next step, with the command and the reason (the `/laneconductor:next` command).
 
 **The board.** `board` (or "show the board", "update the board"; `board refresh` rebuilds and republishes it) gives the project one private page that
 shows every track by lane, with a needs-attention list. The board script of the optional

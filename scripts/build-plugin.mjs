@@ -350,6 +350,22 @@ function commonFiles(c, repo, profile, pkg) {
   c.add('.claude-plugin/plugin.json', manifest(profile, pluginVersion(profile, repo)));
 }
 
+/**
+ * Track AM-10148 Task 7.4 (owner decision 2026-12-04, option A): skill files the base ships only inside the command that carries them in
+ * full, not as a skill file too, to keep the base's text under the budget. A link to one of them in another shipped skill file becomes
+ * the plain name of that command (a plugin's own skill files are references only in Claude Code; the command is what runs).
+ */
+export const BASE_COMMAND_ONLY_FILES = { 'ops/next.md': 'next' };
+export function unlinkCommandOnlyFiles(text) {
+  let out = text;
+  for (const [file, cmd] of Object.entries(BASE_COMMAND_ONLY_FILES)) {
+    const base = path.posix.basename(file);
+    const re = new RegExp(`\\[[^\\]]*\\]\\((?:\\.\\./)*(?:${path.posix.dirname(file)}/)?${base.replace('.', '\\.')}(#[^)]*)?\\)`, 'g');
+    out = out.replace(re, `the \`/${NAMES.base}:${cmd}\` command`);
+  }
+  return out;
+}
+
 /** BASE: Markdown, JSON and one PNG only. The README is added later (it embeds the plugin map, which is derived from these files). */
 function buildBase(repo) {
   const c = collector(repo);
@@ -357,10 +373,11 @@ function buildBase(repo) {
   const skill = shippedSkill(repo);
   for (const [r, text] of skill) {
     if (MOVED_FILES.includes(r)) continue; // track AM-10148: ships with its command in another plugin
+    if (r in BASE_COMMAND_ONLY_FILES) continue; // track AM-10148 Task 7.4: ships only inside its command
     const dest = `skills/laneconductor/${r}`;
-    if (r === 'ADD-ONS.md') { c.add(dest, text); continue; }
+    if (r === 'ADD-ONS.md') { c.add(dest, unlinkCommandOnlyFiles(text)); continue; }
     c.addFrom(`${SKILL_SRC}/${r}`, dest);
-    c.files.get(dest).content = Buffer.from(text);
+    c.files.get(dest).content = Buffer.from(unlinkCommandOnlyFiles(text));
   }
   const readSkill = skillReader(skill);
   for (const cmd of COMMANDS) {

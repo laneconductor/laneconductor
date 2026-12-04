@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO, PLUGIN_REL, PARALLEL_REL, BOARD_REL, DEPLOY_REL, NAMES, PLUGIN_NAME, CONNECTOR_TOOL_PREFIX, INLINED_COMMANDS, REFERENCES, PROXY_COMMANDS, toolsUsedBy } from '../../scripts/build-plugin.mjs';
+import { REPO, PLUGIN_REL, PARALLEL_REL, BOARD_REL, DEPLOY_REL, NAMES, PLUGIN_NAME, CONNECTOR_TOOL_PREFIX, INLINED_COMMANDS, REFERENCES, PROXY_COMMANDS, BASE_COMMAND_ONLY_FILES, toolsUsedBy } from '../../scripts/build-plugin.mjs';
 import { TOOLS } from '../src/tools/index.mjs';
 import { COMMANDS as CATALOG, COMMAND_NAMES, argumentHint, helpLines } from '../src/commands.mjs';
 import { connect } from './helpers/mcp.mjs';
@@ -146,7 +146,14 @@ test('commands: the spec list exists, each has a description and an argument-hin
 
 test('commands and agents reference only files and tools that ship', () => {
   for (const [rel, text, home] of [...COMMANDS.map((c) => [`commands/${c}.md`, readCmd(c), homeOf(c)]), ...BASE_COMMANDS.filter((c) => PROXY_COMMANDS.includes(c)).map((c) => [`commands/${c}.md (proxy)`, read(`commands/${c}.md`), PLUGIN]), ...AGENTS.map((a) => [`agents/${a}.md`, read(`agents/${a}.md`), PLUGIN])]) {
+    // Track AM-10148 Task 7.4: a skill file the base ships only inside a command (ops/next.md) may be named only in the opening line of a
+    // command that carries its text ("This command carries its whole procedure below: it is the text of ..."), as the source of that text.
+    const notice = text.match(/^This command carries its whole procedure below: .*$/m)?.[0] ?? '';
     for (const m of text.matchAll(/`((?:lanes|ops|setup|deploy)\/[A-Za-z0-9._-]+)`/g)) {
+      if (m[1] in BASE_COMMAND_ONLY_FILES) {
+        assert.equal(text.split(`\`${m[1]}\``).length - 1, notice.split(`\`${m[1]}\``).length - 1, `${rel} names ${m[1]} outside its opening line, and the base ships it only inside the ${BASE_COMMAND_ONLY_FILES[m[1]]} command`);
+        continue;
+      }
       assert.ok([SKILL, path.join(home, 'skills/laneconductor')].some((d) => fs.existsSync(path.join(d, m[1]))), `${rel} names ${m[1]}, which ships neither with it nor in the base skill`);
     }
     for (const m of text.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([A-Za-z0-9._/-]+)/g)) assert.ok(fs.existsSync(path.join(PLUGIN, m[1])), `${rel} names ${m[1]}, which is not shipped`);
