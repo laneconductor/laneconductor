@@ -139,7 +139,7 @@ test('the READMEs of the add-ons, the connector README and the root README carry
 test('the base stays Markdown-only and free of daemon-era words, with the new text in it', () => {
   const BAD = /make install|laneconductorrc|\bworkers?\b|collection|daemon/i;
   for (const [rel, f] of buildPlugin(REPO, 'base')) {
-    assert.ok(/\.(md|json|png)$|^LICENSE$/.test(rel), `${rel} is Markdown, JSON, the licence or the icon`);
+    assert.ok(/\.(md|json)$|^LICENSE$/.test(rel), `${rel} is Markdown, JSON or the licence (no icon: directory policy 2026-12-04)`);
     if (/\.md$/.test(rel)) assert.ok(!BAD.test(String(f.content)), `${rel} has a daemon-era word`);
   }
 });

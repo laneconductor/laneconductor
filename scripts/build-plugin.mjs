@@ -13,7 +13,7 @@
 // `isolation`. So the product is three plugins from one generator, installed from the owner's marketplace (laneconductor/laneconductor); only
 // the first is submitted to the directory:
 //
-//   base      plugins/laneconductor           Markdown, JSON and one PNG only: the skill (edited to work by editing the track files), every
+//   base      plugins/laneconductor           Markdown and JSON only (no icon): the skill (edited to work by editing the track files), every
 //                                             slash command, the read-only plan-reviewer subagent, README, ADD-ONS.md, LICENSE, a manifest
 //                                             of fields the portal knows. No program, no .mcp.json, no package files, no `isolation`.
 //   parallel  plugins/laneconductor-parallel  add-on: the connector (MCP server key `lc`), the scaffold script, package.json + lockfile at
@@ -39,7 +39,8 @@
 //   connector/src/commands.mjs (catalog)    base: commands/*.md, one per catalog entry (see renderBaseCommand)
 //   connector/plugin-extras/agents/**       base: agents/plan-reviewer.md (connector tools stripped); parallel: agents/track-runner.md
 //   connector/plugin-extras/readme/*.md     README.md of each plugin ({{VERSION}}, {{PLUGIN_MAP}}, install blocks filled in)
-//   connector/plugin-extras/icon.png        .claude-plugin/icon.png (all three)
+//   connector/plugin-extras/icon.png        .claude-plugin/icon.png (the add-ons only: the directory policy refused the base's
+//                                           unused image on 2026-12-04, and the listing icon is uploaded in the portal)
 //   LICENSE                                 LICENSE (Elastic License 2.0; named by `license` in plugin.json)
 //   connector/bin/lc-connector.mjs, lc-scaffold.mjs  parallel: server/bin/*; connector/bin/lc-board.mjs  board: server/bin/lc-board.mjs
 //   their relative imports, transitively    connector/src/x.mjs -> server/src/x.mjs; repo files outside connector/ at their repo-relative
@@ -343,9 +344,13 @@ function addServer(c, repo, { entries, assets = [], dirs = [] }) {
   }
 }
 
-/** The parts every plugin has: icon, LICENSE, manifest. */
-function commonFiles(c, repo, profile, pkg) {
-  c.addFrom(ICON_SRC, '.claude-plugin/icon.png');
+/**
+ * The parts every plugin has: LICENSE, manifest, and the icon except in the base. The directory policy refused base 1.10.1 on 2026-12-04
+ * for "images or fonts that can't be checked" (the icon was the only one, and nothing in the plugin uses it); the listing icon is
+ * uploaded in the portal instead.
+ */
+function commonFiles(c, repo, profile, pkg, { icon = true } = {}) {
+  if (icon) c.addFrom(ICON_SRC, '.claude-plugin/icon.png');
   c.addFrom('LICENSE', 'LICENSE');
   c.add('.claude-plugin/plugin.json', manifest(profile, pluginVersion(profile, repo)));
 }
@@ -366,7 +371,7 @@ export function unlinkCommandOnlyFiles(text) {
   return out;
 }
 
-/** BASE: Markdown, JSON and one PNG only. The README is added later (it embeds the plugin map, which is derived from these files). */
+/** BASE: Markdown and JSON only, no image or font. The README is added later (it embeds the plugin map, which is derived from these files). */
 function buildBase(repo) {
   const c = collector(repo);
   const pkg = readPkg(repo);
@@ -385,7 +390,7 @@ function buildBase(repo) {
     else if (PROXY_COMMANDS.includes(cmd.name)) c.add(`commands/${cmd.name}.md`, renderProxyCommand(cmd));
   }
   addExtras(c, repo, AGENTS.base, baseAgent);
-  commonFiles(c, repo, 'base', pkg);
+  commonFiles(c, repo, 'base', pkg, { icon: false });
   return c;
 }
 
@@ -490,7 +495,7 @@ export function buildPluginMap(facts) {
   row('MCP tools', (f) => (f.tools.length ? `${f.tools.map((t) => `\`${t}\``).join(', ')}; named \`${toolRef('<tool>')}\`` : 'none'));
   row('MCP prompts', (f) => (f.prompts.length ? `${f.prompts.map((p) => `\`${p}\``).join(', ')} (the command catalog, served by the connector)` : 'none'));
   row('Scripts', (f) => list(f.scripts, (s) => `\`server/bin/${s}\``));
-  row('Files', (f) => (f.program ? 'Markdown, JSON, PNG and the program files above (not accepted by the directory portal)' : 'Markdown, JSON and one PNG only (what the directory portal accepts)'));
+  row('Files', (f) => (f.program ? 'Markdown, JSON, PNG and the program files above (not accepted by the directory portal)' : 'Markdown and JSON only, no image (what the directory portal accepts)'));
   row('Installs code', (f) => { const e = RECOMMENDED.find((x) => x.name === f.name); return e?.installs_code ? `yes: ${e.installs}` : 'no'; });
   row('Needs the others', () => 'no: each works alone');
   L.push('', 'The base is the plugin prepared for Anthropic\'s directory; the add-ons are installed from the marketplace `' + MARKETPLACE_SOURCE + '` only. No plugin depends on another: the base looks at what is installed (the tools by their prefix, the agent by name, the board script by Glob), uses it when present and recommends nothing; when it is missing it mentions the add-on once, only when relevant, shows the install commands and never runs them.', '');
