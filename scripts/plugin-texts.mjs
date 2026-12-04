@@ -336,12 +336,8 @@ const MOVED_SKILL_EDITS = {
   'SKILL.md': [
     ['(lessons and guardrails; read the lane file for each lane you run) |', `(lessons and guardrails; read the lane file for each lane you run; the one-command version, \`/${NAMES.parallel}:run\`, is in the ${NAMES.parallel} add-on) |`],
     [/\| \[ops\/board\.md\]\(ops\/board\.md\) \(a private artifact[^\n]*\| yes \|/, `| \`/${NAMES.board}:board\`, in the ${NAMES.board} add-on (a private artifact showing every track by lane; \`board refresh\` rebuilds it; \`/${NAMES.base}:board\` checks whether the add-on is installed and shows how to get it) | yes |`],
-    [/\| `setup-deploy`, `setup-deploy generate` \| [^\n]*\n\| `deploy` \| \[deploy\/deploy\.md\]\(deploy\/deploy\.md\) \| only when named \|/, `| \`deploy\`, \`setup-deploy\` | \`/${NAMES.deploy}:deploy\`, in the ${NAMES.deploy} plugin (not in this plugin; when it is missing, say so and name that plugin) | only when named |`],
+    [/\| `setup-deploy`, `setup-deploy generate` \| [^\n]*\n\| `deploy` \| \[deploy\/deploy\.md\]\(deploy\/deploy\.md\) \| only when named \|/, `| \`deploy\`, \`setup-deploy\`, \`setup-deploy generate\` | \`/${NAMES.deploy}:deploy\`, in the ${NAMES.deploy} plugin (not in this plugin; when it is missing, say so and name that plugin) | only when named |`],
     ['Steps are in [ops/board.md](ops/board.md), which also says what to show when the add-on is missing.', `The steps ship with the add-on's \`/${NAMES.board}:board\`; \`/${NAMES.base}:board\` says what to show when the add-on is missing.`],
-  ],
-  'ops/settings.md': [
-    ['board URL ([board.md](board.md), step 3b, which asks first)', 'board URL (the board command of the board add-on, which asks first)'],
-    ['| the board commands ([board.md](board.md)) |', '| the board add-on\'s commands |'],
   ],
 };
 
@@ -355,7 +351,6 @@ export function skillEdits() {
     'ops/new-project.md': [recommend],
     'ops/next.md': [[RECOMMEND_MARKER, frontDoorBlock(ADDONS)], [TIPS_MARKER, skillTipsBlock()], [CURRENT_TRACK_MARKER, CURRENT_TRACK], [ONE_LINE_MARKER, oneLineBlock()]],
     'SKILL.md': [[TRACK_CONTEXT_MARKER, TRACK_CONTEXT], ...MOVED_SKILL_EDITS['SKILL.md']],
-    'ops/settings.md': MOVED_SKILL_EDITS['ops/settings.md'],
     'ops/suggest-skills.md': [[CURRENT_TRACK_MARKER, CURRENT_TRACK], [RULES_MARKER, OFFER_RULES], [SKILLS_MARKER, skillsCatalogBlock()]],
     'ops/tracks.md': [[TYPE_OFFER_MARKER, typeOfferBlock()]],
     ...Object.fromEntries(['brainstorm', 'plan', 'implement', 'review', 'quality-gate', 'merge'].map((lane) => [`lanes/${lane}.md`, [[LANE_OFFER_MARKER, laneOfferBlock(lane)]]])),

@@ -15,7 +15,9 @@ import { OFFER_RULES, SHORT_RULE, DECLINED_FILE, DECLINED_KEY, entryLine, laneOf
 import { COMMANDS, GROUPS, helpText } from '../src/commands.mjs';
 
 const BASE = path.join(REPO, RELS.base);
-const read = (rel) => fs.readFileSync(path.join(BASE, rel), 'utf8');
+// Track AM-10148: run ships in the parallel add-on, the deploy guides in the deploy plugin, ops/board.md in the board add-on.
+const MOVED_TO = { 'commands/run.md': RELS.parallel, 'skills/laneconductor/deploy/deploy.md': 'plugins/laneconductor-deploy', 'skills/laneconductor/deploy/setup-deploy.md': 'plugins/laneconductor-deploy', 'skills/laneconductor/ops/board.md': RELS.board };
+const read = (rel) => fs.readFileSync(path.join(MOVED_TO[rel] ? path.join(REPO, MOVED_TO[rel]) : BASE, rel), 'utf8');
 const skillFile = (rel) => read(`skills/laneconductor/${rel}`);
 const src = (rel) => fs.readFileSync(path.join(REPO, '.claude/skills/laneconductor', rel), 'utf8');
 const LANE_FILES = { brainstorm: 'lanes/brainstorm.md', plan: 'lanes/plan.md', implement: 'lanes/implement.md', review: 'lanes/review.md', 'quality-gate': 'lanes/quality-gate.md', merge: 'lanes/merge.md', deploy: 'deploy/deploy.md' };

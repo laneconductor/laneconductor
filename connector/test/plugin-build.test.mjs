@@ -37,7 +37,7 @@ test('regenerating gives byte-identical output (no drift) and is deterministic',
   for (const [k, v] of a) assert.ok(v.content.equals(b.get(k).content), k);
   const r = spawnSync(process.execPath, [path.join(REPO, 'scripts/build-plugin.mjs'), '--check'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /plugins\/laneconductor, plugins\/laneconductor-parallel, plugins\/laneconductor-board, \.claude-plugin\/marketplace\.json and docs\/plugin-map\.md are up to date/);
+  assert.match(r.stdout, /plugins\/laneconductor, plugins\/laneconductor-parallel, plugins\/laneconductor-board, plugins\/laneconductor-deploy, \.claude-plugin\/marketplace\.json and docs\/plugin-map\.md are up to date/);
 });
 
 test('TC-1: --check exits 1 and names the file when any of the three plugins, the marketplace file or the plugin map has drifted', () => {
@@ -101,8 +101,12 @@ test('TC-1: marketplace lists the base, then the two add-ons; each entry names i
   assert.deepEqual(market.plugins.slice(0, 3).map((p) => p.name), ['laneconductor', 'laneconductor-parallel', 'laneconductor-board'], 'base first');
   assert.deepEqual(market.plugins.slice(0, 3).map((p) => p.source), ['./plugins/laneconductor', './plugins/laneconductor-parallel', './plugins/laneconductor-board']);
   for (const p of market.plugins) assert.ok(!p.source.includes('..'));
-  // The skill packs (track AM-10129) follow the three; skill-packs.test.mjs covers them.
-  assert.deepEqual(fs.readdirSync(path.join(REPO, 'plugins')).sort(), ['laneconductor', 'laneconductor-analytics-monitoring', 'laneconductor-board', 'laneconductor-firebase', 'laneconductor-gemini', 'laneconductor-node-postgres', 'laneconductor-nodejs-frontend', 'laneconductor-parallel', 'laneconductor-skill-from-code']);
+  // Track AM-10148: the deploy plugin follows the three, with its own version; then the skill packs (track AM-10129), which skill-packs.test.mjs covers.
+  assert.equal(market.plugins[3].name, 'laneconductor-deploy');
+  assert.equal(market.plugins[3].source, './plugins/laneconductor-deploy');
+  assert.equal(market.plugins[3].version, readJson(path.join(REPO, 'plugins/laneconductor-deploy/.claude-plugin/plugin.json')).version);
+  assert.equal(market.plugins[3].version, pluginVersion('deploy'), 'the deploy plugin has its own version (versions.json)');
+  assert.deepEqual(fs.readdirSync(path.join(REPO, 'plugins')).sort(), ['laneconductor', 'laneconductor-analytics-monitoring', 'laneconductor-board', 'laneconductor-deploy', 'laneconductor-firebase', 'laneconductor-gemini', 'laneconductor-node-postgres', 'laneconductor-nodejs-frontend', 'laneconductor-parallel', 'laneconductor-skill-from-code']);
   assert.deepEqual(PROFILES, ['base', 'parallel', 'board']);
   for (const [profile, dir] of Object.entries(DIRS)) {
     const m = readJson(path.join(dir, '.claude-plugin/plugin.json'));
@@ -165,11 +169,11 @@ test('listing: each README has its words, LICENSE, the install commands (one per
     assert.ok(base.includes(must), `base README must mention ${must}`);
   }
   const parallel = norm(fs.readFileSync(path.join(PARALLEL, 'README.md'), 'utf8'));
-  for (const must of ['mcp__plugin_laneconductor-parallel_lc__<tool>', 'plugin:laneconductor-parallel:lc', 'conflict-checked writes', 'auto-state', 'only program it starts is `git`', 'makes no network requests of its own', 'conductor/advice-log', 'track-runner', 'isolation: worktree', 'no slash commands', 'node.js 20']) {
+  for (const must of ['mcp__plugin_laneconductor-parallel_lc__<tool>', 'plugin:laneconductor-parallel:lc', 'conflict-checked writes', 'auto-state', 'only program it starts is `git`', 'makes no network requests of its own', 'conductor/advice-log', 'track-runner', 'isolation: worktree', 'one slash command, `/laneconductor-parallel:run`', 'node.js 20']) {
     assert.ok(parallel.includes(must), `parallel README must mention ${must}`);
   }
   const board = norm(fs.readFileSync(path.join(BOARD, 'README.md'), 'utf8'));
-  for (const must of ['**/laneconductor-board/**/bin/lc-board.mjs', '/laneconductor:board refresh', 'board.auto_update', 'private artifact', 'secrets and personal data', 'works alone']) assert.ok(board.includes(must), `board README must mention ${must}`);
+  for (const must of ['**/laneconductor-board/**/bin/lc-board.mjs', '/laneconductor-board:board refresh', 'board.auto_update', 'private artifact', 'secrets and personal data', 'works alone']) assert.ok(board.includes(must), `board README must mention ${must}`);
 });
 
 test('no top-level bin/ in any plugin, no symlinks, no node_modules committed', () => {
@@ -247,9 +251,11 @@ test('skill: the parked legacy tier is not shipped and nothing points at it', ()
   assert.ok(!fs.existsSync(path.join(skillDir, 'legacy')), 'legacy/ must not ship');
   const src = path.join(REPO, '.claude/skills/laneconductor');
   const shipped = listFiles(skillDir).sort();
-  const wanted = [...listFiles(src).filter((r) => !r.startsWith('legacy/')), 'ADD-ONS.md'].sort();
-  assert.deepEqual(shipped, wanted, 'the plugin skill is the source skill minus legacy/, plus ADD-ONS.md (setup/, deploy/, lanes/, ops/ all ship)');
-  for (const dir of ['setup', 'deploy', 'lanes', 'ops']) assert.ok(shipped.some((r) => r.startsWith(`${dir}/`)), `${dir}/ ships`);
+  // Track AM-10148: ops/board.md and deploy/ ship with their commands in the board add-on and the deploy plugin.
+  const moved = ['ops/board.md', 'deploy/deploy.md', 'deploy/setup-deploy.md'];
+  const wanted = [...listFiles(src).filter((r) => !r.startsWith('legacy/') && !moved.includes(r)), 'ADD-ONS.md'].sort();
+  assert.deepEqual(shipped, wanted, 'the plugin skill is the source skill minus legacy/ and the moved files, plus ADD-ONS.md (setup/, lanes/, ops/ ship)');
+  for (const dir of ['setup', 'lanes', 'ops']) assert.ok(shipped.some((r) => r.startsWith(`${dir}/`)), `${dir}/ ships`);
   // No file in the base names a legacy/ path (the generator drops every pointer to it).
   const offenders = listFiles(BASE).filter((rel) => !/\.png$/.test(rel) && /(^|[^A-Za-z])legacy\//.test(fs.readFileSync(path.join(BASE, rel), 'utf8')));
   assert.deepEqual(offenders, []);

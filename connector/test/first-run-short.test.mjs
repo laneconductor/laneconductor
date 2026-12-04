@@ -22,7 +22,8 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 const NEXT_MD = read(path.join(SRC, 'ops/next.md'));
 const NEW_PROJECT_MD = read(path.join(SRC, 'ops/new-project.md'));
 const SETUP_MD = read(path.join(SRC, 'setup/setup.md'));
-const cmd = (n) => read(path.join(BASE, `commands/${n}.md`));
+// Track AM-10148: run ships in the parallel add-on.
+const cmd = (n) => read(path.join(n === 'run' ? path.join(REPO, RELS.parallel) : BASE, `commands/${n}.md`));
 /** The text of one `## ` section of a Markdown file, up to the next `## `. */
 const section = (text, heading) => {
   const at = text.indexOf(`\n## ${heading}\n`);

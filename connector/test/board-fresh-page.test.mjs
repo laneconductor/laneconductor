@@ -189,7 +189,7 @@ test('a check that fails after the probe keeps the age and says so in a neutral 
   }
 });
 
-test('Refresh board: header and footer buttons copy /laneconductor:board refresh inside the click; the footer says only Claude can rebuild and publish', async () => {
+test('Refresh board: header and footer buttons copy /laneconductor-board:board refresh inside the click; the footer says only Claude can rebuild and publish', async () => {
   const written = [];
   stubGlobal('navigator', { clipboard: { writeText(t) { written.push(t); return Promise.resolve(); } } });
   try {
@@ -198,14 +198,14 @@ test('Refresh board: header and footer buttons copy /laneconductor:board refresh
     for (const b of [headRefresh(ids), footRefresh(ids)]) {
       const e = { stopped: false, stopPropagation() { this.stopped = true; } };
       b.handlers.click(e);
-      assert.equal(written.at(-1), '/laneconductor:board refresh', 'written synchronously, in the click');
+      assert.equal(written.at(-1), '/laneconductor-board:board refresh', 'written synchronously, in the click');
       assert.equal(e.stopped, true);
     }
     await flush();
     assert.equal(written.length, 2);
     assert.equal(all(ids['foot-refresh'], cls('fnote'))[0].textContent, 'Copied; paste it into your Claude session');
     assert.match(ids['foot-refresh'].textContent, /Only Claude can rebuild and republish a board; this page cannot/);
-    assert.ok(all(ids['foot-refresh'], (x) => x.tag === 'code').some((c) => c.textContent === '/laneconductor:board refresh'));
+    assert.ok(all(ids['foot-refresh'], (x) => x.tag === 'code').some((c) => c.textContent === '/laneconductor-board:board refresh'));
   } finally { unstub(); }
 });
 
@@ -217,7 +217,7 @@ test('Refresh board: a refused clipboard falls back to selecting the command; no
     const ids = await runPage(serve(dataAt(5)));
     ids.__doc.createRange = () => ({ selectNodeContents(n) { sel.node = n; } });
     click(footRefresh(ids)); await flush();
-    assert.equal(sel.node.textContent, '/laneconductor:board refresh');
+    assert.equal(sel.node.textContent, '/laneconductor-board:board refresh');
     assert.equal(all(ids['foot-refresh'], cls('fnote'))[0].textContent, 'Selected; press Ctrl+C to copy');
   } finally { unstub(); }
   stubGlobal('navigator', {});
@@ -263,6 +263,6 @@ test('page source: no innerHTML; the page calls only get_track, update_track (Mo
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML/.test(html));
   const tools = [...new Set([...html.matchAll(/callTool\([^,]+,\s*'([a-z_]+)'/g)].map((m) => m[1]))].sort();
   assert.deepEqual(tools, ['get_track', 'list_tracks', 'update_track']);
-  assert.ok(html.includes('/laneconductor:board refresh'));
+  assert.ok(html.includes('/laneconductor-board:board refresh'));
   assert.ok(!/update the board/.test(html));
 });

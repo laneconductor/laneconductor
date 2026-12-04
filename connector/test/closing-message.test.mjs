@@ -18,7 +18,8 @@ const BASE = path.join(REPO, RELS.base);
 const read = (p) => fs.readFileSync(p, 'utf8');
 const SKILL = read(path.join(SRC, 'SKILL.md'));
 const guide = (n) => read(path.join(SRC, `lanes/${n}.md`));
-const cmd = (n) => read(path.join(BASE, `commands/${n}.md`));
+// Track AM-10148: run ships in the parallel add-on.
+const cmd = (n) => read(path.join(n === 'run' ? path.join(REPO, RELS.parallel) : BASE, `commands/${n}.md`));
 const count = (t, re) => (t.match(re) ?? []).length;
 const HEADING = '## The closing message of a lane';
 /** The rule: from its heading to the next `## ` heading. */
@@ -52,7 +53,7 @@ test('the rule is written once in the skill source; the lane commands and run ca
   assert.equal(count(SKILL, new RegExp(HEADING, 'g')), 1);
   const files = fs.readdirSync(SRC, { recursive: true }).filter((f) => /\.md$/.test(f) && !f.startsWith('legacy'));
   assert.deepEqual(files.filter((f) => read(path.join(SRC, f)).includes(MORE)), ['SKILL.md'], 'only SKILL.md holds the More line');
-  const names = fs.readdirSync(path.join(BASE, 'commands')).map((f) => f.replace(/\.md$/, ''));
+  const names = [...fs.readdirSync(path.join(BASE, 'commands')).map((f) => f.replace(/\.md$/, '')), 'run']; // run ships in the parallel add-on (track AM-10148)
   const carry = names.filter((n) => cmd(n).includes(MORE)).sort();
   assert.deepEqual(carry, [...LANES, 'run'].sort());
   for (const n of carry) assert.equal(count(cmd(n), /^#### The closing message of a lane$/gm), 1, `${n}: once`);

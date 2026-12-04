@@ -119,10 +119,10 @@ test('each pack README names each of its skills with its frontmatter description
   }
 });
 
-test('the marketplace lists all nine plugins: the three first, then the six packs, each pack with its own version', () => {
+test('the marketplace lists all ten plugins: the three first, the deploy plugin (track AM-10148), then the six packs, each pack with its own version', () => {
   const market = readJson(path.join(REPO, MARKETPLACE_REL));
-  assert.deepEqual(market.plugins.map((p) => p.name), ['laneconductor', 'laneconductor-parallel', 'laneconductor-board', ...packs.map((p) => p.name)]);
-  assert.equal(market.plugins.length, 9);
+  assert.deepEqual(market.plugins.map((p) => p.name), ['laneconductor', 'laneconductor-parallel', 'laneconductor-board', 'laneconductor-deploy', ...packs.map((p) => p.name)]);
+  assert.equal(market.plugins.length, 10);
   for (const p of packs) {
     const e = market.plugins.find((x) => x.name === p.name);
     assert.equal(e.source, `./plugins/${p.name}`);

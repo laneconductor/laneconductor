@@ -54,7 +54,7 @@ help; it does not wrap or bundle them.
 | `setup` | [setup/setup.md](setup/setup.md) (add LaneConductor to this project: it writes first, files the plan as tracks, ends with the board and the first track) | only when named, or on `go` to the card of `next` |
 | `setup scaffold`, `setup scaffold generate` | [setup/scaffold.md](setup/scaffold.md) (straight to the files, no interview) (templates in [setup/templates.md](setup/templates.md)) | only when named |
 | `new-project` | [ops/new-project.md](ops/new-project.md) (a guided interview, the `conductor/` scaffold, the first tracks) | only when named |
-| `deploy`, `setup-deploy` | `/laneconductor-deploy:deploy`, in the laneconductor-deploy plugin (not in this plugin; when it is missing, say so and name that plugin) | only when named |
+| `deploy`, `setup-deploy`, `setup-deploy generate` | `/laneconductor-deploy:deploy`, in the laneconductor-deploy plugin (not in this plugin; when it is missing, say so and name that plugin) | only when named |
 
 **Not sure what to do.** "I am not sure what to do", "what now" and "what's next" all mean `next`: it reads where the project
 stands and names the one next step, with the command and the reason ([ops/next.md](ops/next.md)).

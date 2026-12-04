@@ -10,9 +10,9 @@ dependency on the base plugin: it works alone (its tools and the sub-agent), and
 | Plugin | Provides |
 | :--- | :--- |
 | `laneconductor` (base) | the `laneconductor` skill, the slash commands (`/laneconductor:<name>`), the `plan-reviewer` subagent. Markdown only. |
-| `laneconductor-parallel` (add-on) | the connector's tools (`mcp__plugin_laneconductor-parallel_lc__*`) and MCP prompts, the `track-runner` subagent (one per track, in its own worktree), `lc-scaffold.mjs`, the command `/laneconductor-parallel:run`. |
-| `laneconductor-board` (add-on) | `lc-board.mjs` and its page and hooks, the commands `/laneconductor-board:board`, `/laneconductor-board:explain`. |
-| `laneconductor-deploy` | the command `/laneconductor-deploy:deploy` and the deploy guides. Markdown only. |
+| `laneconductor-parallel` (add-on) | the connector's tools (`mcp__plugin_laneconductor-parallel_lc__*`) and MCP prompts, the `track-runner` subagent (one per track, in its own worktree), `lc-scaffold.mjs`, `/laneconductor-parallel:run`. |
+| `laneconductor-board` (add-on) | `lc-board.mjs` and its page and hooks, `/laneconductor-board:board`, `/laneconductor-board:explain`. |
+| `laneconductor-deploy` | `/laneconductor-deploy:deploy` and its guides. Markdown only. |
 
 ## What is in it
 

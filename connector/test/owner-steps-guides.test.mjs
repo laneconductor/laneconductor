@@ -8,7 +8,7 @@ import { REPO } from '../../scripts/build-plugin.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
 const guide = (n) => read(`.claude/skills/laneconductor/lanes/${n}.md`);
-const command = (n) => read(`plugins/laneconductor/commands/${n}.md`);
+const command = (n) => read(`plugins/${n === 'run' ? 'laneconductor-parallel' : 'laneconductor'}/commands/${n}.md`); // run ships in the parallel add-on (track AM-10148)
 const SKILL = read('.claude/skills/laneconductor/SKILL.md');
 const flat = (t) => t.replace(/\s+/g, ' ');
 const count = (t, re) => (t.match(re) ?? []).length;
@@ -48,7 +48,7 @@ test('TC-15: the owner\'s reply is handled without a daemon: clear both markers 
 
 test('TC-15: the reply text is written once in the base source; only implement, run and comment carry it', () => {
   assert.equal(count(guide('implement'), /nothing moves the track by itself/g), 1);
-  const names = fs.readdirSync(path.join(REPO, 'plugins/laneconductor/commands')).map((f) => f.replace(/\.md$/, ''));
+  const names = [...fs.readdirSync(path.join(REPO, 'plugins/laneconductor/commands')).map((f) => f.replace(/\.md$/, '')), 'run'];
   const carry = names.filter((n) => /nothing moves the track by itself, so you do it/.test(command(n))).sort();
   assert.deepEqual(carry, ['comment', 'implement', 'run'], 'the reply paragraph is in these commands and no other');
   for (const n of carry) assert.equal(count(command(n), /nothing moves the track by itself, so you do it/g), 1, `${n}: once`);

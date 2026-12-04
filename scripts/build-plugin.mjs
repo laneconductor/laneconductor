@@ -504,9 +504,9 @@ export function shortMap(facts, profile = 'base') {
     '| Plugin | Provides |',
     '| :--- | :--- |',
     `| \`${b.name}\` (base) | the ${list(b.skills, (s) => `\`${s}\``)} skill, the slash commands (\`/${b.name}:<name>\`), the ${list(b.agents.map((a) => a.name), (a) => `\`${a}\``)} subagent. Markdown only. |`,
-    `| \`${p.name}\` (add-on) | the connector's tools (\`${CONNECTOR_TOOL_PREFIX}*\`) and MCP prompts, the ${list(p.agents.map((a) => a.name), (a) => `\`${a}\``)} subagent (one per track, in its own worktree), ${list(p.scripts.filter((s) => s !== 'lc-connector.mjs'), (s) => `\`${s}\``)}, the command ${list(p.commands, (c) => `\`/${p.name}:${c}\``)}. |`,
-    `| \`${d.name}\` (add-on) | ${list(d.scripts.filter((s) => s !== 'lc-explain.mjs'), (s) => `\`${s}\``)} and its page and hooks, the commands ${list(d.commands, (c) => `\`/${d.name}:${c}\``)}. |`,
-    `| \`${NAMES.deploy}\` | the command ${list(commandsOf(DEPLOY_PROFILE).map((c) => c.name), (c) => `\`/${NAMES.deploy}:${c}\``)} and the deploy guides. Markdown only. |`,
+    `| \`${p.name}\` (add-on) | the connector's tools (\`${CONNECTOR_TOOL_PREFIX}*\`) and MCP prompts, the ${list(p.agents.map((a) => a.name), (a) => `\`${a}\``)} subagent (one per track, in its own worktree), ${list(p.scripts.filter((s) => s !== 'lc-connector.mjs'), (s) => `\`${s}\``)}, ${list(p.commands, (c) => `\`/${p.name}:${c}\``)}. |`,
+    `| \`${d.name}\` (add-on) | ${list(d.scripts.filter((s) => s !== 'lc-explain.mjs'), (s) => `\`${s}\``)} and its page and hooks, ${list(d.commands, (c) => `\`/${d.name}:${c}\``)}. |`,
+    `| \`${NAMES.deploy}\` | ${list(commandsOf(DEPLOY_PROFILE).map((c) => c.name), (c) => `\`/${NAMES.deploy}:${c}\``)} and its guides. Markdown only. |`,
   ].join('\n');
 }
 

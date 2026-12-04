@@ -1,14 +1,15 @@
 // Track AM-10115 Phase 2 and AM-10116: every command of the skill's routing table is in the command catalog (connector/src/commands.mjs)
 // or has a recorded reason (connector/plugin-extras/coverage.json); every catalog entry yields exactly one plugin command file and
 // one MCP prompt; the commands and agents are well formed.
-// All slash commands live in the base (plugins/laneconductor); the commands name the parallel add-on's connector tools
-// (`mcp__plugin_laneconductor-parallel_lc__*`) only for when they are present, and find the board script of the board add-on by Glob.
+// The slash commands live in the base (plugins/laneconductor), except the four that track AM-10148 moved (the catalog's `addon` field):
+// board and explain (the board add-on; the base keeps a proxy of each), run (the parallel add-on) and deploy (laneconductor-deploy). The
+// commands name the parallel add-on's connector tools (`mcp__plugin_laneconductor-parallel_lc__*`) only for when they are present.
 // HUMAN, not covered here: running the commands and the subagent in a real Claude Code session (plan Task 8).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO, PLUGIN_REL, PARALLEL_REL, BOARD_REL, PLUGIN_NAME, CONNECTOR_TOOL_PREFIX, INLINED_COMMANDS, REFERENCES, toolsUsedBy } from '../../scripts/build-plugin.mjs';
+import { REPO, PLUGIN_REL, PARALLEL_REL, BOARD_REL, DEPLOY_REL, NAMES, PLUGIN_NAME, CONNECTOR_TOOL_PREFIX, INLINED_COMMANDS, REFERENCES, PROXY_COMMANDS, toolsUsedBy } from '../../scripts/build-plugin.mjs';
 import { TOOLS } from '../src/tools/index.mjs';
 import { COMMANDS as CATALOG, COMMAND_NAMES, argumentHint, helpLines } from '../src/commands.mjs';
 import { connect } from './helpers/mcp.mjs';
@@ -21,7 +22,12 @@ const SKILL = path.join(PLUGIN, 'skills/laneconductor');
 const lsIn = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\.md$/, '')).sort() : []);
 const COVERAGE = JSON.parse(fs.readFileSync(path.join(REPO, 'connector/plugin-extras/coverage.json'), 'utf8'));
 const ls = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort() : []);
-const COMMANDS = ls(path.join(PLUGIN, 'commands')).map((f) => f.replace(/\.md$/, ''));
+const BASE_COMMANDS = ls(path.join(PLUGIN, 'commands')).map((f) => f.replace(/\.md$/, ''));
+// Every command file of the four plugins (a base proxy and the add-on's command count once): the commands a person can type.
+const COMMANDS = [...new Set([PLUGIN, PARALLEL, BOARD, path.join(REPO, DEPLOY_REL)].flatMap((d) => ls(path.join(d, 'commands')).map((f) => f.replace(/\.md$/, ''))))].sort();
+/** The plugin a command ships in (track AM-10148), and its command file there. */
+const homeOf = (c) => path.join(REPO, `plugins/${NAMES[CATALOG.find((x) => x.name === c)?.addon ?? 'base']}`);
+const readCmd = (c) => fs.readFileSync(path.join(homeOf(c), `commands/${c}.md`), 'utf8');
 const AGENTS = ls(path.join(PLUGIN, 'agents')).map((f) => f.replace(/\.md$/, ''));
 const read = (rel) => fs.readFileSync(path.join(PLUGIN, rel), 'utf8');
 const TOOL_NAMES = new Set(TOOLS.map((t) => t.name));
@@ -87,7 +93,8 @@ test('one plugin command file and one MCP prompt per catalog entry; no hand-writ
   assert.deepEqual([...COMMANDS].sort(), [...COMMAND_NAMES].sort());
   assert.ok(!fs.existsSync(path.join(REPO, 'connector/plugin-extras/commands')), 'connector/plugin-extras/commands/ must stay removed: commands are generated from connector/src/commands.mjs');
   for (const c of CATALOG) {
-    const { fm } = parse(read(`commands/${c.name}.md`));
+    const { fm } = parse(readCmd(c.name));
+    if (PROXY_COMMANDS.includes(c.name)) assert.equal(parse(read(`commands/${c.name}.md`)).fm.get('description').replace(/^"|"$/g, ''), c.description, `${c.name}: the base proxy keeps the catalog description`);
     assert.equal(fm.get('description').replace(/^"|"$/g, '').replace(/\\"/g, '"'), c.description, `${c.name}: description comes from the catalog`);
     assert.equal(fm.has('argument-hint'), c.args.length > 0, `${c.name}: argument-hint exists exactly when there are arguments`);
     if (c.args.length) assert.equal(JSON.parse(`[${fm.get('argument-hint').startsWith('"') ? fm.get('argument-hint') : JSON.stringify(fm.get('argument-hint'))}]`)[0], argumentHint(c), `${c.name}: argument-hint`);
@@ -122,7 +129,7 @@ test('commands: the spec list exists, each has a description and an argument-hin
     'move', 'comment', 'board', 'workflow', 'setup', 'deploy', 'review-plan', 'help', 'repair-duplicates'];
   assert.deepEqual(want.filter((c) => !COMMANDS.includes(c)), []);
   for (const c of COMMANDS) {
-    const { fm, body } = parse(read(`commands/${c}.md`));
+    const { fm, body } = parse(readCmd(c));
     assert.ok((fm.get('description') ?? '').length > 10, `${c}: frontmatter needs a description`);
     if (CATALOG.find((x) => x.name === c).args.length) assert.ok(fm.has('argument-hint'), `${c}: frontmatter needs an argument-hint`);
     for (const k of fm.keys()) assert.ok(['description', 'argument-hint', 'allowed-tools', 'model'].includes(k), `${c}: undocumented frontmatter field ${k}`);
@@ -138,10 +145,9 @@ test('commands: the spec list exists, each has a description and an argument-hin
 });
 
 test('commands and agents reference only files and tools that ship', () => {
-  for (const rel of [...COMMANDS.map((c) => `commands/${c}.md`), ...AGENTS.map((a) => `agents/${a}.md`)]) {
-    const text = read(rel);
+  for (const [rel, text, home] of [...COMMANDS.map((c) => [`commands/${c}.md`, readCmd(c), homeOf(c)]), ...BASE_COMMANDS.filter((c) => PROXY_COMMANDS.includes(c)).map((c) => [`commands/${c}.md (proxy)`, read(`commands/${c}.md`), PLUGIN]), ...AGENTS.map((a) => [`agents/${a}.md`, read(`agents/${a}.md`), PLUGIN])]) {
     for (const m of text.matchAll(/`((?:lanes|ops|setup|deploy)\/[A-Za-z0-9._-]+)`/g)) {
-      assert.ok(fs.existsSync(path.join(SKILL, m[1])), `${rel} names ${m[1]}, which is not in the shipped skill`);
+      assert.ok([SKILL, path.join(home, 'skills/laneconductor')].some((d) => fs.existsSync(path.join(d, m[1]))), `${rel} names ${m[1]}, which ships neither with it nor in the base skill`);
     }
     for (const m of text.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([A-Za-z0-9._/-]+)/g)) assert.ok(fs.existsSync(path.join(PLUGIN, m[1])), `${rel} names ${m[1]}, which is not shipped`);
     for (const m of text.matchAll(/\bmcp__plugin_[A-Za-z_-]+?_lc__(\w+)/g)) assert.ok(TOOL_NAMES.has(m[1]), `${rel} names unknown connector tool ${m[1]}`);
@@ -151,7 +157,7 @@ test('commands and agents reference only files and tools that ship', () => {
   }
   // Connector tool names used in command bodies (backticked snake_case) exist.
   for (const c of COMMANDS) {
-    for (const m of read(`commands/${c}.md`).matchAll(/`((?:get|list|create|update|append|report|health)_[a-z_]+)`/g)) {
+    for (const m of readCmd(c).matchAll(/`((?:get|list|create|update|append|report|health)_[a-z_]+)`/g)) {
       assert.ok(TOOL_NAMES.has(m[1]), `commands/${c}.md names unknown connector tool ${m[1]}`);
     }
   }
@@ -191,7 +197,7 @@ test('agents: documented frontmatter only, valid isolation, tool names that exis
 
 test('run, implement and review dispatch the add-on\'s track-runner (the command is the yes), show the dispatch first; without the add-on they work in session', () => {
   for (const c of ['run', 'implement', 'review']) {
-    const t = read(`commands/${c}.md`);
+    const t = readCmd(c);
     assert.ok(t.includes('laneconductor-parallel:track-runner'), `${c}: names the subagent`);
     assert.match(t, /DISPATCH it now/, `${c}: dispatches`);
     assert.match(t, /one sub-agent per track/, `${c}: one subagent per track`);
@@ -201,7 +207,7 @@ test('run, implement and review dispatch the add-on\'s track-runner (the command
     assert.match(t, /git worktree add/, `${c}: the by-hand way`);
     assert.match(t, /Otherwise mention nothing/, `${c}: no nagging`);
   }
-  assert.match(read('commands/deploy.md'), /runs only because I named it/, 'deploy: only when named');
+  assert.match(readCmd('deploy'), /runs only because I named it/, 'deploy: only when named');
   assert.match(read('commands/setup.md'), /runs when I named it, or said go to the card of `next` that named it/, 'setup: when named, or on go to the card');
   const skill = fs.readFileSync(path.join(SKILL, 'ops/working-a-track.md'), 'utf8');
   assert.match(skill, /Plugin users: one subagent per track in a worktree/);
@@ -213,10 +219,10 @@ test('the real table: automatic and skill-only rows are exactly the recorded one
 });
 
 test('commands that use the connector name its tools only for when they are present, and the steps above them work without; the board commands find the script by Glob', () => {
-  const usesConnector = COMMANDS.filter((c) => read(`commands/${c}.md`).includes(`${MCP_PREFIX}`));
+  const usesConnector = COMMANDS.filter((c) => readCmd(c).includes(`${MCP_PREFIX}`));
   assert.ok(usesConnector.length >= 10, `only ${usesConnector.length} commands name connector tools`);
   for (const c of usesConnector) {
-    const t = read(`commands/${c}.md`);
+    const t = readCmd(c);
     assert.match(t, /add-on's tools are present/, `${c}: says when the tools apply`);
     assert.match(t, /If they are not present, the steps above are the whole job/, `${c}: says what to do when they are not`);
     assert.match(t, /ops\/tracks\.md|\bops\/(working-a-track|new-project|next)\.md/, `${c}: points at the skill for the file formats`);
@@ -228,14 +234,14 @@ test('commands that use the connector name its tools only for when they are pres
   // Track AM-10115: `board` is the only board command. No argument opens the board, `refresh` rebuilds and republishes it.
   assert.deepEqual(COMMANDS.filter((c) => /board/.test(c)), ['board'], 'no show-board or refresh-board command');
   for (const gone of ['commands/show-board.md', 'commands/refresh-board.md']) assert.ok(!fs.existsSync(path.join(PLUGIN, gone)), `${gone} is gone`);
-  const board = read('commands/board.md');
+  const board = readCmd('board');
   assert.equal(argumentHint(CATALOG.find((x) => x.name === 'board')), '[refresh]', 'the argument hint is [refresh]');
   assert.match(board, /nothing given means open the existing board/);
   assert.match(board, /never regenerate or republish it/i);
   assert.match(board, /Opening never calls `publish`/);
   assert.match(board, /Artifact tool, action `open`/);
   assert.match(board, /more than an hour old, say so and suggest refreshing it/);
-  assert.match(board, /In Claude Code, type the refresh as `\/laneconductor:board refresh`/);
+  assert.match(board, /In Claude Code, type the refresh as `\/laneconductor-board:board refresh`/);
   assert.match(board, /republish them to the stored URL/);
   assert.match(board, /no board yet and running this command means I want one: do not ask/);
   assert.doesNotMatch(board, /create nothing without my yes, and then follow/);
@@ -244,12 +250,13 @@ test('commands that use the connector name its tools only for when they are pres
   assert.match(board, /If the argument is anything else, ask me which one I mean/);
   // help lists every command exactly once, grouped, and says which commands need an add-on.
   const help = read('commands/help.md');
-  assert.ok(help.includes(helpLines('LaneConductor commands. Say one in your own words, or use it as a slash command.').join('\n')), 'help.md holds the catalog help lines');
+  for (const l of helpLines('LaneConductor commands. Say one in your own words, or use it as a slash command.')) assert.ok(help.includes(l), `help.md holds the catalog help line: ${l.slice(0, 40)}`);
   for (const c of CATALOG) assert.equal(help.split('\n').filter((l) => new RegExp(`^- ${c.name}( |:)`).test(l)).length, 1, `${c.name} listed once in help`);
-  assert.match(help, /Works on its own: every command edits the track files directly\. Needs the laneconductor-board add-on: board \(only to refresh\), explain; without it it says so/);
+  assert.match(help, /Works on its own: every command of this plugin edits the track files directly\. A command marked with another plugin lives there/);
+  for (const c of CATALOG.filter((x) => x.addon)) assert.ok(help.includes(`: \`/${NAMES[c.addon]}:${c.name}\``), `help says where ${c.name} ships`);
   // board: finds the board script by Glob, and says so + shows the install commands when it does not exist.
   for (const c of ['board']) {
-    const t = read(`commands/${c}.md`);
+    const t = readCmd(c);
     assert.ok(t.includes('**/laneconductor-board/**/bin/lc-board.mjs'), `${c}: finds the script with a Glob under ~/.claude/plugins`);
     assert.ok(!t.includes('is on PATH'), `${c}: names no program on PATH as an alternative`);
     assert.match(t, /add-on is not installed: say so/, `${c}: says so when neither exists`);
@@ -258,10 +265,16 @@ test('commands that use the connector name its tools only for when they are pres
   assert.ok(!fs.existsSync(path.join(PLUGIN, 'server')), 'the base ships no script: the commands name the add-on\'s');
 });
 
-test('TC-5/TC-9 shape: all slash commands live in the base; the add-ons ship no commands/ or skills/ folder', () => {
+test('TC-5/TC-9 shape (track AM-10148): the base has every command but run and deploy; the add-ons ship only their moved commands and guides', () => {
   assert.equal(JSON.parse(read('.claude-plugin/plugin.json')).name, PLUGIN_NAME);
-  assert.ok(!fs.existsSync(path.join(PARALLEL, 'commands')), `${PARALLEL} has a commands/ folder`);
-  assert.ok(!fs.existsSync(path.join(BOARD, 'commands')), 'the board add-on ships no commands: all of them live in the base');
-  for (const dir of [PARALLEL, BOARD]) assert.ok(!fs.existsSync(path.join(dir, 'skills')), `${dir} has a skills/ folder`);
-  assert.deepEqual(fs.readdirSync(path.join(REPO, 'plugins')).sort(), ['laneconductor', 'laneconductor-analytics-monitoring', 'laneconductor-board', 'laneconductor-firebase', 'laneconductor-gemini', 'laneconductor-node-postgres', 'laneconductor-nodejs-frontend', 'laneconductor-parallel', 'laneconductor-skill-from-code']);
+  assert.deepEqual([...BASE_COMMANDS].sort(), COMMAND_NAMES.filter((c) => !['run', 'deploy'].includes(c)).sort());
+  assert.deepEqual(lsIn(path.join(PARALLEL, 'commands')), ['run']);
+  assert.deepEqual(lsIn(path.join(BOARD, 'commands')), ['board', 'explain']);
+  assert.deepEqual(lsIn(path.join(REPO, DEPLOY_REL, 'commands')), ['deploy']);
+  assert.ok(!fs.existsSync(path.join(PARALLEL, 'skills')), 'the parallel add-on has no skills/ folder');
+  for (const [dir, files] of [[BOARD, ['ops/board.md']], [path.join(REPO, DEPLOY_REL), ['deploy/deploy.md', 'deploy/setup-deploy.md']]]) {
+    for (const f of files) assert.ok(fs.existsSync(path.join(dir, 'skills/laneconductor', f)) && !fs.existsSync(path.join(SKILL, f)), `${f} moved from the base to ${path.basename(dir)}`);
+    assert.ok(!fs.existsSync(path.join(dir, 'skills/laneconductor/SKILL.md')), `${path.basename(dir)} adds no second skill`);
+  }
+  assert.deepEqual(fs.readdirSync(path.join(REPO, 'plugins')).sort(), ['laneconductor', 'laneconductor-analytics-monitoring', 'laneconductor-board', 'laneconductor-deploy', 'laneconductor-firebase', 'laneconductor-gemini', 'laneconductor-node-postgres', 'laneconductor-nodejs-frontend', 'laneconductor-parallel', 'laneconductor-skill-from-code']);
 });

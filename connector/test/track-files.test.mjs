@@ -328,7 +328,8 @@ test('the shipped base text has no daemon-era words, no `lc` command and no trac
 test('the generated commands carry the contract: the plan lane and run command include both sections; the built base plugin is Markdown only', () => {
   const built = buildPlugin(REPO, 'base');
   const files = new Map([...(built.files ?? built)].map(([rel, f]) => [rel, String((f.content ?? f).toString())]));
-  const pick = (name) => [...files].find(([rel]) => rel.endsWith(`commands/${name}.md`))?.[1] ?? '';
+  const parallel = buildPlugin(REPO, 'parallel'); // run ships in the parallel add-on (track AM-10148)
+  const pick = (name) => (name === 'run' ? String((parallel.files ?? parallel).get('commands/run.md')?.content ?? '') : [...files].find(([rel]) => rel.endsWith(`commands/${name}.md`))?.[1] ?? '');
   for (const name of ['plan', 'run', 'new']) {
     const text = pick(name);
     assert.ok(text.includes('What goes in each track file'), `${name} command`);

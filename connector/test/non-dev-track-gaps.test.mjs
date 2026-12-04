@@ -17,7 +17,7 @@ import { makeRepo, rm } from './helpers/repo.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
 const guide = (n) => read(`.claude/skills/laneconductor/lanes/${n}.md`);
-const command = (n) => read(`plugins/laneconductor/commands/${n}.md`);
+const command = (n) => read(`plugins/${n === 'run' ? 'laneconductor-parallel' : 'laneconductor'}/commands/${n}.md`); // run ships in the parallel add-on (track AM-10148)
 const flat = (t) => t.replace(/\s+/g, ' ');
 const body = (t) => t.slice(0, t.indexOf('## Reference'));
 const count = (t, re) => (t.match(re) ?? []).length;
