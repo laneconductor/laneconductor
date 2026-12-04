@@ -25,7 +25,7 @@ const HEADING = '## The closing message of a lane';
 /** The rule: from its heading to the next `## ` heading. */
 const rule = (text) => { const at = text.indexOf(HEADING); assert.ok(at >= 0, 'has the rule'); const rest = text.slice(at + HEADING.length); const end = rest.search(/\n##? /); return rest.slice(0, end < 0 ? undefined : end); };
 const LANES = ['plan', 'implement', 'review', 'quality-gate', 'merge'];
-const MORE = 'More: `/laneconductor:board` (the track\'s card shows the next step with a Copy button), or say "show the plan".';
+const MORE = 'More: `/laneconductor-board:board` (board add-on; the track\'s card shows the next step with a Copy button), or say "show the plan".';
 
 test('the rule has the four parts in order: outcome, what is needed from the person (three lines at most), one next command, one More line; six lines at most', () => {
   const r = rule(SKILL);

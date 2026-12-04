@@ -132,7 +132,7 @@ test('the explain level still has everything the first card leaves out: the prim
   for (const part of ['Explain level: three paths', '(a) Continue this project', '(b) Start a new project', '(c) Look around', 'defaults to (a)', 'Then the add-ons and the board']) assert.ok(row.includes(part), `S02 row: ${part}`);
   const door = section(NEXT_MD, 'The front door');
   assert.match(door, /At the explain level in S02, S03 and S04 the card is followed, once per session, by the optional add-ons/);
-  assert.match(door, /At the explain level in S02 and S03 add one sentence, once: `\/laneconductor:board` opens the whole project as a board/);
+  assert.match(door, /At the explain level in S02 and S03 add one sentence, once: `\/laneconductor-board:board` opens the whole project as a board/);
   assert.match(door, /At the default level, and in later runs with tracks, add-ons are not offered on the card/);
   assert.ok(NEXT_MD.includes('<!-- generated: recommended plugins -->'), 'the generated add-ons block is still in the file');
   const gen = read(path.join(BASE, 'commands/next.md')); // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full

@@ -513,7 +513,7 @@ claude plugin update laneconductor-parallel@laneconductor</code></pre>
 /laneconductor:plan 101
 /laneconductor:implement 101
 /laneconductor:review 101
-/laneconductor:board</code></pre>
+/laneconductor-board:board</code></pre>
                 <p>Type <code>/laneconductor:</code> to list every command. They include <code>plan</code>,
                     <code>implement</code>, <code>review</code>, <code>quality-gate</code>, <code>merge</code>,
                     <code>run</code>, <code>new</code>, <code>new-project</code>, <code>bug</code>, <code>feature</code>,
@@ -541,7 +541,7 @@ claude plugin update laneconductor-parallel@laneconductor</code></pre>
 
             <section id="board">
                 <h2>The board</h2>
-                <p>The board shows every track by lane, as one private page. Open it with <code>/laneconductor:board</code>, or ask
+                <p>The board shows every track by lane, as one private page. Open it with <code>/laneconductor-board:board</code> (board add-on), or ask
                     Claude to "show the board". Building it needs the optional <strong>laneconductor-board</strong> add-on, which
                     carries the script and the page.</p>
                 <ul>
@@ -551,7 +551,7 @@ claude plugin update laneconductor-parallel@laneconductor</code></pre>
                         (<code>board.artifact_url</code>).</li>
                     <li><strong>It refreshes itself.</strong> The add-on carries the hooks for this. With board add-on 1.10.10 and base 1.9.14 or newer, when Claude finishes a turn after a track
                         changed (by any tool: an edit, the connector, a push), and when a lane starts running (plan, implement, review or
-                        quality gate), it is asked to run <code>/laneconductor:board refresh</code>. That publishes only the files that
+                        quality gate), it is asked to run the board refresh (<code>/laneconductor-board:board refresh</code> since board add-on 1.11.0). That publishes only the files that
                         changed: a manifest of hashes decides which, and it reports nothing unless it failed. This is on by default once
                         a board exists; set <code>board.auto_update: false</code> in <code>.laneconductor.json</code> to turn it off.
                         Every command is typed under <code>/laneconductor:</code>; the add-on has no commands of its own.</li>

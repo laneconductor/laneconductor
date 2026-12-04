@@ -283,7 +283,7 @@ HUMAN verification (none of it is automated, and a nested session cannot authent
    themselves). If the stderr log says `(chosen by current directory)` or the server fails to start with "no
    repository to serve", the variable was not exported.
 3. With the connector disabled the commands still work by editing the track files.
-4. `/laneconductor:board` finds `server/bin/lc-board.mjs` and publishes the board.
+4. `/laneconductor-board:board` (board add-on) finds `server/bin/lc-board.mjs` and publishes the board.
 5. Run `claude plugin eval`.
 
 ## Removal
