@@ -1,6 +1,7 @@
 // Track AM-10128 (owner decision 2026-11-18): the full version (base + board + parallel) is offered in ONE copy-pasteable line. The two lines are
 // derived by scripts/plugin-texts.mjs from the catalog (connector/plugin-extras/recommended-plugins.json): `full_install` for use OUTSIDE Claude
-// (the READMEs, the website) and `addons_install` for use INSIDE a session where the base is already installed (the shared setup/next block).
+// (the add-ons' READMEs, the root README, the website) and `addons_install` for use INSIDE a session where the base is already installed. The base's
+// own text (its README, new-project, next) uses both without the plugins that add an MCP server (Anthropic's directory rule).
 // The per-add-on commands stay for a person who wants one add-on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
