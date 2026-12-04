@@ -1,7 +1,7 @@
 # Track AM-10158: Claude in-app skill: run LaneConductor's plan-first process inside a Claude app Project
 
-**Lane**: plan
-**Lane Status**: success
+**Lane**: implement
+**Lane Status**: queue
 **Progress**: 0%
 **Phase**: Planned (7 phases)
 **Track Kind**: feature
