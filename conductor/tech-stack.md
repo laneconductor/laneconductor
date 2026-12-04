@@ -9,7 +9,7 @@ Tracks are Markdown files in git. There is no database and no daemon in the core
 - **Board**: `connector/bin/lc-board.mjs` writes a static page plus `board.json` and per-track documents; Claude publishes it as a private artifact.
 - **Config**: `.laneconductor.json` per project (gitignored); `conductor/workflow.json` for lanes.
 - **Tests**: `cd connector && npm test`.
-- **Install**: `claude plugin marketplace add meller/laneconductor`, then `claude plugin install laneconductor@laneconductor`. No `make install`.
+- **Install**: `claude plugin marketplace add laneconductor/laneconductor`, then `claude plugin install laneconductor@laneconductor`. No `make install`.
 
 Everything below this heading is the legacy tier (parked, git tag `v1-legacy`): Postgres, the sync daemon, workers and the web UI. The plugin does not need it.
 

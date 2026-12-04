@@ -51,7 +51,7 @@ Before the work, look at what fits this lane and offer what is missing; usually 
 
 Candidates for the `review` lane:
 
-- `laneconductor-parallel`: parallel work: sub-agents per track in worktrees, conflict-checked track writes. Installs an MCP server (a Node.js program) and a scaffold script. It counts as installed when its connector tools exist (`mcp__plugin_laneconductor-parallel_lc__*`), or its agent `laneconductor-parallel:track-runner` is listed. Mention only when several sessions, people or sub-agents write the same tracks, or overwrites are a worry. `claude plugin marketplace add meller/laneconductor`, `claude plugin install laneconductor-parallel@laneconductor`
+- `laneconductor-parallel`: parallel work: sub-agents per track in worktrees, conflict-checked track writes. Installs an MCP server (a Node.js program) and a scaffold script. It counts as installed when its connector tools exist (`mcp__plugin_laneconductor-parallel_lc__*`), or its agent `laneconductor-parallel:track-runner` is listed. Mention only when several sessions, people or sub-agents write the same tracks, or overwrites are a worry. `claude plugin marketplace add laneconductor/laneconductor`, `claude plugin install laneconductor-parallel@laneconductor`
 - `superpowers`: skills requesting-code-review, receiving-code-review. Installs a session-start hook script, plus Markdown skills. `claude plugin install superpowers@claude-plugins-official`
 - `pr-review-toolkit`: skills review-pr. Markdown only. `claude plugin install pr-review-toolkit@claude-plugins-official`
 

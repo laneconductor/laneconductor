@@ -19,10 +19,10 @@ import { derivedInstall, OFFICIAL_MARKETPLACE } from './check-catalog.mjs';
 
 export const AUTHOR = 'Asaf Meller';
 export const AUTHOR_URL = 'https://github.com/meller';
-export const REPO_URL = 'https://github.com/meller/laneconductor';
+export const REPO_URL = 'https://github.com/laneconductor/laneconductor';
 export const PRIVACY_URL = `${REPO_URL}/blob/main/docs/privacy.md`;
 export const MARKETPLACE = 'laneconductor'; // the marketplace name (.claude-plugin/marketplace.json)
-export const MARKETPLACE_SOURCE = 'meller/laneconductor';
+export const MARKETPLACE_SOURCE = 'laneconductor/laneconductor';
 
 export const PROFILES = ['base', 'parallel', 'board'];
 // `deploy` (track AM-10148, owner decision 2026-12-04): a fourth plugin, Markdown only, built beside the three (not one of PROFILES, whose

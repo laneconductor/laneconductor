@@ -148,7 +148,7 @@ test('it refuses this repository, a path inside it, a non-git folder, a reposito
   fs.writeFileSync(path.join(proj, '.lc-scratch'), 'x');
   assert.equal(run(['--dry-run', proj], { claude, env: { TMPDIR: otherTmp } }).status, 0);
   // The real GitHub marketplace named laneconductor is NOT a clash any more: the copy is named laneconductor-try.
-  const real1 = fakeClaude('Configured marketplaces:\n\n  ❯ laneconductor\n    Source: GitHub (meller/laneconductor)\n');
+  const real1 = fakeClaude('Configured marketplaces:\n\n  ❯ laneconductor\n    Source: GitHub (laneconductor/laneconductor)\n');
   const s1 = path.join(mk('lc-noclash-'), 'scratch');
   const r1 = run([s1], { claude: real1 });
   assert.equal(r1.status, 0, r1.stdout + r1.stderr);

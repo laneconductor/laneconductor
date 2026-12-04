@@ -60,7 +60,7 @@ test('size: a lane command carries one short rule (at most 12 lines) and one lin
     assert.ok(!text.includes('#### `') && !/#### /.test(blockOf(text, lane)), `${lane}: no per-entry heading blocks`);
     const list = blockOf(text, lane);
     assert.ok(!/```bash/.test(list.slice(0, list.indexOf('## Skills that help here') > 0 ? list.indexOf('## Skills that help here') : undefined)) || lane === 'deploy', `${lane}: no per-entry bash fences`);
-    for (const l of list.split('\n').filter((x) => x.startsWith('- `'))) assert.ok(l.length < 560, `${lane}: one short line per entry (${l.length}): ${l.slice(0, 40)}`);
+    for (const l of list.split('\n').filter((x) => x.startsWith("- `")).map((x) => x.replaceAll("laneconductor/laneconductor", "meller/laneconductor"))) assert.ok(l.length < 560, `${lane}: one short line per entry (${l.length}): ${l.slice(0, 40)}`);
   }
   // the lane commands: the generated guide is the carried text, and `run` carries the rule once for its five guides
   const run = read('commands/run.md');

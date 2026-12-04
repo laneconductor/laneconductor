@@ -4,7 +4,7 @@ LaneConductor Board is an optional add-on for LaneConductor, which keeps a proje
 track under `conductor/tracks/`). It builds the board: one private page that shows every track by lane, with a needs-attention
 list, which Claude publishes as a private artifact.
 
-Version 1.11.0. It is distributed from the marketplace `meller/laneconductor`, not from Anthropic's directory. It has no
+Version 1.11.0. It is distributed from the marketplace `laneconductor/laneconductor`, not from Anthropic's directory. It has no
 dependency on the base plugin or on the connector: it is one script and one page, and it works alone.
 
 | Plugin | Provides |
@@ -43,22 +43,22 @@ table carries a note that the attribution to a track is approximate. No network 
 
 ## Install
 
-It installs a script (a Node.js program, no packages) and its page on your computer, from the owner's marketplace (`meller/laneconductor`), not from Anthropic's directory.
+It installs a script (a Node.js program, no packages) and its page on your computer, from the owner's marketplace (`laneconductor/laneconductor`), not from Anthropic's directory.
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 ```
 
 ```bash
 claude plugin install laneconductor-board@laneconductor
 ```
 
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add meller/laneconductor` and `/plugin install laneconductor-board@laneconductor` instead (that opens the plugin's details for review).
+Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-board@laneconductor` instead (that opens the plugin's details for review).
 
 The full version in one line:
 
 ```bash
-claude plugin marketplace add meller/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
+claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
 ```
 
 Add `--scope local` to install it for one project only (just for you),
@@ -88,4 +88,4 @@ Claude Code and Cowork, on your own computer.
 
 ## License and support
 
-Elastic License 2.0; see [LICENSE](LICENSE). Privacy: https://github.com/meller/laneconductor/blob/main/docs/privacy.md. Questions and bugs: https://github.com/meller/laneconductor/issues
+Elastic License 2.0; see [LICENSE](LICENSE). Privacy: https://github.com/laneconductor/laneconductor/blob/main/docs/privacy.md. Questions and bugs: https://github.com/laneconductor/laneconductor/issues

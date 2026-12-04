@@ -31,11 +31,11 @@ Claude edits the track files directly, following the skill's file formats, and a
 no pre-approved tools.
 
 It makes no network requests, installs nothing and runs no scripts. It contains no program, no server and no hook. Privacy policy:
-https://github.com/meller/laneconductor/blob/main/docs/privacy.md
+https://github.com/laneconductor/laneconductor/blob/main/docs/privacy.md
 
 ## Skill suggestions: nothing is installed without your yes
 
-`/laneconductor:suggest-skills` and the start of each lane may suggest a skill. **It installs nothing without your yes and never runs an install itself**: it shows the commands for you to run. To look, it runs only `claude plugin list` and reads `.claude/skills/` and `~/.claude/skills/`. Your "do not ask again" goes in `.laneconductor.json`, after a yes. Sources, all public: `meller/laneconductor`, `anthropics/claude-plugins-official`, `cloudflare/skills`, `coreyhaines31/marketingskills`, `anthropics/knowledge-work-plugins`. A plugin that installs a program or a hosted connection says so first.
+`/laneconductor:suggest-skills` and the start of each lane may suggest a skill. **It installs nothing without your yes and never runs an install itself**: it shows the commands for you to run. To look, it runs only `claude plugin list` and reads `.claude/skills/` and `~/.claude/skills/`. Your "do not ask again" goes in `.laneconductor.json`, after a yes. Sources, all public: `laneconductor/laneconductor`, `anthropics/claude-plugins-official`, `cloudflare/skills`, `coreyhaines31/marketingskills`, `anthropics/knowledge-work-plugins`. A plugin that installs a program or a hosted connection says so first.
 
 ## Optional add-ons
 
@@ -52,41 +52,41 @@ use it; when it is missing, LaneConductor mentions it at most once per session, 
 
 ### `laneconductor-parallel`
 
-Parallel work: sub-agents per track in worktrees, conflict-checked track writes. It installs an MCP server (a Node.js program) and a scaffold script on your computer, from the owner's marketplace (`meller/laneconductor`), not from Anthropic's directory.
+Parallel work: sub-agents per track in worktrees, conflict-checked track writes. It installs an MCP server (a Node.js program) and a scaffold script on your computer, from the owner's marketplace (`laneconductor/laneconductor`), not from Anthropic's directory.
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 ```
 
 ```bash
 claude plugin install laneconductor-parallel@laneconductor
 ```
 
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add meller/laneconductor` and `/plugin install laneconductor-parallel@laneconductor` instead (that opens the plugin's details for review).
+Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-parallel@laneconductor` instead (that opens the plugin's details for review).
 
 ### `laneconductor-board`
 
-The board: one private page of every track by lane. It installs a script (a Node.js program, no packages) and its page on your computer, from the owner's marketplace (`meller/laneconductor`), not from Anthropic's directory.
+The board: one private page of every track by lane. It installs a script (a Node.js program, no packages) and its page on your computer, from the owner's marketplace (`laneconductor/laneconductor`), not from Anthropic's directory.
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 ```
 
 ```bash
 claude plugin install laneconductor-board@laneconductor
 ```
 
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add meller/laneconductor` and `/plugin install laneconductor-board@laneconductor` instead (that opens the plugin's details for review).
+Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-board@laneconductor` instead (that opens the plugin's details for review).
 
 The full list of what each plugin provides, and which commands need which add-on, is in
-[docs/plugin-map.md](https://github.com/meller/laneconductor/blob/main/docs/plugin-map.md).
+[docs/plugin-map.md](https://github.com/laneconductor/laneconductor/blob/main/docs/plugin-map.md).
 
 ## Install
 
 In Claude Code:
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 ```
 
 ```bash
@@ -96,12 +96,12 @@ claude plugin install laneconductor@laneconductor
 The full version in one line:
 
 ```bash
-claude plugin marketplace add meller/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
+claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
 ```
 
 Add `--scope local` to install it for one project only, or `--scope user` for all. Or use "Upload plugin"
 in Claude (desktop app or claude.ai: Customize, Plugins, Add) with `laneconductor-<version>.zip` from the Releases page of
-https://github.com/meller/laneconductor. Update with `claude plugin marketplace update laneconductor`, then
+https://github.com/laneconductor/laneconductor. Update with `claude plugin marketplace update laneconductor`, then
 `claude plugin update laneconductor@laneconductor`. If you keep a copy of the LaneConductor skill in your own project
 (`.claude/skills/laneconductor`) or in `~/.claude/skills`, remove it so the skill is not loaded twice.
 
@@ -137,4 +137,4 @@ In Claude Code, Cowork and claude.ai chat, where Claude edits the track files di
 
 ## License and support
 
-Elastic License 2.0; see [LICENSE](LICENSE). Questions and bugs: https://github.com/meller/laneconductor/issues
+Elastic License 2.0; see [LICENSE](LICENSE). Questions and bugs: https://github.com/laneconductor/laneconductor/issues

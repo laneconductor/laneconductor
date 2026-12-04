@@ -4,7 +4,7 @@ LaneConductor Parallel is an optional add-on for LaneConductor, which keeps a pr
 track under `conductor/tracks/`). It lets several Claude sessions, people or sub-agents work on tracks at the same time without
 overwriting each other, each track in its own git worktree.
 
-Version 1.10.0. It is distributed from the marketplace `meller/laneconductor`, not from Anthropic's directory, and it has no
+Version 1.10.0. It is distributed from the marketplace `laneconductor/laneconductor`, not from Anthropic's directory, and it has no
 dependency on the base plugin: it works alone (its tools and the sub-agent), and best together with the base `laneconductor`.
 
 | Plugin | Provides |
@@ -30,22 +30,22 @@ connector's tools and prompts and the subagent still work.
 
 ## Install
 
-It installs an MCP server (a Node.js program) and a scaffold script on your computer, from the owner's marketplace (`meller/laneconductor`), not from Anthropic's directory.
+It installs an MCP server (a Node.js program) and a scaffold script on your computer, from the owner's marketplace (`laneconductor/laneconductor`), not from Anthropic's directory.
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 ```
 
 ```bash
 claude plugin install laneconductor-parallel@laneconductor
 ```
 
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add meller/laneconductor` and `/plugin install laneconductor-parallel@laneconductor` instead (that opens the plugin's details for review).
+Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-parallel@laneconductor` instead (that opens the plugin's details for review).
 
 The full version in one line:
 
 ```bash
-claude plugin marketplace add meller/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
+claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor && claude plugin install laneconductor-parallel@laneconductor
 ```
 
 Add `--scope local` to install it for one project only (just for
@@ -85,4 +85,4 @@ Claude Code and Cowork, on your own computer. In claude.ai chat only skills load
 
 ## License and support
 
-Elastic License 2.0; see [LICENSE](LICENSE). Privacy: https://github.com/meller/laneconductor/blob/main/docs/privacy.md. Questions and bugs: https://github.com/meller/laneconductor/issues
+Elastic License 2.0; see [LICENSE](LICENSE). Privacy: https://github.com/laneconductor/laneconductor/blob/main/docs/privacy.md. Questions and bugs: https://github.com/laneconductor/laneconductor/issues

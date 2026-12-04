@@ -17,7 +17,7 @@ What each LaneConductor plugin provides, and which commands depend on which add-
 | Installs code | no | yes: an MCP server (a Node.js program) and a scaffold script | yes: a script (a Node.js program, no packages) and its page |
 | Needs the others | no: each works alone | no: each works alone | no: each works alone |
 
-The base is the plugin prepared for Anthropic's directory; the add-ons are installed from the marketplace `meller/laneconductor` only. No plugin depends on another: the base looks at what is installed (the tools by their prefix, the agent by name, the board script by Glob), uses it when present and recommends nothing; when it is missing it mentions the add-on once, only when relevant, shows the install commands and never runs them.
+The base is the plugin prepared for Anthropic's directory; the add-ons are installed from the marketplace `laneconductor/laneconductor` only. No plugin depends on another: the base looks at what is installed (the tools by their prefix, the agent by name, the board script by Glob), uses it when present and recommends nothing; when it is missing it mentions the add-on once, only when relevant, shows the install commands and never runs them.
 
 A fourth plugin, `laneconductor-deploy`, holds the `deploy` command and the deploy guides (Markdown only, its own version, from the same marketplace). Four commands ship outside the base, so that the base stays under the directory's size limit for text (track AM-10148): `/laneconductor-parallel:run`, `/laneconductor-board:board`, `/laneconductor-board:explain`, `/laneconductor-deploy:deploy`.
 

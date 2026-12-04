@@ -15,7 +15,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/meller/laneconductor.git"
+    "url": "git+https://github.com/laneconductor/laneconductor.git"
   },
   "keywords": [
     "kanban",
@@ -27,9 +27,9 @@
   "author": "Asaf Meller",
   "license": "Elastic-2.0",
   "bugs": {
-    "url": "https://github.com/meller/laneconductor/issues"
+    "url": "https://github.com/laneconductor/laneconductor/issues"
   },
-  "homepage": "https://github.com/meller/laneconductor#readme",
+  "homepage": "https://github.com/laneconductor/laneconductor#readme",
   "devDependencies": {
     "@playwright/test": "^1.58.2",
     "@prisma/client": "^5.10.2",

@@ -118,7 +118,7 @@ test('TC-1: marketplace lists the base, then the two add-ons; each entry names i
     assert.equal(RELS[profile], `plugins/${m.name}`);
     assert.deepEqual(m.author, { name: 'Asaf Meller', url: 'https://github.com/meller' });
     assert.equal(m.license, 'Elastic-2.0');
-    assert.equal(m.privacyPolicyUrl, 'https://github.com/meller/laneconductor/blob/main/docs/privacy.md');
+    assert.equal(m.privacyPolicyUrl, 'https://github.com/laneconductor/laneconductor/blob/main/docs/privacy.md');
     for (const k of ['homepage', 'repository']) assert.match(m[k], /^https:\/\//, k);
     assert.match(m.name, /^[a-z0-9]+(-[a-z0-9]+)*$/);
     assert.ok(m.name.length <= 64 && m.description.length <= 1024);
@@ -359,9 +359,9 @@ test('skill path audit: no hard-coded project or machine paths outside the setup
 });
 
 test('the install commands are one source: installCommands() and the marketplace add command', () => {
-  assert.equal(MARKETPLACE_ADD_COMMAND, 'claude plugin marketplace add meller/laneconductor');
-  assert.deepEqual(installCommands('parallel'), ['claude plugin marketplace add meller/laneconductor', 'claude plugin install laneconductor-parallel@laneconductor']);
-  assert.deepEqual(installCommands('board'), ['claude plugin marketplace add meller/laneconductor', 'claude plugin install laneconductor-board@laneconductor']);
+  assert.equal(MARKETPLACE_ADD_COMMAND, 'claude plugin marketplace add laneconductor/laneconductor');
+  assert.deepEqual(installCommands('parallel'), ['claude plugin marketplace add laneconductor/laneconductor', 'claude plugin install laneconductor-parallel@laneconductor']);
+  assert.deepEqual(installCommands('board'), ['claude plugin marketplace add laneconductor/laneconductor', 'claude plugin install laneconductor-board@laneconductor']);
 });
 
 test('the generator CLI: --profile with --out builds one plugin elsewhere, and refuses the plugins/ folder, a non-empty folder and unknown profiles', (t) => {

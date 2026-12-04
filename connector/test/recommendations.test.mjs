@@ -77,9 +77,9 @@ test('the entries\' install commands match the marketplace file', () => {
     assert.ok(m, `${e.name} is not in ${MARKETPLACE_REL}`);
     assert.equal(m.source, `./plugins/${e.source.plugin}`);
     assert.equal(readJson(path.join(REPO, m.source, '.claude-plugin/plugin.json')).name, e.source.plugin, 'the manifest the marketplace entry points at has the same name');
-    assert.equal(e.source.add, 'meller/laneconductor');
-    assert.deepEqual(installCommands(e.name), ['claude plugin marketplace add meller/laneconductor', `claude plugin install ${e.source.plugin}@${market.name}`]);
-    assert.deepEqual(sessionInstallCommands(e.name), ['/plugin marketplace add meller/laneconductor', `/plugin install ${e.source.plugin}@${market.name}`]);
+    assert.equal(e.source.add, 'laneconductor/laneconductor');
+    assert.deepEqual(installCommands(e.name), ['claude plugin marketplace add laneconductor/laneconductor', `claude plugin install ${e.source.plugin}@${market.name}`]);
+    assert.deepEqual(sessionInstallCommands(e.name), ['/plugin marketplace add laneconductor/laneconductor', `/plugin install ${e.source.plugin}@${market.name}`]);
   }
   assert.equal(market.plugins[0].name, NAMES.base, 'the base comes first, then the add-ons in catalog order');
   assert.deepEqual(market.plugins.slice(1, 1 + ADDONS.length).map((p) => p.name), ADDONS.map((e) => e.name));
@@ -94,7 +94,7 @@ test('an entry that installs code says so plainly, everywhere the install comman
     if (profile) assert.equal(facts[profile].program, e.installs_code, `${e.name}: installs_code is ${e.installs_code} but the folder ${facts[profile].program ? 'ships' : 'does not ship'} a program`);
     const note = installsNote(e.name);
     if (e.installs_code && profile) {
-      assert.match(note, /^It installs .* on your computer, from the owner's marketplace \(`meller\/laneconductor`\), not from Anthropic's directory\.$/);
+      assert.match(note, /^It installs .* on your computer, from the owner's marketplace \(`laneconductor\/laneconductor`\), not from Anthropic's directory\.$/);
       assert.ok(note.includes(e.installs));
     } else if (e.installs_code) {
       assert.match(note, /^It installs .* on your computer, from `[^`]+`, (Anthropic's official marketplace|a third-party source, not LaneConductor)\.$/, `${e.name}: a third-party program is described as third-party`);

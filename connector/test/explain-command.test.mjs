@@ -84,7 +84,7 @@ test('TC-3: the generated command names the script glob and, for a missing add-o
   assert.match(t, /never run an install command yourself/);
   assert.match(t, /run nothing, do not work out the numbers and do not write the report by hand/);
   const fences = [...t.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)].filter((m) => /claude plugin/.test(m[2]));
-  assert.deepEqual(fences.map((m) => m[2]), ['claude plugin marketplace add meller/laneconductor', 'claude plugin install laneconductor-board@laneconductor']);
+  assert.deepEqual(fences.map((m) => m[2]), ['claude plugin marketplace add laneconductor/laneconductor', 'claude plugin install laneconductor-board@laneconductor']);
   assert.ok(fences.every((m) => m[1] === 'bash'), 'each in its own bash block');
   assert.deepEqual(fences.map((m) => m[2]), installCommands('board'));
   assert.equal(fences[0][2], MARKETPLACE_ADD_COMMAND);

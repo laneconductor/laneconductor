@@ -341,7 +341,7 @@
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="posts/">Posts</a></li>
-                <li><a href="https://github.com/meller/laneconductor">GitHub</a></li>
+                <li><a href="https://github.com/laneconductor/laneconductor">GitHub</a></li>
             </ul>
         </div>
     </nav>
@@ -461,7 +461,7 @@
                 <p>LaneConductor is one Claude plugin, <code>laneconductor</code>. It holds the skill, the slash
                     commands, two subagents, the local connector and the board script, so there is nothing else to
                     install. You need Claude Code (or Cowork) and Node.js 20 or newer.</p>
-                <pre><code>claude plugin marketplace add meller/laneconductor
+                <pre><code>claude plugin marketplace add laneconductor/laneconductor
 claude plugin install laneconductor@laneconductor</code></pre>
                 <p>Add <code>--scope local</code> to install it for one project only (just for you), or
                     <code>--scope user</code> for every project. Then run <code>/reload-plugins</code>.</p>
@@ -535,7 +535,7 @@ claude plugin update laneconductor-parallel@laneconductor</code></pre>
                 <p>A local MCP server that reads and writes the track files for Claude: conflict-checked writes, one git
                     commit per write, and freshness warnings. It makes no network requests of its own. The commands fall
                     back to editing the track files directly only if the connector's server fails to start. See the
-                    <a href="https://github.com/meller/laneconductor/blob/main/connector/PLUGIN-README.md">plugin
+                    <a href="https://github.com/laneconductor/laneconductor/blob/main/connector/PLUGIN-README.md">plugin
                     README</a> for exactly what it runs and writes.</p>
             </section>
 
@@ -588,7 +588,7 @@ claude plugin update laneconductor-parallel@laneconductor</code></pre>
                 <p>The packs hold Markdown and template files only: no script, hook, MCP server or agent, and they send nothing anywhere.
                     They are not in Anthropic's plugin directory. The format, and how to attach skills to lanes in
                     <code>conductor/workflow.json</code>, are in
-                    <a href="https://github.com/meller/laneconductor/blob/main/docs/skills.md" target="_blank" rel="noopener">docs/skills.md</a>.</p>
+                    <a href="https://github.com/laneconductor/laneconductor/blob/main/docs/skills.md" target="_blank" rel="noopener">docs/skills.md</a>.</p>
             </section>
 
             <section id="safety-privacy">
@@ -748,7 +748,7 @@ claude plugin update laneconductor-parallel@laneconductor</code></pre>
 
             <footer>
                 <p>&copy; 2026 LaneConductor. Sovereign Agent Orchestration.</p>
-                <p><a href="https://github.com/meller/laneconductor">GitHub</a> &middot; <a href="https://github.com/meller/laneconductor/discussions">Discussions</a> &middot; <a href="https://www.linkedin.com/in/asaf-meller-a59786/" rel="me noopener">LinkedIn</a></p>
+                <p><a href="https://github.com/laneconductor/laneconductor">GitHub</a> &middot; <a href="https://github.com/laneconductor/laneconductor/discussions">Discussions</a> &middot; <a href="https://www.linkedin.com/in/asaf-meller-a59786/" rel="me noopener">LinkedIn</a></p>
             </footer>
 
             <section id="unused-code">

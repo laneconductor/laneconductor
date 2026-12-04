@@ -1,5 +1,5 @@
 // Builds the skill packs (track AM-10129, Phase 3): Markdown-only plugins made from the root `skills/` folder, which also serves
-// `npx skills add meller/laneconductor`. Called by scripts/build-plugin.mjs; it writes nothing itself.
+// `npx skills add laneconductor/laneconductor`. Called by scripts/build-plugin.mjs; it writes nothing itself.
 //
 //   scripts/skill-packs.json     the pack list: name, display name, version, description, keywords and skills of each pack. Each folder under
 //                                skills/ is in exactly one pack. (Not in skills/ itself: that folder holds only skill folders.)

@@ -33,4 +33,4 @@ Nothing, except what you choose to send:
 
 ## Contact
 
-Questions about this policy: https://github.com/meller/laneconductor/issues
+Questions about this policy: https://github.com/laneconductor/laneconductor/issues

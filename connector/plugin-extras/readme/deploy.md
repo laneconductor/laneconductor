@@ -3,7 +3,7 @@
 LaneConductor Deploy adds the deploy command to a LaneConductor project, whose plans are plain files in git (one folder per track
 under `conductor/tracks/`). It sets up, runs, checks and rolls back a deployment, and keeps a record of each run in git.
 
-Version {{VERSION}}. It is distributed from the marketplace `meller/laneconductor`. It is Markdown only: no script, hook, MCP server
+Version {{VERSION}}. It is distributed from the marketplace `laneconductor/laneconductor`. It is Markdown only: no script, hook, MCP server
 or package file, and it sends nothing anywhere. It has no dependency on the base plugin `laneconductor` or on the add-ons.
 
 ## What is in it
@@ -31,4 +31,4 @@ without your yes. Privacy policy: {{PRIVACY_URL}}
 
 ## License and support
 
-Elastic License 2.0; see [LICENSE](LICENSE). Questions and bugs: https://github.com/meller/laneconductor/issues
+Elastic License 2.0; see [LICENSE](LICENSE). Questions and bugs: https://github.com/laneconductor/laneconductor/issues

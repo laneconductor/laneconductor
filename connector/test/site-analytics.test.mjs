@@ -135,7 +135,7 @@ test('id set and a stored Decline: nothing is added, loaded or stored; clicks ar
   assert.equal(b.body.children.length, 0, 'no notice');
   assert.deepEqual(b.writes, [], 'nothing stored (not even the source tag)');
   assert.equal(b.sandbox.dataLayer, undefined);
-  b.click({ href: 'https://github.com/meller/laneconductor' });
+  b.click({ href: 'https://github.com/laneconductor/laneconductor' });
   assert.equal(b.sandbox.dataLayer, undefined);
 });
 
@@ -175,8 +175,8 @@ test('after Accept: the four events, one each, with src; the comparison link is 
   const b = fakeBrowser({ id: FAKE_ID, stored: 'granted', search: '?src=post-11' });
   assert.equal(b.scripts().length, 1, 'a stored grant starts the tag on load');
   b.click({ copy: true });
-  b.click({ href: 'https://github.com/meller/laneconductor' });
-  b.click({ href: 'https://github.com/meller/laneconductor/blob/main/docs/why-laneconductor.md' });
+  b.click({ href: 'https://github.com/laneconductor/laneconductor' });
+  b.click({ href: 'https://github.com/laneconductor/laneconductor/blob/main/docs/why-laneconductor.md' });
   b.click({ href: 'https://laneconductor.com/wiki.html' , rawHref: 'wiki.html#installation' });
   b.click({ href: 'https://laneconductor.com/wiki.html', rawHref: '/wiki.html' });
   b.click({ href: 'https://github.com/meller/tokentalos' });

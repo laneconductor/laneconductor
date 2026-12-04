@@ -16,16 +16,16 @@ Explain: `$ARGUMENTS` (nothing given means ask me which track). Show where the t
 
 In Claude Code, type it as `/laneconductor-board:explain 10106` or `/laneconductor-board:explain statistics` (also `summary` or `project`); a track missing from the summary needs `/laneconductor-board:explain <number>` first; after `/laneconductor-board:board refresh` the board shows the report as the "Agent run" tab of the track.
 
-The explain script belongs to the optional laneconductor-board add-on: find it with Glob `**/laneconductor-board/**/bin/lc-explain.mjs` under `~/.claude/plugins/cache` (or `connector/bin/lc-explain.mjs` in the LaneConductor repository) and run `node <that path> --repo . --track <number>`, or `node <that path> --repo . --statistics` for the project summary. If neither exists, the laneconductor-board add-on is not installed: say so in one sentence, then show me these commands as written (I run them myself; never run an install command yourself), and do nothing else: run nothing, do not work out the numbers and do not write the report by hand. It installs a script (a Node.js program, no packages) and its page on your computer, from the owner's marketplace (`meller/laneconductor`), not from Anthropic's directory.
+The explain script belongs to the optional laneconductor-board add-on: find it with Glob `**/laneconductor-board/**/bin/lc-explain.mjs` under `~/.claude/plugins/cache` (or `connector/bin/lc-explain.mjs` in the LaneConductor repository) and run `node <that path> --repo . --track <number>`, or `node <that path> --repo . --statistics` for the project summary. If neither exists, the laneconductor-board add-on is not installed: say so in one sentence, then show me these commands as written (I run them myself; never run an install command yourself), and do nothing else: run nothing, do not work out the numbers and do not write the report by hand. It installs a script (a Node.js program, no packages) and its page on your computer, from the owner's marketplace (`laneconductor/laneconductor`), not from Anthropic's directory.
 
 ```bash
-claude plugin marketplace add meller/laneconductor
+claude plugin marketplace add laneconductor/laneconductor
 ```
 
 ```bash
 claude plugin install laneconductor-board@laneconductor
 ```
 
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add meller/laneconductor` and `/plugin install laneconductor-board@laneconductor` instead (that opens the plugin's details for review).
+Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-board@laneconductor` instead (that opens the plugin's details for review).
 
-More: https://github.com/meller/laneconductor
+More: https://github.com/laneconductor/laneconductor
