@@ -28,3 +28,4 @@ Scope:
 4. Pilot: otralingo AM-1259 is restructured by otralingo's own agent using this contract (the lead tells it); this repo's own tracks are not rewritten.
 5. Tests: create_track creates history.md; system entries land in history.md and are committed, human entries in conversation.md and are not; the lint on fixtures (clean plan, dated sections, oversized); text tests that the guides name the contract; base stays Markdown-only and free of daemon-era words.
 **Summary**: Found 2026-11-18 on the otralingo project, track AM-1259: its plan.md is 97 KB with about 25 dated STATUS, RELEASE and INCIDENT sections mixed in, and it has no spec and no conversation file. The plug
+**Waiting Reason**: Code passed review and checks; owner decides: split AC-8 and AC-9 (tidy of open tracks, otralingo pilot) into a follow-up and close, or keep open until Phase 6 is done
