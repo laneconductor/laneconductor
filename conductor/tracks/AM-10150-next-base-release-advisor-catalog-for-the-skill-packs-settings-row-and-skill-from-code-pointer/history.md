@@ -6,3 +6,4 @@
 - 2026-11-21 ✅ The owner added the agent-skill topic to the GitHub repository (checked: topics now include agent-skill). Task 8, the npx skills add check, waits for the owner's yes.
 - 2026-11-21 ✅ npx skills add meller/laneconductor --list (owner's yes, scratch folder and scratch HOME): found 18 skills, the 17 of the library including cloud-monitoring-as-code, ga4-gtag-with-consent and structured-logs-for-alerts, plus the laneconductor skill. Tasks 7 and 8 done.
 - 2026-12-22 10:35Z ✅ REVIEW PASSED (2026-12-22 10:36Z): code on main verified against spec and test.md; TC-8 and TC-9 stay open by the owner's earlier decision (run in MakroDash), see the review comment.
+- 2026-12-22 10:36Z ⚠️ QUALITY GATE NEEDS A HUMAN (2026-12-22 10:40Z): automated checks pass, but TC-8 and TC-9 (board command end to end) were not run, so the done-gate's real-product check is open; the track is held in quality-gate:waiting, not sent to done or back to plan.
