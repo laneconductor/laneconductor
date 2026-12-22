@@ -1,6 +1,6 @@
 # Track 10128: Split the plugin in three: base (directory), parallel (worktrees, safe writes), board
 
-The design is in spec.md. The owner's requirement (2026-11-18): the three plugins must WORK TOGETHER, and the owner installs all three on their own computer to check it. So interoperability is tested, not assumed.
+The design is in spec.md. The owner's requirement (2026-11-18): the three plugins must WORK TOGETHER, and the owner installs all three on their own computer to check it. So interoperability is tested, not assumed. (Closed on the split on 2026-12-22; the rest moved to AM-10160, see spec.md Decisions.)
 
 ## Phase 1: One generator, three outputs
 
@@ -11,8 +11,8 @@ The design is in spec.md. The owner's requirement (2026-11-18): the three plugin
 ## Phase 2: The base
 
 - [x] Task 1: Fold in track 10127's Markdown-only build and renaming; the base keeps the name `laneconductor` and the namespace `/laneconductor:`
-- [x] Task 2: Detection and funnel text (one source): use the add-on's tools or script when present and recommend nothing; when missing, mention the add-on once per session, only when relevant, show the install commands, never run them; the pointers stay short (directory policy)
-- [x] Task 3: Board commands find the board script by Glob (`**/laneconductor-board/**/bin/lc-board.mjs`) and otherwise show the install commands
+- [x] Task 2: Detection and funnel text (one source): use the add-on's tools or script when present and recommend nothing; when missing, mention the add-on once per session, only when relevant, never run an install; the pointers stay short (directory policy). Install commands are shown for the board add-on; since base 1.10.3 the base ships no install command for the parallel add-on, only a pointer to its page (see spec.md REQ-5)
+- [x] Task 3: Board commands find the board script by Glob (`**/laneconductor-board/**/bin/lc-board.mjs`) and otherwise show the board add-on's install commands
 - [x] Task 4: Without the add-on, `/laneconductor:run` explains how to do parallel work by hand (git worktree) and says what the add-on adds (isolated sub-agents, safe shared state)
 
 ## Phase 3: laneconductor-parallel (worktrees)
@@ -27,15 +27,15 @@ The design is in spec.md. The owner's requirement (2026-11-18): the three plugin
 
 ## Phase 5: Interoperability (the owner's requirement)
 
-- [x] Task 1: Automated matrix over the generated folders: base alone, base + parallel, base + board, all three. For each: every plugin validates (`claude plugin validate --strict`), no two plugins register the same command or skill name, the base's board command finds the board script when the add-on folder is present and shows the install commands when it is not, the base's connector-tool prefix matches the add-on's real tool names (read over stdio from the running add-on server)
+- [x] Task 1: Automated matrix over the generated folders: base alone, base + parallel, base + board, all three. For each: every plugin validates (`claude plugin validate --strict`), no two plugins register the same command or skill name, the base's board command finds the board script when the add-on folder is present and shows the board add-on's install commands when it is not, the base's connector-tool prefix matches the add-on's real tool names (read over stdio from the running add-on server)
 - [x] Task 2: A stdio smoke test of the add-on connector with the new prefix and the lane-name suggestion (otralingo-style workflow.json with `planning` and `in-progress`)
 - [x] Task 3: A scripted try-it-yourself: `scripts/try-local.sh` (or documented commands) that adds the repository as a LOCAL marketplace (`claude plugin marketplace add <path>`), installs the three at local scope into a scratch repository, and prints what to type
-- [ ] Task 4 (HUMAN): The owner installs all three from the local marketplace on their computer and runs the checks in test.md; results recorded here
+- Task 4 (HUMAN, plan 5.4): the owner installs all three from the local marketplace and runs the checks; moved to AM-10160 on 2026-12-22
 
 ## Phase 6: Docs, migration, landing
 
-- [ ] Task 1: README, plugin READMEs and docs/why-laneconductor.md describe three plugins and how they fit; migration note for people on the all-in-one 0.x (uninstall it, install the base and the add-ons you want, restart sessions)
-- [ ] Task 2: Landing install box and the wiki (one directory install plus two add-on commands); deploy only when the owner says so
+- [x] Task 1: README, plugin READMEs and docs/why-laneconductor.md describe three plugins and how they fit; migration note for people on the all-in-one 0.x (uninstall it, install the base and the add-ons you want, restart sessions). Seen 2026-12-22: the four READMEs carry the migration note with the restart line; why-laneconductor.md names both add-ons
+- [x] Task 2: Landing install box (the full one-line chain, landing/index.html line 1863, seen 2026-12-22); deploy only when the owner says so. The wiki part moved to AM-10160
 
 ## Phase 7: Directory (moved)
 
@@ -48,25 +48,17 @@ Moved on 2026-11-18 (owner decision) to its own track, AM-10148, because review 
 
 Owner decision 2026-11-18 (design in spec.md, section "One command for the full version, and fewer visible commands").
 
-- [x] Task 1 (8.1): Catalog lines `full_install` and `addons_install` in `connector/plugin-extras/recommended-plugins.json` and the shared block built from them in `next`, setup and the READMEs (show-not-run; shown inside Claude only when both add-ons are missing)
+- [x] Task 1 (8.1): Catalog lines `full_install` and `addons_install` in `connector/plugin-extras/recommended-plugins.json` and the shared block built from them in `next`, `new-project` and the READMEs (show-not-run; the base's text carries only its own lines since 1.10.3)
 - [x] Task 2 (8.2): The website's second install box shows the one-liner (deploy only when the owner says so)
 - [x] Task 3 (8.3): try-local test of a dependency-only `laneconductor-full` plugin (does `claude plugin install` install dependencies automatically?) and a go/no-go recorded in spec.md (recorded: no-go, the one-liner stays)
-- [ ] Task 4 (8.4): Help tiers: start here (`next`, `setup` or `new-project`, `board`), lanes (`plan`, `implement`, `review`, `quality-gate`, `merge`), more (the rest)
-- [ ] Task 5 (8.5): Fold `bug` and `feature` into `new` with an argument; natural-language use keeps working
-- [ ] Task 6 (8.6): Decide on removing `status` (`board` and `next` cover it) and record the decision
-- [ ] Task 7 (8.7): Trim the size of the carried command text (the `run` command is about 51 KB)
-- [ ] Task 8 (8.8): Ask the directory reviewer at submission whether 300 to 700 lines per command is acceptable, and record the answer
-- [ ] Task 9 (8.9): Hide the skill from the slash menu: the base skill shows as `/laneconductor:laneconductor` next to the real commands, which is confusing; set `user-invocable: false` in its frontmatter (Claude still loads it from its description; the commands carry their own text); check the strict validation, the directory rules and that no command or test relies on invoking the skill by name. Tried 2026-11-18: the portal's allowed list for skill frontmatter keys is name, description, when_to_use and argument-hint, so `user-invocable` is blocked for the base (the directory-base test emulates this); not shipped. Options: ask the directory reviewer whether the key is allowed, or rename the skill so its menu entry reads clearly
+- Tasks 8.4 to 8.9 (help tiers, fold `bug` and `feature` into `new`, decide on `status`, trim `run.md`, ask the directory reviewer, hide the skill from the slash menu) moved to AM-10160 on 2026-12-22 (spec.md Decisions has the reason). Wording is kept in AM-10128's git history.
 
 **Impact**: People find the base in the directory and get the full plan-first process; the add-ons give parallel worktrees with safe shared state and the board, and everything works together.
 
-## ⚠️ Gaps
+## Gaps (closed 2026-12-22)
 
-Review of 2026-12-22 against main 731377cb (details in conversation.md). The split itself is built and verified (build `--check` clean; connector suite 1152 tests, 1151 pass, 1 unrelated skip). Phase 6 is done in the repository but unticked (READMEs with the migration note, why-laneconductor.md, the landing one-liner): tick it with evidence.
+The review of 2026-12-22 failed only on the unbuilt command-catalog items and owner steps. They moved to AM-10160 (Gaps 1 to 4: 8.4 to 8.7, AC-6 to AC-9, TC-16 to TC-19; the owner-only items 5.4, TC-10, TC-11, 8.8, 8.9). Gap 5 is done: the wording of REQ-5, REQ-6, AC-3, the interop criterion and TC-4, TC-12, TC-13 now says what base 1.10.3 asserts (spec.md, test.md). The hand-run of every base command and the try-local run (TC-14) moved with them.
 
-- [ ] Gap 1 (8.4, AC-6, TC-16): `help.md` is grouped Start here / Plan and deliver / Create and manage / Board / Setup and deploy, not the three tiers; implement the tiers and add the help tier test.
-- [ ] Gap 2 (8.5, AC-7, TC-17): `bug.md` and `feature.md` still exist as separate base commands; fold them into `new` with an argument and add the command-set test.
-- [ ] Gap 3 (8.6, AC-8, TC-18): `status.md` still exists and no decision is recorded in spec.md; decide and record.
-- [ ] Gap 4 (8.7, AC-9, TC-19): `run.md` is 66 KB (grew from 51 KB); trim it and the other large commands and add a size test with a limit.
-- [ ] Gap 5: test.md and spec.md text for TC-4, TC-12 and TC-13 says the base shows install commands; base 1.10.3 removed third-party install commands from the base. Amend the text to match, and run every base command by hand once for TC-4.
-- Open for the owner, not the implement lane: 5.4 and TC-10 (install all three locally), TC-11 (portal Validate), 8.8 (ask the reviewer), 8.9 (frontmatter key blocked by the portal), TC-14 (try-local run). Or move 8.4 to 8.9 to their own track and close this one on the split.
+## ✅ REVIEWED
+
+Review of 2026-12-22 on the split: `node scripts/build-plugin.mjs --check` clean; connector suite 1152 tests, 1151 pass, 0 fail, 1 skipped (unrelated); every remaining criterion in spec.md and test.md was seen to hold or named the file read.

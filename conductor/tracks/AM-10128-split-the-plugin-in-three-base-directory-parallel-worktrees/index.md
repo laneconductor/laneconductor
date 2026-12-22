@@ -1,6 +1,6 @@
 # Track AM-10128: Split the plugin in three: base (directory), parallel (worktrees, safe writes), board
 
-**Lane**: implement
+**Lane**: quality-gate
 **Lane Status**: queue
 **Progress**: 85%
 **Phase**: Built, verified and merged to main, PUSHED (2b759cac): three plugins (base `laneconductor` 1.0.0 Markdown only, `laneconductor-parallel`, `laneconductor-board`) from one generator and one catalog…
@@ -26,4 +26,4 @@ Verify: tests for the three outputs (portal-blocking emulation on the base only;
 
 Related finding to include (2026-11-18, from a failing otralingo session): (a) the connector rejects `update_track` when a project's workflow.json uses other lane names than the skill's (otralingo has planning, in-progress; the skill says plan, implement; its statuses are queue, running, success, failure, waiting, and `in_progress` was rejected). The error is correct but unhelpful: add a suggestion of the nearest valid lane or status (for example implement to in-progress) and put the valid lanes and statuses in `get_track` and `get_context` so the first write succeeds. (b) A user saw "Connection closed" and could not get the connector's tools back; not reproduced (the installed 0.3.0 and 0.5.0 servers answer list_tracks and get_track for that project, and its log is healthy through 11:33), but the server cannot leave a trace of why it exits: add handlers for uncaught exceptions and unhandled rejections that log the reason to stderr and keep serving, and a short exit-reason line. (c) Running connector processes keep the plugin version they started with; say in the update note that sessions must be restarted after a plugin update.
 **Summary**: Decision (human, 2026-11-18): the directory portal blocks the all-in-one plugin for an organization that is not Verified (local MCP server, package.json and lockfile, scripts, the agent key `isolation
-**Verdict**: fail
+**Verdict**: pass
