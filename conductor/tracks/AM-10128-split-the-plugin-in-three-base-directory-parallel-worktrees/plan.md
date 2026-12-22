@@ -59,3 +59,14 @@ Owner decision 2026-11-18 (design in spec.md, section "One command for the full 
 - [ ] Task 9 (8.9): Hide the skill from the slash menu: the base skill shows as `/laneconductor:laneconductor` next to the real commands, which is confusing; set `user-invocable: false` in its frontmatter (Claude still loads it from its description; the commands carry their own text); check the strict validation, the directory rules and that no command or test relies on invoking the skill by name. Tried 2026-11-18: the portal's allowed list for skill frontmatter keys is name, description, when_to_use and argument-hint, so `user-invocable` is blocked for the base (the directory-base test emulates this); not shipped. Options: ask the directory reviewer whether the key is allowed, or rename the skill so its menu entry reads clearly
 
 **Impact**: People find the base in the directory and get the full plan-first process; the add-ons give parallel worktrees with safe shared state and the board, and everything works together.
+
+## ⚠️ Gaps
+
+Review of 2026-12-22 against main 731377cb (details in conversation.md). The split itself is built and verified (build `--check` clean; connector suite 1152 tests, 1151 pass, 1 unrelated skip). Phase 6 is done in the repository but unticked (READMEs with the migration note, why-laneconductor.md, the landing one-liner): tick it with evidence.
+
+- [ ] Gap 1 (8.4, AC-6, TC-16): `help.md` is grouped Start here / Plan and deliver / Create and manage / Board / Setup and deploy, not the three tiers; implement the tiers and add the help tier test.
+- [ ] Gap 2 (8.5, AC-7, TC-17): `bug.md` and `feature.md` still exist as separate base commands; fold them into `new` with an argument and add the command-set test.
+- [ ] Gap 3 (8.6, AC-8, TC-18): `status.md` still exists and no decision is recorded in spec.md; decide and record.
+- [ ] Gap 4 (8.7, AC-9, TC-19): `run.md` is 66 KB (grew from 51 KB); trim it and the other large commands and add a size test with a limit.
+- [ ] Gap 5: test.md and spec.md text for TC-4, TC-12 and TC-13 says the base shows install commands; base 1.10.3 removed third-party install commands from the base. Amend the text to match, and run every base command by hand once for TC-4.
+- Open for the owner, not the implement lane: 5.4 and TC-10 (install all three locally), TC-11 (portal Validate), 8.8 (ask the reviewer), 8.9 (frontmatter key blocked by the portal), TC-14 (try-local run). Or move 8.4 to 8.9 to their own track and close this one on the split.
