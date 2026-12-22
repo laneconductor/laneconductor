@@ -13,6 +13,7 @@ Moved from AM-10128 (wording is in that track's plan.md, spec.md and test.md; co
 - Owner steps: plan 5.4, TC-10 (local install of all three plugins) and TC-11 (portal Validate).
 - The unticked spec criterion 'A release note was sent to existing 0.x users'.
 - The 'wiki' part of Phase 6 Task 2.
+- Two checks AM-10128 moved here instead of ticking (2026-12-22): running every base command by hand (second half of TC-4), and the try-local run (TC-14, `try-local.test.mjs`, not run under the no-worker-spawning rule).
 
 ## The need
 
