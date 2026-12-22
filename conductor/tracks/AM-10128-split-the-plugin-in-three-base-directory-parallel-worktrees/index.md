@@ -1,8 +1,8 @@
 # Track AM-10128: Split the plugin in three: base (directory), parallel (worktrees, safe writes), board
 
-**Lane**: quality-gate
+**Lane**: done
 **Lane Status**: queue
-**Progress**: 85%
+**Progress**: 100%
 **Phase**: Built, verified and merged to main, PUSHED (2b759cac): three plugins (base `laneconductor` 1.0.0 Markdown only, `laneconductor-parallel`, `laneconductor-board`) from one generator and one catalog…
 **Track Kind**: feature
 **Type**: dev
