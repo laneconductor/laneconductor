@@ -1,2 +1,3 @@
 - 2026-11-19 13:35Z ℹ️ Real-use checks run through the CLI: a bug track and a Firebase project recommend correctly; the declined list could not be written inside .git (client protection); moved to Phase 7.
 - 2026-12-22 10:34Z 2026-12-22 10:36Z ✅ REVIEW PASSED
+- 2026-12-22 10:35Z 2026-12-22 10:40Z ⚠️ QUALITY GATE needs human judgment: automated checks pass; the HUMAN real-use cases (plan Phase 6 tasks 1 and 3, TC-15 to TC-17) are open, so the track is held at quality-gate:waiting, not routed
