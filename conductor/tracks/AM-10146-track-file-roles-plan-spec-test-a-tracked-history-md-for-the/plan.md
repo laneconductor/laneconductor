@@ -1,6 +1,6 @@
 # Track 10146: Track file roles: plan, spec, test, a tracked history.md for the run log, and a lint for a plan that holds a log
 
-This plan is the task tracker: phases in order, each task one checkbox. The design is in spec.md, the test cases in test.md, the run log in history.md. Phases 1 to 5 shipped in plugins 1.5.0; Phase 6 is open.
+This plan is the task tracker: phases in order, each task one checkbox. The design is in spec.md, the test cases in test.md, the run log in history.md. Phases 1 to 5 shipped in plugins 1.5.0; the rest of the Phase 6 work moved to AM-10159.
 
 ## Phase 1: Contract text
 
@@ -25,21 +25,18 @@ This plan is the task tracker: phases in order, each task one checkbox. The desi
 
 ## Phase 4: The create_track note fix
 
-- [x] Task 1: The 'also named differently on branch' note counts only recent branches (tips newer than 60 days), shows at most 3, then '+N more' and the repair-duplicates pointer, within 200 characters; 200 stale unmerged branches give no note (AC-6)
+- [x] Task 1: The 'also named differently on branch' note counts only recent branches (tips newer than 60 days), shows at most 3, then '+N more' and the repair-duplicates pointer, within 200 characters; no old branch is shown (AC-6)
 
 ## Phase 5: Tests and release
 
 - [x] Task 1: `connector/test/track-files.test.mjs` (19 tests) and two additions in `connector/test/create-branches.test.mjs`, mapped in test.md
 - [x] Task 2: The context-size test passes (the tool descriptions did not grow); the shipped base has no daemon-era words, no `lc` command and no track number in the contract sections (AC-7)
-- [x] Task 3: Released in plugins 1.5.0 (593 tests at the release of the contract, 654 after the board work); drift check and `claude plugin validate --strict` clean
+- [x] Task 3: Released in plugins 1.5.0; drift check and `claude plugin validate --strict` clean
 
 ## Phase 6: Apply the contract to the open tracks (owner, 2026-11-18)
 
-Progress notes: 12 of the 21 open tracks of this repo are tidied by tidy agents (through the connector, one pilot first, the owner reviews). Left in this repo: placeholder test plans, the plans of a few tracks, and the dated status in plans that waits for a history.md split (ask first, never delete). The `next` display of the lint is not built and is out of scope here.
-
 - [x] Task 1: Pilot in this repo reviewed by the owner, then the batch started
-- [ ] Task 2: The remaining open tracks of this repo: no '(To be filled in.)' text in specs, no placeholder plan or test.md, no repeated headers (repair_index where needed), dated status moved to history.md with a yes per track (AC-8)
-- [ ] Task 3: otralingo AM-1259 pilot: restructured by otralingo's own agent with the contract and the splitting procedure; the owner has the text and sends it; this repo's tooling never edits otralingo's files; one yes per track before any plan is split (AC-9)
-- [ ] Task 4: The owner has seen the AM-1259 result before the other otralingo plans with a log (AM-1289, 1216, 1219, 1290) are split
+
+Tasks 2 to 4 of this phase moved to track AM-10159 on 2026-12-22 (reason: owner steps and a live pilot cannot run in the plan or implement lanes; see the decision in spec.md).
 
 **Impact**: Every track file has one job, the run history is tracked in git, and a plan that holds a log is flagged and has an ask-first way to be split.

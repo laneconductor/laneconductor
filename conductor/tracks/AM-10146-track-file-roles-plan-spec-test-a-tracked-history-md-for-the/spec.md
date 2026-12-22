@@ -20,7 +20,7 @@ Scope:
 3. Lint: a warning `plan_has_log` when plan.md has two or more dated or STATUS, RELEASE, INCIDENT, UPDATE, LOG headings, or is over 60 KB; shown by get_track, as one aggregate line in list_tracks and in the summary lint; a procedure in ops/tracks.md for splitting a plan that holds a log (move the dated sections into history.md and the design decisions into spec.md, ask first, never delete). Do not touch ops/next.md here (the What's next work is editing it; the `next` display of this lint comes after).
 4. Noise fix in create_track (from 10143): the 'also named differently on branch' note lists hundreds of numbers because of old unmerged branches; make it short (at most 3 shown, '+N more', recent branches only, under the 200-character bound).
 5. Tests: create_track creates history.md; system entries land in history.md and are committed, human entries in conversation.md and are not; the lint on fixtures (clean plan, dated sections, oversized); text tests that the guides name the contract; base stays Markdown-only and free of daemon-era words.
-6. Apply the contract to the open tracks (owner, 2026-11-18, at least laneconductor and otralingo): tidy each open track in the plan, implement, review and quality-gate lanes: move dated status out of plan.md into history.md (ask first, never delete), write a real spec.md from the decisions in the plan, fill or remove empty template sections, add a missing test.md, repair damaged headers with repair_index. Read-only survey 2026-11-18: laneconductor has 21 open tracks, no plan with a log, but 12 specs still '(To be filled in.)', 8 placeholder test.md and 3 placeholder plans, 60 old _duplicate folders and one track without a Lane marker; otralingo has 24 open tracks, 12 plans with a log (AM-1259 94 KB with 33 dated sections, AM-1289 155 KB, 1216, 1219, 1290), 9 without a spec, 13 without test.md, 12 without conversation.md. laneconductor: runners tidy this repo's open tracks through the connector, one pilot track first and the owner reviews it before the batch. otralingo: its own agent does it in its own repo with the contract and the splitting procedure the lead sends it, AM-1259 first as the pilot, one yes per track before any plan is split; this repo's tooling never edits otralingo's files.
+6. (Moved to AM-10159 on 2026-12-22, see Decisions.) Apply the contract to the open tracks (owner, 2026-11-18, at least laneconductor and otralingo): tidy each open track in the plan, implement, review and quality-gate lanes: move dated status out of plan.md into history.md (ask first, never delete), write a real spec.md from the decisions in the plan, fill or remove empty template sections, add a missing test.md, repair damaged headers with repair_index. Read-only survey 2026-11-18: laneconductor has 21 open tracks, no plan with a log, but 12 specs still '(To be filled in.)', 8 placeholder test.md and 3 placeholder plans, 60 old _duplicate folders and one track without a Lane marker; otralingo has 24 open tracks, 12 plans with a log (AM-1259 94 KB with 33 dated sections, AM-1289 155 KB, 1216, 1219, 1290), 9 without a spec, 13 without test.md, 12 without conversation.md. laneconductor: runners tidy this repo's open tracks through the connector, one pilot track first and the owner reviews it before the batch. otralingo: its own agent does it in its own repo with the contract and the splitting procedure the lead sends it, AM-1259 first as the pilot, one yes per track before any plan is split; this repo's tooling never edits otralingo's files.
 
 ## The need
 
@@ -32,7 +32,7 @@ People who plan and review tracks (they need a plan they can read in a minute), 
 
 ## Wanted outcome
 
-Every track file has one job and the skill says which; every lane's completion line lands in a tracked history.md; a plan that holds a log is flagged and has a documented, ask-first way to be split; the open tracks of laneconductor and otralingo follow the contract.
+Every track file has one job and the skill says which; every lane's completion line lands in a tracked history.md; a plan that holds a log is flagged and has a documented, ask-first way to be split. Applying the contract to the open tracks of laneconductor and otralingo is tracked in AM-10159.
 
 ## Acceptance criteria
 
@@ -43,9 +43,13 @@ Every track file has one job and the skill says which; every lane's completion l
 - [x] AC-5: the splitting procedure exists in ops/tracks.md: ask first, move not delete, decisions to spec.md, dated entries to history.md, checkboxes stay in the plan.
 - [x] AC-6: the create_track branch note is short, recent-branch only and under the 200-character bound.
 - [x] AC-7: the tool descriptions did not grow (the context-size test passes), the base stays Markdown-only and free of daemon-era words, no lc command and no track numbers in shipped text.
-- [ ] AC-8: this repo's open tracks have no '(To be filled in.)' template text, no placeholder plan or test.md, and no repeated headers.
-- [ ] AC-9: otralingo's AM-1259 is restructured by its own agent as the pilot and the owner has seen the result.
+
+AC-8 and AC-9 moved to AM-10159 (2026-12-22); they are not criteria of this track.
+
+## Decisions
+
+- 2026-12-22: AC-8 (tidy of this repo's open tracks), AC-9 (otralingo AM-1259 pilot), plan Phase 6 tasks 2 to 4 and test cases TC-15 and TC-16 moved to track AM-10159, reason: owner steps and a live pilot cannot run in the plan or implement lanes. Owner-approved split; this track closes on AC-1 to AC-7.
 
 ## Out of scope
 
-A new connector tool; moving old conversation.md content; the next display of the lint (after the What's next work lands); rewriting done tracks; editing otralingo files from this repo.
+A new connector tool; moving old conversation.md content; the next display of the lint (after the What's next work lands); rewriting done tracks; editing otralingo files from this repo; the tidy of open tracks and the otralingo pilot (AM-10159).
