@@ -25,3 +25,4 @@ Parts to design in the plan lane:
 
 Depends on track 10123 (the lane-to-skill map). Not before it. Open questions: catalog format; where the per-project declined list lives (never in git without the person's yes); whether installs should be offered through the platform's own suggest-install card where the client has one.
 **Summary**: Idea (human, 2026-11-18): today Claude is missing something. When a person hits a problem, they have to know which skill to load; Claude sees only the descriptions of skills that are already installed
+**Waiting Reason**: Automated checks pass; a person must run the real-use cases (plan Phase 6 tasks 1 and 3, TC-15 to TC-17: install/decline in a real session, setup starter set, UI quality-gate browser tool), then move the track on
