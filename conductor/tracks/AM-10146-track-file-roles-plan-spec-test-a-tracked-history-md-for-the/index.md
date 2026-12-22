@@ -2,8 +2,8 @@
 
 **Lane**: quality-gate
 **Lane Status**: waiting
-**Progress**: 80%
-**Phase**: Contract, history.md, plan lint and the create_track note fix shipped in plugins 1.5.0 (593 then 654 tests). Open: AC-8 tidy of this repo's remaining open tracks and AC-9 otralingo AM-1259 pilot…
+**Progress**: 100%
+**Phase**: Contract, history.md, plan lint and the create_track note fix shipped in plugins 1.5.0. Tidy of open tracks and the otralingo pilot moved to AM-10159 (2026-12-22).
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
@@ -25,7 +25,6 @@ Scope:
 1. Contract text: a section 'What goes in each track file' in the skill (ops/tracks.md, SKILL.md pointer, lanes/plan.md and the other lane guides, connector/guides), the scaffold's workflow.md template, and the generated command texts; the plan guide says to move any dated status out of plan.md.
 2. history.md: create_track and the scaffold create an empty history.md (header line only); the lane completion line and the 'Classified as Track Kind' note go to history.md as one dated line each; append_conversation routes author `system` to history.md (tracked and committed with the track) while human, claude and gemini stay in conversation.md; no new tool and no tool-description text (KC-8 budget), the guides and the response say where the line went; .gitignore lines stay as they are (conversation ignored, history tracked).
 3. Lint: a warning `plan_has_log` when plan.md has two or more dated or STATUS, RELEASE, INCIDENT, UPDATE, LOG headings, or is over 60 KB; shown by get_track, as one aggregate line in list_tracks and in the summary lint; a procedure in ops/tracks.md for splitting a plan that holds a log (move the dated sections into history.md and the design decisions into spec.md, ask first, never delete). Do not touch ops/next.md here (the What's next work is editing it; the `next` display of this lint comes after).
-4. Pilot: otralingo AM-1259 is restructured by otralingo's own agent using this contract (the lead tells it); this repo's own tracks are not rewritten.
+4. Pilot (moved to AM-10159 on 2026-12-22): otralingo AM-1259 is restructured by otralingo's own agent using this contract (the lead tells it); this repo's own tracks are not rewritten.
 5. Tests: create_track creates history.md; system entries land in history.md and are committed, human entries in conversation.md and are not; the lint on fixtures (clean plan, dated sections, oversized); text tests that the guides name the contract; base stays Markdown-only and free of daemon-era words.
 **Summary**: Found 2026-11-18 on the otralingo project, track AM-1259: its plan.md is 97 KB with about 25 dated STATUS, RELEASE and INCIDENT sections mixed in, and it has no spec and no conversation file. The plug
-**Waiting Reason**: Code passed review and checks; owner decides: split AC-8 and AC-9 (tidy of open tracks, otralingo pilot) into a follow-up and close, or keep open until Phase 6 is done
