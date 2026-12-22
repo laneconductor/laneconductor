@@ -72,7 +72,7 @@ test('the shared setup/next block carries the base add-ons line alone in its own
   assert.match(block, /never run an install command yourself/);
   assert.match(block, /install nothing unless the person says yes/);
   assert.ok(!/\b(now|then|please)\s+run\s+`?claude plugin/i.test(block));
-  for (const e of STARTER) assert.equal(block.includes(`claude plugin install ${e.source.plugin}@${e.source.marketplace}`), !e.adds_mcp_server, `the per-entry commands stay, except for a plugin that adds an MCP server (${e.name})`);
+  for (const e of STARTER) assert.equal(block.includes(`claude plugin install ${e.source.plugin}@${e.source.marketplace}`), !(e.adds_mcp_server || e.third_party_source), `the per-entry commands stay, except for a plugin that adds an MCP server (${e.name})`);
 });
 
 test('the block is for the case where BOTH add-ons are missing; with one add-on the offer is the single one and adds nothing', () => {

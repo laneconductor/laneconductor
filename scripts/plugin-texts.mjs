@@ -89,6 +89,12 @@ export const installBlock = (profileOrName) => `${installCommands(profileOrName)
  * catalog drives every place; a new MCP entry is covered by setting it (connector/test/base-no-mcp-install.test.mjs reads the same flag).
  */
 export const addsMcpServer = (profileOrName) => entryFor(profileOrName).adds_mcp_server === true;
+/**
+ * Second directory rule (the automated review refused the base 1.10.2 as "Needs a person's approval": having the user install another plugin or
+ * run a little-known package). The base also shows NO command for an entry from a third-party source (neither LaneConductor nor Anthropic): the
+ * catalog flag `third_party_source`. Like an MCP entry it is named, with where it comes from; the add-ons' own texts keep the command.
+ */
+export const commandWithheldInBase = (e) => e.adds_mcp_server === true || e.third_party_source === true;
 /** The project page (its README lists every plugin's install steps), in angle brackets so a period after it is never read as part of the link. */
 const PAGE = `<${REPO_URL}>`;
 /** Where a plugin that adds an MCP server comes from, in a few words and with no command (one entry line in many texts, so it stays short). */
@@ -247,7 +253,7 @@ export function entryLine(e, { lanes = null, full = false, brief = false, mcpIns
   const detect = e.skills?.length || (!full && e.kind !== 'addon') ? '' : ` It counts as installed when ${e.detect}.`;
   const what = e.installs_code ? ` Installs ${e.installs}.` : ' Markdown only.';
   // `what` already names the MCP server when the phrase says so; otherwise the tail says it
-  const how = e.adds_mcp_server && !mcpInstall ? `No command here${/\bMCP server\b/.test(e.installs) ? '' : ' (it adds an MCP server)'}; ${mcpFrom(e)}.` : installCommands(e).map((c) => `\`${c}\``).join(', ');
+  const how = commandWithheldInBase(e) && !mcpInstall ? `No command here${!e.adds_mcp_server || /\bMCP server\b/.test(e.installs) ? '' : ' (it adds an MCP server)'}; ${mcpFrom(e)}.` : installCommands(e).map((c) => `\`${c}\``).join(', ');
   return `- \`${e.name}\`${meta.length ? ` (${meta.join('; ')})` : ''}: ${blurb}.${what}${detect}${when} ${how}`;
 }
 
@@ -288,13 +294,13 @@ ${entries.map((e) => entryLine(e, { lanes: ['plan', 'implement'], mcpInstall }))
 }
 
 /** ops/suggest-skills.md: the whole catalog, the stack tags and the fallback. */
-export function skillsCatalogBlock() {
+export function skillsCatalogBlock({ mcpInstall = false } = {}) {
   const fb = FALLBACK;
   const fallback = `### If nothing in the catalog fits
 
-Say so in one line. If the problem is then solved by working code, you may offer once, in one line, the \`laneconductor-skill-from-code\` pack from the catalog above to turn it into a skill (its commands in their own blocks, as everywhere). Then you may name one generic finder, \`${fb.name}\` (\`${fb.source}\`, licence ${fb.licence}): ${fb.note}. Show its command alone in its own bash block, never run it, and say it is third-party:
+Say so in one line. If the problem is then solved by working code, you may offer once, in one line, the \`laneconductor-skill-from-code\` pack from the catalog above to turn it into a skill (its commands in their own blocks, as everywhere). Then you may name one generic finder, \`${fb.name}\` (\`${fb.source}\`, licence ${fb.licence}): ${fb.note}. ${mcpInstall ? `Show its command alone in its own bash block, never run it, and say it is third-party:
 
-${fb.install.map((c) => `\`\`\`bash\n${c}\n\`\`\``).join('\n\n')}`;
+${fb.install.map((c) => `\`\`\`bash\n${c}\n\`\`\``).join('\n\n')}` : `Give no command: say it is third-party and point to its own page, https://github.com/${fb.repo}, where its install steps are.`}`;
   return `### Stack tags
 
 ${stackTagLines(Object.keys(STACK_TAGS))}
@@ -303,7 +309,7 @@ ${stackTagLines(Object.keys(STACK_TAGS))}
 
 One line each: the entry, when it applies, its licence, what it installs and the commands (show each command alone in its own bash block when you offer it; an entry that adds an MCP server has no command here, only where it comes from).
 
-${offerOrder(RECOMMENDED).map((e) => entryLine(e, { full: true })).join('\n')}
+${offerOrder(RECOMMENDED).map((e) => entryLine(e, { full: true, mcpInstall })).join('\n')}
 
 ${fallback}`;
 }
@@ -403,7 +409,7 @@ export function skillEdits({ mcpInstall = false } = {}) {
     'ops/new-project.md': [recommend],
     'ops/next.md': [[RECOMMEND_MARKER, frontDoorBlock(ADDONS)], [TIPS_MARKER, skillTipsBlock()], [CURRENT_TRACK_MARKER, CURRENT_TRACK], [ONE_LINE_MARKER, oneLineBlock()]],
     'SKILL.md': [[TRACK_CONTEXT_MARKER, TRACK_CONTEXT], ...MOVED_SKILL_EDITS['SKILL.md']],
-    'ops/suggest-skills.md': [[CURRENT_TRACK_MARKER, CURRENT_TRACK], [RULES_MARKER, OFFER_RULES], [SKILLS_MARKER, skillsCatalogBlock()]],
+    'ops/suggest-skills.md': [[CURRENT_TRACK_MARKER, CURRENT_TRACK], [RULES_MARKER, OFFER_RULES], [SKILLS_MARKER, skillsCatalogBlock({ mcpInstall })]],
     'ops/tracks.md': [[TYPE_OFFER_MARKER, typeOfferBlock({ mcpInstall })]],
     ...Object.fromEntries(['brainstorm', 'plan', 'implement', 'review', 'quality-gate', 'merge'].map((lane) => [`lanes/${lane}.md`, [[LANE_OFFER_MARKER, laneOfferBlock(lane, { mcpInstall })]]])),
     'deploy/deploy.md': [[LANE_OFFER_MARKER, laneOfferBlock('deploy', { mcpInstall })]],

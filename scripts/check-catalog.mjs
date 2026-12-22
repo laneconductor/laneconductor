@@ -55,6 +55,7 @@ export function checkEntry(e, vocab) {
   if ('installs_code' in e && typeof e.installs_code !== 'boolean') bad('`installs_code` must be true or false');
   if (e.installs_code === true && !e.installs) bad('`installs_code` is true, so `installs` must say what it installs');
   // An MCP server is code: the base names such a plugin but shows no install command for it (Anthropic's directory rule).
+  if ('third_party_source' in e && typeof e.third_party_source !== 'boolean') bad('`third_party_source` must be true or false');
   if ('adds_mcp_server' in e && typeof e.adds_mcp_server !== 'boolean') bad('`adds_mcp_server` must be true or false');
   if (e.adds_mcp_server === true && e.installs_code !== true) bad('`adds_mcp_server` is true, so `installs_code` must be true');
   if (e.installs_code === true && e.adds_mcp_server !== true && /\bMCP\b/.test(String(e.installs ?? ''))) bad('`installs` names an MCP server, so `adds_mcp_server` must be true');
