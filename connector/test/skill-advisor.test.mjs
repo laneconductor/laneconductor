@@ -29,7 +29,7 @@ const has = (text, ...names) => names.forEach((n) => assert.ok(text.includes(n),
 const lineOf = (text, name) => text.split('\n').find((l) => (l.includes('`claude plugin ') || l.includes('No command here')) && (l.startsWith(`- \`${name}\``) || (l.startsWith('- `laneconductor-') && l.includes(`\`${name}\` (stack `))));
 const cmds = (e) => e.install.map((c) => `\`${c}\``).join(', ');
 /** How a base line ends: the commands, or for an entry that adds an MCP server where it comes from and no command. */
-const endsAsInBase = (line, e) => (e.adds_mcp_server ? line.includes(' No command here') && line.endsWith('.') && !/claude plugin|\/plugin /.test(line) : line.endsWith(cmds(e)));
+const endsAsInBase = (line, e) => (e.adds_mcp_server || e.third_party_source ? line.includes(' No command here') && line.endsWith('.') && !/claude plugin|\/plugin /.test(line) : line.endsWith(cmds(e)));
 
 test('the command: suggest-skills is in the catalog, in the first group next to next, with the plain description and the example phrase; the base ships it with its whole procedure', () => {
   const cmd = COMMANDS.find((c) => c.name === 'suggest-skills');
@@ -282,7 +282,7 @@ test('a Type: marketing track gets the offer at plan and at implement, and at cr
     const mk = lineOf(blockOf(skillFile(`lanes/${lane}.md`), lane), 'marketing-skills');
     assert.match(mk, /\(prerequisite; Type marketing\/sales\)/, lane);
     assert.match(mk, /Markdown only\./, lane);
-    assert.ok(mk.endsWith('`claude plugin marketplace add coreyhaines31/marketingskills`, `claude plugin install marketing-skills@marketingskills`'), lane);
+    assert.ok(mk.includes('No command here') && mk.endsWith('get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).') && !mk.includes('claude plugin'), lane);
   }
   assert.match(skillFile('ops/tracks.md'), /\*\*Non-dev types\.\*\* For `marketing`, `sales` or `support`/);
   for (const c of ['new', 'bug', 'feature']) assert.ok(read(`commands/${c}.md`).includes('Candidates for these Types:'), `/${NAMES.base}:${c} carries the Type offer`);

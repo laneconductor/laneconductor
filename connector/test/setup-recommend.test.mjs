@@ -33,7 +33,7 @@ test('TC-16 the generated block in new-project.md names exactly the starter cand
     assert.deepEqual(lines.map((l) => l.match(/^- `([a-z0-9-]+)`/)[1]), order, `${rel}: one line per starter candidate, in offer order`);
     for (const e of STARTER) {
       const line = lines.find((l) => l.startsWith(`- \`${e.name}\``));
-      if (e.adds_mcp_server) assert.ok(line.includes('No command here') && !line.includes(installCommands(e).at(-1)), `${rel}: ${e.name} is named with no command (it adds an MCP server)`);
+      if (e.adds_mcp_server || e.third_party_source) assert.ok(line.includes('No command here') && !line.includes(installCommands(e).at(-1)), `${rel}: ${e.name} is named with no command (it adds an MCP server)`);
       else assert.ok(line.includes(installCommands(e).map((c) => `\`${c}\``).join(', ')), `${rel}: ${e.name} carries its commands`);
     }
   }
@@ -41,7 +41,7 @@ test('TC-16 the generated block in new-project.md names exactly the starter cand
   const own = new Set(ADDONS.map((e) => e.name));
   for (const e of STARTER) {
     const c = `claude plugin install ${e.source.plugin}@${e.source.marketplace}`;
-    assert.equal(read('ops/new-project.md').includes(c), !e.adds_mcp_server, `${c} is shown unless the plugin adds an MCP server`);
+    assert.equal(read('ops/new-project.md').includes(c), !(e.adds_mcp_server || e.third_party_source), `${c} is shown unless the plugin adds an MCP server or comes from a third-party source`);
     if (own.has(e.name)) assert.ok(c.endsWith(`@${market.name}`), c);
   }
 });

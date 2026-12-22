@@ -672,6 +672,7 @@
     {
       "name": "marketing-skills",
       "kind": "thirdparty",
+      "third_party_source": true,
       "display": "Marketing Skills",
       "source": {
         "marketplace": "marketingskills",

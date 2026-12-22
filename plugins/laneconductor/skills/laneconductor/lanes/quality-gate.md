@@ -120,7 +120,7 @@ Before the work, look at what fits this lane and offer what is missing; usually 
 
 Candidates for the `quality-gate` lane (stack tags: ui):
 
-- `marketing-skills` (prerequisite; Type marketing/sales): skills analytics (was analytics-tracking), ab-testing (was ab-test-setup). Markdown only. `claude plugin marketplace add coreyhaines31/marketingskills`, `claude plugin install marketing-skills@marketingskills`
+- `marketing-skills` (prerequisite; Type marketing/sales): skills analytics (was analytics-tracking), ab-testing (was ab-test-setup). Markdown only. No command here; get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).
 - `superpowers`: skills systematic-debugging, verification-before-completion. Installs a session-start hook script, plus Markdown skills. `claude plugin install superpowers@claude-plugins-official`
 - `security-guidance`: security warnings on edits and a diff review when a turn ends. Installs a Python hook script that checks edits. `claude plugin install security-guidance@claude-plugins-official`
 - `playwright` (stack ui): drives a real browser to check a UI flow and take screenshots. Installs an MCP server (Node.js, via npx) that drives a browser. No command here; get it from Anthropic's official marketplace.

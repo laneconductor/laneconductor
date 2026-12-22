@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, RELS, NAMES, CATALOG_REL, buildPlugin } from '../../scripts/build-plugin.mjs';
-import { entryLine, installCommands, installBlock, MARKETPLACE_SOURCE } from '../../scripts/plugin-texts.mjs';
+import { entryLine, installCommands, installBlock, skillsCatalogBlock, MARKETPLACE_SOURCE } from '../../scripts/plugin-texts.mjs';
 
 const catalog = JSON.parse(fs.readFileSync(path.join(REPO, CATALOG_REL), 'utf8'));
 const FLAGGED = catalog.entries.filter((e) => e.adds_mcp_server === true);
@@ -61,12 +61,12 @@ test('a flagged plugin is still named in the base, with what it adds and where i
 });
 
 test('plugins without an MCP server keep their install commands in the base', () => {
-  for (const name of [NAMES.board, 'superpowers', 'frontend-design', 'marketing-skills']) {
+  for (const name of [NAMES.board, 'superpowers', 'frontend-design']) {
     const e = UNFLAGGED.find((x) => x.name === name);
     assert.ok(e, `${name} is an unflagged entry`);
     for (const c of installCommands(e)) assert.ok(all.includes(c), `${name}: ${c}`);
   }
-  for (const e of UNFLAGGED) assert.ok(entryLine(e).includes(installCommands(e).at(-1)), `${e.name}: its line keeps the commands`);
+  for (const e of UNFLAGGED.filter((x) => x.third_party_source !== true)) assert.ok(entryLine(e).includes(installCommands(e).at(-1)), `${e.name}: its line keeps the commands`);
 });
 
 test('the add-ons keep the commands: the parallel README its own install block, and its run command the parallel commands', () => {
@@ -82,4 +82,36 @@ test('the flag alone drives the text: flagging an entry removes its commands fro
   const line = entryLine(flagged);
   assert.ok(line.includes('No command here') && !installCommands(e).some((c) => line.includes(c)), line);
   assert.ok(entryLine(flagged, { mcpInstall: true }).includes(installCommands(e).at(-1)));
+});
+
+// Second refusal (base 1.10.2, 2026-12-18, "Needs a person's approval"): the base must not tell the person to install a third-party source
+// (neither LaneConductor's nor Anthropic's marketplaces) or to run a package with npx. The catalog flag `third_party_source` and the fallback
+// finder's no-command text are read here; the add-ons' own texts keep the commands.
+const THIRD = catalog.entries.filter((e) => e.third_party_source === true);
+test('third-party sources: no install or marketplace command in the base, still named with where they come from', () => {
+  assert.ok(THIRD.some((e) => e.name === 'marketing-skills'), 'marketing-skills is flagged');
+  const bad = [];
+  for (const e of THIRD) {
+    for (const [rel, text] of BASE) {
+      if (new RegExp(`(?:claude plugin|/plugin) install ${esc(e.source.plugin)}@`).test(text)) bad.push(`${rel}: install ${e.name}`);
+      if (new RegExp(`marketplace add ${esc(e.source.add)}\\b`).test(text)) bad.push(`${rel}: marketplace add ${e.source.add}`);
+    }
+    assert.ok(all.includes(`\`${e.name}\``) && all.includes(e.source.add), `${e.name} is named with its source`);
+  }
+  assert.deepEqual(bad, []);
+});
+test('every marketplace add in the base names only LaneConductor or Anthropic sources', () => {
+  const allowed = new Set([MARKETPLACE_SOURCE, 'anthropics/claude-plugins-official']);
+  const bad = [];
+  for (const [rel, text] of BASE) for (const m of text.matchAll(/marketplace add ([\w.-]+\/[\w.-]+)/g)) if (!allowed.has(m[1])) bad.push(`${rel}: ${m[0]}`);
+  assert.deepEqual(bad, []);
+});
+test('the base runs and shows no `npx skills` and no `skills add` command (the fallback finder is a pointer only)', () => {
+  const bad = BASE.filter(([, t]) => /npx\s+skills|skills add/.test(t)).map(([rel]) => rel);
+  assert.deepEqual(bad.filter((r) => !r.includes('laneconductor-skill-from-code') ), [], 'a command that runs a package');
+});
+test('the add-ons keep the commands: the add-on copy of the catalog still shows the finder command and marketing-skills', () => {
+  const t = skillsCatalogBlock({ mcpInstall: true });
+  assert.ok(t.includes('npx skills add vercel-labs/skills') && t.includes('claude plugin marketplace add coreyhaines31/marketingskills'));
+  assert.ok(!skillsCatalogBlock().includes('npx skills add'), 'the base block has no finder command');
 });
