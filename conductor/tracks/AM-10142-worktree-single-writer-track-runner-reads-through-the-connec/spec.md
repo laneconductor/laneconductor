@@ -1,31 +1,20 @@
-# Spec: Worktree single writer: track-runner reads through the connector, code branches never carry track files
+# Spec: one writer for track files
 
 ## Problem Statement
 
-From the audit (findings E1, E2, severity medium). The guides contradict each other: `lanes/implement.md` step 5 tells the agent to tick plan.md and commit in the worktree, while `merge.md` step 3 says "single writer" and the connector guide `implement.md:9` says state belongs on the state branch. The track-runner (`track-runner.md` steps 1-2) reads conversation.md and plan from its worktree copy, which was cut from an earlier HEAD, so human comments added later through the connector are invisible, and it stops when files are missing (seen in this session: planners started in a worktree cut before the track existed). The daemon had a document digest and a bookkeeping-merge helper (services/track-doc-digest.mjs, worktree-artifact-merge.mjs, tracks 10038, 10081).
+From the audit (findings E1, E2, severity medium): the implement guide told a worktree agent to tick `plan.md` and commit there, while the merge guide said only the primary checkout's copy is written. The sub-agent also read its worktree copy, which may be old and has no `conversation.md`. Seen on AM-10155: the agent's ticks stayed on an unmerged branch and the board showed old progress.
 
-Scope: one rule in all guides: never commit `conductor/tracks/**` on a code branch, state goes through `update_track` on the state branch; the merge guide pre-checks that `git diff main...track-N -- conductor/tracks` is empty; the track-runner reads the track with `get_track` (primary), not from disk; take-ours guidance for `tracks-summary.md` and the advice log on merge; start worktrees from the current local main. Coordinate with track 10133 (it rewrites the merge lane text).
+## Decision (owner, 2026-12-28, option 1 of 3)
 
-## Symptom
+The session in the primary checkout is the only writer of `conductor/tracks/**`. A sub-agent commits code only and reports the tasks it finished, its commits, test results and any verdict; the session records them. Rejected: the agent writing the primary copy itself (no conflict check without the add-on); ticks travelling with the branch (the board lags, plan conflicts).
 
-(To be filled in.)
+## Acceptance criteria
 
-## Steps to reproduce
+- [ ] The track-runner has no `update_track` or `append_conversation` tool, is told to write nothing under `conductor/tracks/`, and reads the track from the primary checkout.
+- [ ] The implement and run dispatch prompts say the same, and the dispatching session is told to record the report.
+- [ ] The implement guide states the rule; the merge guide checks that a branch carries no track files.
+- [ ] The connector suite passes, the build check is clean and no lane command grew past its size limit.
 
-(To be filled in.)
+## Out of scope
 
-## Expected result
-
-(To be filled in.)
-
-## Actual result
-
-(To be filled in.)
-
-## Suspected area
-
-(To be filled in.)
-
-## Environment
-
-(To be filled in.)
+Merge handling of `tracks-summary.md` and the advice log; where a worktree is cut from.
