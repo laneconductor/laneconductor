@@ -1,7 +1,7 @@
 # Track 10034: Auto-run demo (throwaway)
 
-**Lane**: backlog
-**Lane Status**: queue
+**Lane**: done
+**Lane Status**: success
 **Phase**: Parked in the backlog on 2026-11-18: belongs to the worker tier (experimental, currently unmaintained), not the plugins.
 **Status**: plan
 **Progress**: 100%

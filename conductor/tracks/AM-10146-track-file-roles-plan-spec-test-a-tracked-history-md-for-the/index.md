@@ -1,7 +1,7 @@
 # Track AM-10146: Track file roles: plan, spec, test, a tracked history.md for the run log, and a lint for a plan that holds a log
 
 **Lane**: done
-**Lane Status**: queue
+**Lane Status**: success
 **Progress**: 100%
 **Phase**: Contract, history.md, plan lint and the create_track note fix shipped in plugins 1.5.0. Tidy of open tracks and the otralingo pilot moved to AM-10159 (2026-12-22).
 **Track Kind**: feature

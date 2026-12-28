@@ -1,7 +1,7 @@
 # Track AM-10155: Agent run statistics: where a track's time and tokens go (an explain for agent work)
 
 **Lane**: implement
-**Lane Status**: running
+**Lane Status**: waiting
 **Progress**: 88%
 **Phase**: Phase 9 in progress (2026-11-22): a short plan first and recommendations across tracks; tasks 33 to 40. Task 31 (HUMAN) still open.
 **Track Kind**: feature
