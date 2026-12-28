@@ -1,27 +1,19 @@
-# Spec: outcome:failure honours max_retries (an Attempts marker bounds the loop)
+# Spec: a failing lane is not retried forever
 
 ## Problem Statement
 
-From the audit (finding A2, severity medium). The connector never reads `max_retries` or counts attempts: otralingo sets `in-progress.max_retries: 2`, so those numbers are dead data, and the implement guide says "leave Lane Status queue" with no bound, so review fail to implement to review can loop forever. The daemon kept `.retry-count` per lane, reset it on lane change, did not count aborts or misconfig, and applied on_failure only after max_retries (conductor/laneconductor.sync.mjs:6938-6999, commit 8f9d6057).
+From the audit (finding A2, severity medium): nothing read `max_retries` or counted attempts, so review fail to implement to review could loop without a bound. The daemon that used to count retries is experimental and unmaintained.
 
-Scope: an `**Attempts**` marker bumped by `update_track outcome:failure`; reset on lane change; at `max_retries` apply `on_failure`, otherwise stay `queue`; decide what the parity shim RETRY_REQUEUE (10131, D11) becomes; tests on the otralingo legacy fixture. Depends on the transitions follow-up track (defaults, stay and stop).
+## Decision (owner, 2026-12-28)
 
-## The need
-
-(To be filled in.)
-
-## Who it is for
-
-(To be filled in.)
-
-## Wanted outcome
-
-(To be filled in.)
+Only Claude can act on a retry limit now, if anything does. So there is no `**Attempts**` marker and no counter in the connector. One rule in the run guide: after implement, review or the quality gate has failed twice on the same track, stop and ask. `max_retries` stays ignored, and new projects no longer get it (or `parallel_limit`) in `workflow.json`.
 
 ## Acceptance criteria
 
-(To be filled in.)
+- [ ] The run guide, in the skill and in the built plugins, states the two-failure limit.
+- [ ] A new project's `workflow.json` holds only lane transitions, the same in the scaffold generator and in `setup/templates.md`.
+- [ ] The connector suite passes and the build check is clean.
 
 ## Out of scope
 
-(To be filled in.)
+Enforcing the limit in code; reading a per-lane number; the old daemon.
