@@ -3,7 +3,7 @@
 // appended under "Reference", whole when the command needs the whole file, otherwise only the sections it uses. Nothing is written by hand:
 // every piece is cut from the shipped skill text. A new pointer in a command needs a new entry here, and a test catches the gap.
 import { section, shift, relink } from './plugin-inline.mjs';
-import { installBlock, getItBlock, addsMcpServer, SHORT_RULE, ADDON_REF_TITLE, ADDON_REF_TITLE_BASE } from './plugin-texts.mjs';
+import { installBlock, getItBlock, SHORT_RULE, SHORT_RULE_WITH_COMMANDS, ADDON_REF_TITLE, ADDON_REF_TITLE_BASE } from './plugin-texts.mjs';
 
 const W = (file) => ({ file });
 const T = (file, ...heads) => ({ file, heads });
@@ -15,10 +15,8 @@ const SCAFFOLD_GENERATE = /#+ setup scaffold generate[\s\S]*?(?=\n#+ setup scaff
 const SCAFFOLD_INTERACTIVE = /#+ setup scaffold \(interactive\)[\s\S]*?(?=\n#+ Older tracks)/;
 const SCAFFOLD = (...drop) => ({ ...W('setup/scaffold.md'), drop });
 const ADDON = { title: ADDON_REF_TITLE, text: () => `Show these as written when the add-on is missing and I ask for parallel work or isolation; never run them.\n\n${installBlock('parallel')}` };
-/** The base's implement and review: the add-on adds an MCP server, so the base names it and gives its page, with no install command (`run` ships in the add-on and keeps ADDON). */
-const ADDON_BASE = addsMcpServer('parallel')
-  ? { title: ADDON_REF_TITLE_BASE, text: () => `Say this when the add-on is missing and I ask for parallel work or isolation; it adds an MCP server, so show no install command for it.\n\n${getItBlock('parallel')}` }
-  : ADDON;
+/** The base's implement and review: the base names the add-on and gives its page, with no install command (`run` ships in the add-on and keeps ADDON). */
+const ADDON_BASE = { title: ADDON_REF_TITLE_BASE, text: () => `Say this when the add-on is missing and I ask for parallel work or isolation; show no command for it: I install it myself from there.\n\n${getItBlock('parallel')}` };
 const TRACKS_SEARCH = T('ops/tracks.md', '## Search first: the default is update, not create');
 const TRACK_FILES = T('ops/tracks.md', '## What goes in each track file', '## Splitting a plan that holds a log');
 const NEWTRACK = '## newTrack `[name] [description]`';
@@ -108,8 +106,9 @@ export function referenceBlock(name, readSkill) {
   const heading = name === 'setup' || name === 'new-project' ? '## Reference: scaffold' : '## Reference';
   const body = spec.refs.map((r) => render(r, readSkill)).join('\n\n');
   // `run` carries five lane guides: the offer rule is written once, at its first appearance, and the later guides point back at it
-  const [first, ...later] = body.split(SHORT_RULE);
-  const once = later.length ? [first, ...later].reduce((out, part, i) => (i === 0 ? part : `${out}${i === 1 ? SHORT_RULE : '**Offer rule**: as in the first lane guide above.'}${part}`), '') : body;
+  const rule = body.includes(SHORT_RULE_WITH_COMMANDS) ? SHORT_RULE_WITH_COMMANDS : SHORT_RULE; // the form the skill text was built with
+  const [first, ...later] = body.split(rule);
+  const once = later.length ? [first, ...later].reduce((out, part, i) => (i === 0 ? part : `${out}${i === 1 ? rule : '**Offer rule**: as in the first lane guide above.'}${part}`), '') : body;
   return `${heading}\n\nFrom the skill files this command names, copied here: whole files, or only the sections the command uses.\n\n${once}`;
 }
 

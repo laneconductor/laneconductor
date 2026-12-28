@@ -49,7 +49,7 @@ the all-in-one plugin for an organization that is not Verified, so only a Markdo
 
 Until track AM-10148 all slash commands lived in the base. To keep the base under 480 KiB of text (the directory accepts a new plugin over
 500 KiB only from a Verified organization), the owner moved `board` and `explain` to the board add-on (typed `/laneconductor-board:board`;
-the base keeps small proxies that name it or show the install commands), `run` to the parallel add-on (`/laneconductor-parallel:run`), and
+the base keeps small proxies that name it or say where to get the add-on), `run` to the parallel add-on (`/laneconductor-parallel:run`), and
 `deploy` to `laneconductor-deploy`. The catalog marks each with `addon`; the lane commands stay in the base.
 
 THE INTERFACE between the plugins (no dependency: the base comes from the directory, the add-ons from our marketplace). It is defined once,
@@ -67,12 +67,14 @@ in `scripts/plugin-texts.mjs`, and tested in `connector/test/interop.test.mjs`:
 DETECTION: Claude sees which tools, agents and files exist. When the connector tools or the board script are present the base uses them and
 recommends nothing; when they are missing the base mentions the add-on once per session, only when the person asks for a board, mentions
 several sessions, people or sub-agents writing the same tracks, worktrees, or wants automatic commits, a privacy scan or a health report;
-it shows the install commands (one per bash block; the person runs them) and never runs an install itself. The directory policy bans
+it names the add-on, what it installs and where it comes from, and the person installs it from there. The base holds NO command that
+installs, adds a marketplace for or updates any plugin, its own included (the directory's check, "Needs a person's approval"); only the
+add-ons' own texts, the root README and the site show commands. The directory policy bans
 listings that exist mainly as advertising, so the base is useful alone and the pointers are short. The text is written once (the
 `BASE_HABITS` funnel paragraph and `ADD_ONS_MD` in `scripts/plugin-texts.mjs`).
 
 THE SKILL ADVISOR (AM-10124) is the same pattern for skills: one dated, public catalog (`connector/plugin-extras/recommended-plugins.json`: our add-ons
-and third-party skill plugins as ordinary entries, with their lanes, track Types, stack tags, level and install commands), checked by
+and third-party skill plugins as ordinary entries, with their lanes, track Types, stack tags, level, source and install commands, which only texts outside the base show), checked by
 `node scripts/check-catalog.mjs` (offline in `npm test`; `--online` resolves every source on the public internet and must pass before an entry
 ships). The base reads no catalog file at run time: `scripts/plugin-texts.mjs` writes the entries into the lane guides, `ops/suggest-skills.md`,
 setup and `next` at build time, so the base stays Markdown and its commands carry their text. It detects what is installed (the session's skills

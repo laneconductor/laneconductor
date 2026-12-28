@@ -10,8 +10,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO, RELS, NAMES, RECOMMENDED, ADDONS, installsNote, shippedSkill, BASE_COMMAND_ONLY_FILES } from '../../scripts/build-plugin.mjs';
-import { OFFER_RULES, SHORT_RULE, DECLINED_FILE, DECLINED_KEY, entryLine, laneOfferBlock, typeOfferBlock, skillsCatalogBlock, skillAdvisorReadmeBlock, skillTipsBlock } from '../../scripts/plugin-texts.mjs';
+import { REPO, RELS, NAMES, RECOMMENDED, ADDONS, installsNote, shippedSkill, BASE_COMMAND_ONLY_FILES, REPO_URL } from '../../scripts/build-plugin.mjs';
+import { OFFER_RULES, SHORT_RULE, SHORT_RULE_WITH_COMMANDS, DECLINED_FILE, DECLINED_KEY, entryLine, laneOfferBlock, typeOfferBlock, skillsCatalogBlock, skillAdvisorReadmeBlock, skillTipsBlock } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS, GROUPS, helpText } from '../src/commands.mjs';
 
 const BASE = path.join(REPO, RELS.base);
@@ -22,14 +22,19 @@ const read = (rel) => fs.readFileSync(path.join(MOVED_TO[rel] ? path.join(REPO, 
 const skillFile = (rel) => (rel in BASE_COMMAND_ONLY_FILES ? shippedSkill(REPO).get(rel) : read(`skills/laneconductor/${rel}`));
 const src = (rel) => fs.readFileSync(path.join(REPO, '.claude/skills/laneconductor', rel), 'utf8');
 const LANE_FILES = { brainstorm: 'lanes/brainstorm.md', plan: 'lanes/plan.md', implement: 'lanes/implement.md', review: 'lanes/review.md', 'quality-gate': 'lanes/quality-gate.md', merge: 'lanes/merge.md', deploy: 'deploy/deploy.md' };
+/** The deploy guide ships in the deploy plugin, so it carries the rule with the commands; every other lane guide here is the base's. */
+const ruleOf = (lane) => (lane === 'deploy' ? SHORT_RULE_WITH_COMMANDS : SHORT_RULE);
 const blockOf = (text, lane) => text.slice(text.indexOf(`Candidates for the \`${lane}\` lane`));
 const has = (text, ...names) => names.forEach((n) => assert.ok(text.includes(n), `names ${n}`));
 // A lane guide lists the stack skill packs as one line that names each (`name` (stack ...)), so a pack is found on that line too.
-// An entry that adds an MCP server has no command in the base's text (Anthropic's directory rule): its line says "No command here" instead.
-const lineOf = (text, name) => text.split('\n').find((l) => (l.includes('`claude plugin ') || l.includes('No command here')) && (l.startsWith(`- \`${name}\``) || (l.startsWith('- `laneconductor-') && l.includes(`\`${name}\` (stack `))));
+// No entry has a command in the base's text (Anthropic's directory rule): a catalog line is the one that says what is installed.
+const lineOf = (text, name) => text.split('\n').find((l) => / Installs |Markdown only\./.test(l) && (l.startsWith(`- \`${name}\``) || (l.startsWith('- `laneconductor-') && l.includes(`\`${name}\` (stack `))));
 const cmds = (e) => e.install.map((c) => `\`${c}\``).join(', ');
-/** How a base line ends: the commands, or for an entry that adds an MCP server where it comes from and no command. */
-const endsAsInBase = (line, e) => (e.adds_mcp_server || e.third_party_source ? line.includes(' No command here') && line.endsWith('.') && !/claude plugin|\/plugin /.test(line) : line.endsWith(cmds(e)));
+/** How a base line ends: where the entry comes from, and no command. */
+const endsAsInBase = (line, e) => {
+  const from = e.source.add === 'laneconductor/laneconductor' ? `<${REPO_URL}>.` : e.source.add === 'anthropics/claude-plugins-official' ? 'Get it from Anthropic\'s official marketplace.' : `Get it from the \`${e.source.add}\` marketplace (not LaneConductor).`;
+  return line.endsWith(from) && !/claude plugin (?!list)|\/plugin /.test(line);
+};
 
 test('the command: suggest-skills is in the catalog, in the first group next to next, with the plain description and the example phrase; the base ships it with its whole procedure', () => {
   const cmd = COMMANDS.find((c) => c.name === 'suggest-skills');
@@ -53,12 +58,14 @@ test('the command: suggest-skills is in the catalog, in the first group next to 
 });
 
 test('size: a lane command carries one short rule (at most 12 lines) and one line per candidate; the long procedure lives only in suggest-skills', () => {
-  assert.ok(SHORT_RULE.split('\n').length <= 12, `${SHORT_RULE.split('\n').length} lines`);
-  assert.ok(SHORT_RULE.length < 1500, `${SHORT_RULE.length} characters`);
+  for (const rule of [SHORT_RULE, SHORT_RULE_WITH_COMMANDS]) {
+    assert.ok(rule.split('\n').length <= 12, `${rule.split('\n').length} lines`);
+    assert.ok(rule.length < 1500, `${rule.length} characters`);
+  }
   assert.ok(OFFER_RULES.length > SHORT_RULE.length * 1.5, 'the long procedure is the long one');
   for (const [lane, rel] of Object.entries(LANE_FILES)) {
     const text = skillFile(rel);
-    assert.equal(text.split(SHORT_RULE).length - 1, 1, `${lane}: the short rule once`);
+    assert.equal(text.split(ruleOf(lane)).length - 1, 1, `${lane}: the short rule once`);
     assert.ok(!text.includes('**How to offer.**') && !text.includes('1. **Look first.**'), `${lane}: not the long procedure`);
     assert.ok(!text.includes('#### `') && !/#### /.test(blockOf(text, lane)), `${lane}: no per-entry heading blocks`);
     const list = blockOf(text, lane);
@@ -67,7 +74,7 @@ test('size: a lane command carries one short rule (at most 12 lines) and one lin
   }
   // the lane commands: the generated guide is the carried text, and `run` carries the rule once for its five guides
   const run = read('commands/run.md');
-  assert.equal(run.split(SHORT_RULE).length - 1, 1, 'run: the short rule once');
+  assert.equal(run.split(SHORT_RULE_WITH_COMMANDS).length - 1, 1, 'run (in the add-on): the short rule once, with the commands');
   assert.ok(run.includes('**Offer rule**: as in the first lane guide above.'));
   for (const lane of ['plan', 'implement', 'review', 'quality-gate', 'merge']) assert.ok(run.includes(`Candidates for the \`${lane}\` lane`), `run: the ${lane} candidates`);
   // track AM-10147 Phase 5 added the owner-step text to the implement and quality-gate guides (+14 lines in run); the lines bound moved from 850 to 875, the bytes bound stays
@@ -78,17 +85,20 @@ test('size: a lane command carries one short rule (at most 12 lines) and one lin
   assert.ok(!read('commands/next.md').includes(SHORT_RULE));
 });
 
-test('TC-4 plain text: one or two sentences, each command alone in its own bash block (no leading $), in-session alternative inline, no form', () => {
+test('TC-4 plain text: one or two sentences, where it comes from and no command, no form; the add-ons\' copies keep the commands', () => {
   assert.match(OFFER_RULES, /Plain text in your reply: never a form, a menu or a question that blocks the work/);
   assert.match(OFFER_RULES, /one or two plain sentences/);
-  assert.match(OFFER_RULES, /each install command alone in its own bash block, one command per block, no leading `\$`/);
-  assert.match(OFFER_RULES, /`\/plugin install <plugin>@<marketplace>` instead \(inline text, not a block\)/);
+  assert.match(OFFER_RULES, /Show no command for it: the person installs it themselves from there/);
+  assert.doesNotMatch(OFFER_RULES, /bash block|\/plugin install|claude plugin install/);
   assert.match(SHORT_RULE, /Plain text, never a form, never blocking/);
-  assert.match(SHORT_RULE, /each install command alone in its own bash block, no leading `\$`/);
+  assert.match(SHORT_RULE, /where it comes from\), and no command/);
+  assert.doesNotMatch(SHORT_RULE, /bash block/);
+  assert.match(SHORT_RULE_WITH_COMMANDS, /each install command alone in its own bash block, no leading `\$`/);
+  assert.match(SHORT_RULE_WITH_COMMANDS, /Never run an install yourself: the person runs it, then `\/reload-plugins`/);
   for (const e of RECOMMENDED) {
     const line = entryLine(e);
-    assert.ok(endsAsInBase(line, e), `${e.name}: the commands close its line, in inline code (or, for an MCP server, where it comes from)`);
-    assert.ok(entryLine(e, { mcpInstall: true }).endsWith(cmds(e)), `${e.name}: the add-ons' copy keeps the commands`);
+    assert.ok(endsAsInBase(line, e), `${e.name}: where it comes from closes its line`);
+    assert.ok(entryLine(e, { withCommands: true }).endsWith(cmds(e)), `${e.name}: the add-ons' copy keeps the commands`);
     assert.ok(e.install.every((c) => !c.startsWith('$') && c.startsWith('claude plugin ')));
     assert.ok(!line.includes('```'), `${e.name}: no fence in a candidate line`);
   }
@@ -99,7 +109,7 @@ test('TC-5, TC-6 at the moment of intent: a prerequisite asks install-first-or-c
   assert.match(OFFER_RULES, /`helps`: a one-line tip/);
   assert.match(OFFER_RULES, /Either way the work is not blocked: with no answer, carry on/);
   assert.match(SHORT_RULE, /`prerequisite`: ask, in the same sentence, whether to install first or carry on; otherwise a one-line tip\. No answer: carry on\./);
-  for (const [lane, rel] of Object.entries(LANE_FILES)) assert.ok(skillFile(rel).includes(SHORT_RULE), `${lane}: the guide carries the short rule`);
+  for (const [lane, rel] of Object.entries(LANE_FILES)) assert.ok(skillFile(rel).includes(ruleOf(lane)), `${lane}: the guide carries the short rule`);
   const level = (n) => RECOMMENDED.find((e) => e.name === n).level;
   assert.equal(level('frontend-design'), 'prerequisite');
   assert.equal(level('marketing-skills'), 'prerequisite');
@@ -108,7 +118,7 @@ test('TC-5, TC-6 at the moment of intent: a prerequisite asks install-first-or-c
 });
 
 test('TC-7 install first, carry on, do not ask again: the three answers', () => {
-  assert.match(OFFER_RULES, /\*Install first\*: show the commands, say nothing has been changed yet, say to run them and then `\/reload-plugins`, and when the person is back start the step again from the top with the skill present/);
+  assert.match(OFFER_RULES, /\*Install first\*: say nothing has been changed yet and name again where it comes from; when the person has installed it and is back, start the step again from the top with the skill present/);
   assert.match(OFFER_RULES, /\*Carry on\*: start the step at once and do not repeat the offer this session/);
   assert.equal(DECLINED_KEY, 'skills.declined');
   assert.equal(DECLINED_FILE, 'skill-advisor-declined.txt', 'the previous location, still read');
@@ -145,7 +155,7 @@ test('TC-8 quiet: nothing missing means no message, at most two items, never twi
   assert.match(OFFER_RULES, /A trivial track gets at most the one-line tip, and a suggestion in the middle of a step .* is one line/);
   assert.match(SHORT_RULE, /else say nothing\. At most two, ours first, never twice in a session/);
   const procedure = skillFile('ops/suggest-skills.md');
-  assert.match(procedure, /dry-run`: the same as nothing, but a rehearsal: print the offer with its commands and change nothing, ask nothing and\s+write\s+nothing/);
+  assert.match(procedure, /dry-run`: the same as nothing, but a rehearsal: print the offer and change nothing, ask nothing and\s+write\s+nothing/);
 });
 
 test('TC-9 detection: the session skills list, `claude plugin list`, .claude/skills and ~/.claude/skills; an installed skill is named, not recommended; the old lookup is gone', () => {
@@ -170,12 +180,11 @@ test('TC-9 detection: the session skills list, `claude plugin list`, .claude/ski
   assert.match(src('lanes/implement.md'), /`social-content`, `launch-strategy`, `analytics-tracking`, `ab-test-setup`/);
 });
 
-test('TC-10 consent: the base shows the commands and never runs an install; a program is called a program, a Markdown pack adds knowledge only', () => {
-  assert.match(OFFER_RULES, /\*\*Never run an install yourself\.\*\* The commands are shown; the person runs them/);
-  assert.match(OFFER_RULES, /retry nothing silently and work around nothing by editing settings or permissions/);
-  assert.match(OFFER_RULES, /only when the person asks: show the exact change first/);
-  assert.match(SHORT_RULE, /Never run an install yourself: the person runs it, then `\/reload-plugins`/);
-  assert.match(SHORT_RULE, /\(what, why here, program or only knowledge\)/);
+test('TC-10 consent: the base shows no command and never installs anything; a program is called a program, a Markdown pack adds knowledge only', () => {
+  assert.match(OFFER_RULES, /\*\*Never install anything yourself\*\*, and change no settings or permissions to turn a plugin on/);
+  assert.match(OFFER_RULES, /The person installs it themselves from the source you named/);
+  assert.match(SHORT_RULE, /The person installs it themselves from there; you never install anything/);
+  assert.match(SHORT_RULE, /\(what, why here, program or only knowledge, where it comes from\)/);
   const catalogText = skillFile('ops/suggest-skills.md');
   for (const e of RECOMMENDED) {
     const l = lineOf(catalogText, e.name);
@@ -198,7 +207,7 @@ test('the hooks: every lane guide has "Offer a missing skill" before "Skills tha
     const text = skillFile(rel);
     if (lane === 'deploy') {
       assert.match(text, /Before step 1, offer the stack's deploy pack if it is missing/);
-      assert.ok(text.includes(laneOfferBlock('deploy', { mcpInstall: true })), 'the deploy plugin keeps every command');
+      assert.ok(text.includes(laneOfferBlock('deploy', { withCommands: true })), 'the deploy plugin keeps every command');
       continue;
     }
     const at = text.indexOf('## Offer a missing skill');
@@ -210,7 +219,7 @@ test('the hooks: every lane guide has "Offer a missing skill" before "Skills tha
   assert.ok(next.includes('## A skill tip') && next.includes(skillTipsBlock()));
   assert.match(next, /add at most ONE line, once per session/);
   assert.match(next, /never show a command here/);
-  assert.match(next, /Tip: `<skill>` \(<one clause on why>\) is not installed; `\/laneconductor:suggest-skills` shows how\./);
+  assert.match(next, /Tip: `<skill>` \(<one clause on why>\) is not installed; `\/laneconductor:suggest-skills` says where it comes from\./);
   assert.ok(skillFile('ops/tracks.md').includes(typeOfferBlock()));
   assert.match(skillFile('ops/new-project.md'), /offer a STARTER SET/);
 });
@@ -221,7 +230,7 @@ test('TC-13 the add-ons are ordinary entries: the same line, offered in the lane
   for (const e of [ADDONS[0], ADDONS[1], third]) {
     const line = entryLine(e, { full: true });
     assert.ok(line.startsWith(`- \`${e.name}\``), `${e.name}: the same line`);
-    assert.ok(line.includes(`: ${e.why}`) && line.includes(`Installs ${e.installs}.`) && endsAsInBase(line, e), `${e.name}: why, what it installs, its commands (none for an MCP server)`);
+    assert.ok(line.includes(`: ${e.why}`) && line.includes(`Installs ${e.installs}.`) && endsAsInBase(line, e), `${e.name}: why, what it installs, where it comes from`);
   }
   const catalogText = skillFile('ops/suggest-skills.md');
   for (const e of ADDONS) {
@@ -282,7 +291,7 @@ test('a Type: marketing track gets the offer at plan and at implement, and at cr
     const mk = lineOf(blockOf(skillFile(`lanes/${lane}.md`), lane), 'marketing-skills');
     assert.match(mk, /\(prerequisite; Type marketing\/sales\)/, lane);
     assert.match(mk, /Markdown only\./, lane);
-    assert.ok(mk.includes('No command here') && mk.endsWith('get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).') && !mk.includes('claude plugin'), lane);
+    assert.ok(mk.endsWith('Get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).') && !mk.includes('claude plugin'), lane);
   }
   assert.match(skillFile('ops/tracks.md'), /\*\*Non-dev types\.\*\* For `marketing`, `sales` or `support`/);
   for (const c of ['new', 'bug', 'feature']) assert.ok(read(`commands/${c}.md`).includes('Candidates for these Types:'), `/${NAMES.base}:${c} carries the Type offer`);
@@ -290,7 +299,7 @@ test('a Type: marketing track gets the offer at plan and at implement, and at cr
 
 test('REQ-7 disclosure: the READMEs say nothing is installed without a yes, from which sources, and what it runs', () => {
   const block = skillAdvisorReadmeBlock();
-  assert.match(block, /\*\*It installs nothing without your yes and never runs an install itself\*\*/);
+  assert.match(block, /\*\*It installs nothing and shows no install command\*\*: it names the skill and where it comes from, and you install it yourself/);
   assert.match(block, /it runs only `claude plugin list` and reads `\.claude\/skills\/` and `~\/\.claude\/skills\/`\. Your "do not ask again" goes in `\.laneconductor\.json`, after a yes/);
   assert.match(block, /A plugin that installs a program or a hosted connection says so first/);
   for (const e of RECOMMENDED) assert.ok(block.includes(`\`${e.source.add}\``), `${e.source.add}: the source is named`);

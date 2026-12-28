@@ -77,12 +77,12 @@ markers). By hand, write the files exactly as it would:
    installed when it is in the session's skills list, in `claude plugin list`, or in `.claude/skills/` or `~/.claude/skills/`; an older
    name counts. For each one installed say "you have `<skill>` installed, use it before writing the content". Offer the missing ones:
 
-   Look first (the session skills list, `claude plugin list`, `.claude/skills/`, `~/.claude/skills/`; an older name counts) and offer only what is missing: at most two, plain text, each install command alone in its own bash block, never run an install, never block, nothing twice in a session or on the declined list. Offer when the track is created, planned and implemented.
+   Look first (the session skills list, `claude plugin list`, `.claude/skills/`, `~/.claude/skills/`; an older name counts) and offer only what is missing: at most two, plain text, say where each comes from, show no command, never install anything, never block, nothing twice in a session or on the declined list. Offer when the track is created, planned and implemented.
 
 Candidates for these Types:
 
-- `marketing-skills` (prerequisite; Type marketing/sales): skills content-strategy, launch (was launch-strategy), copywriting, social (was social-content), sales-enablement, cold-email, prospecting, revops, analytics (was analytics-tracking), ab-testing (was ab-test-setup). Markdown only. No command here; get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).
-- `customer-support` (Type support): skills ticket-triage, draft-response, kb-article, customer-escalation, customer-research. Installs connections to hosted services (Slack, Intercom and more), plus skills. No command here (it adds an MCP server); get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
+- `marketing-skills` (prerequisite; Type marketing/sales): skills content-strategy, launch (was launch-strategy), copywriting, social (was social-content), sales-enablement, cold-email, prospecting, revops, analytics (was analytics-tracking), ab-testing (was ab-test-setup). Markdown only. Get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).
+- `customer-support` (Type support): skills ticket-triage, draft-response, kb-article, customer-escalation, customer-research. Installs connections to hosted services (Slack, Intercom and more), plus skills. It adds an MCP server. Get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
 
 4. Create `history.md` beside the other files, with one header line (`# History: Track INITIALS-<n>`, the id only) and nothing else.
 5. Print `✅ Track <n> created in conductor/tracks/<folder>/.`

@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { REPO, PLUGIN_REL, PARALLEL_REL, BOARD_REL, PROFILES, NAMES, RELS, BOARD_SCRIPT_GLOB, BOARD_SCRIPT_REL, PLUGINS_CACHE, CONNECTOR_TOOL_PREFIX, SERVER_KEY, PROXY_COMMANDS, installBlock, toolsUsedBy } from '../../scripts/build-plugin.mjs';
+import { getItBlock } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS as CATALOG } from '../src/commands.mjs';
 import { TOOLS } from '../src/tools/index.mjs';
 import { spawnRaw } from './helpers/rawstdio.mjs';
@@ -105,10 +106,10 @@ for (const [label, profiles] of SETS) {
     for (const p of profiles.filter((x) => x !== 'base')) assert.deepEqual([surface(dirs[p]).commands.sort(), surface(dirs[p]).skills], [CATALOG.filter((c) => c.addon === p).map((c) => c.name).sort(), []], `${NAMES[p]} registers its own commands and no skill`);
   });
 
-  test(`matrix (${label}): the base's board proxy shows the install commands; the add-on's board command finds the script by its Glob when installed (TC-4, TC-6)`, () => {
+  test(`matrix (${label}): the base's board proxy says where to get the add-on, with no command; the add-on's board command finds the script by its Glob when installed (TC-4, TC-6)`, () => {
     const { home, dirs } = install(profiles);
     const proxy = fs.readFileSync(path.join(dirs.base, 'commands/board.md'), 'utf8');
-    assert.ok(proxy.includes(installBlock('board')), 'the base proxy holds the install commands for when the add-on is missing');
+    assert.ok(proxy.includes(getItBlock('board')) && !/claude plugin (install|update|marketplace)/.test(proxy), 'the base proxy says where to get the add-on when it is missing, with no command');
     assert.ok(!proxy.includes(BOARD_SCRIPT_GLOB), 'the proxy looks for no script: it names the add-on\'s command');
     const board = profiles.includes('board') ? fs.readFileSync(path.join(dirs.board, 'commands/board.md'), 'utf8') : fs.readFileSync(path.join(REPO, RELS.board, 'commands/board.md'), 'utf8');
     for (const text of [board]) {
@@ -135,7 +136,7 @@ for (const [label, profiles] of SETS) {
       assert.equal(r.status, 0, r.stderr);
       assert.ok(fs.existsSync(path.join(site, 'board.html')) && JSON.stringify(readJson(path.join(site, 'board.json'))).includes('401'));
     } else {
-      assert.deepEqual(found, [], 'only the marketplace clone has the script: nothing is found, so the command shows the install commands and does nothing else');
+      assert.deepEqual(found, [], 'only the marketplace clone has the script: nothing is found, so the command says where to get it and does nothing else');
     }
   });
 

@@ -45,38 +45,16 @@ The full list of what each plugin provides, and which commands need which add-on
 
 ## Install
 
-In Claude Code:
-
-```bash
-claude plugin marketplace add laneconductor/laneconductor
-```
-
-```bash
-claude plugin install laneconductor@laneconductor
-```
-
-{{FULL_INSTALL}}
-
-Add `--scope local` to install it for one project only, or `--scope user` for all. Or use "Upload plugin"
-in Claude (desktop app or claude.ai: Customize, Plugins, Add) with `laneconductor-<version>.zip` from the Releases page of
-https://github.com/laneconductor/laneconductor. Update with `claude plugin marketplace update laneconductor`, then
-`claude plugin update laneconductor@laneconductor`. If you keep a copy of the LaneConductor skill in your own project
-(`.claude/skills/laneconductor`) or in `~/.claude/skills`, remove it so the skill is not loaded twice.
+The install steps are on the project page, https://github.com/laneconductor/laneconductor. In Claude (desktop app or claude.ai:
+Customize, Plugins, Add) you can also use "Upload plugin" with `laneconductor-<version>.zip` from the Releases page there. If you
+keep a copy of the LaneConductor skill in your own project (`.claude/skills/laneconductor`) or in `~/.claude/skills`, remove it so
+the skill is not loaded twice.
 
 ## Moving from the all-in-one plugin (versions 0.x)
 
-Before 1.0.0 `laneconductor` also held the connector and the board; they are now the two add-ons above. On 0.x, uninstall the old
-plugin, install the base and the add-ons you want, and restart your sessions:
-
-```bash
-claude plugin uninstall laneconductor
-```
-
-```bash
-claude plugin install laneconductor@laneconductor
-```
-
-Your tracks are unchanged.
+Before 1.0.0 `laneconductor` also held the connector and the board; they are now the two add-ons above. On 0.x, remove the old
+plugin, then get the current base and the add-ons you want as the project page describes, and restart your sessions. Your tracks
+are unchanged.
 
 ## If Claude Code asks about reading a file
 

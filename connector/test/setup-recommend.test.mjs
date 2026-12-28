@@ -1,17 +1,15 @@
 // Track AM-10133 Phase 4: setup ends with a "what else fits this project" step, generated from the one catalog
-// (connector/plugin-extras/recommended-plugins.json). It only shows the install commands, each alone in its own bash fence.
+// (connector/plugin-extras/recommended-plugins.json). It names each entry, what it installs and where it comes from, and shows no command.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { REPO, RELS, RECOMMENDED, ADDONS, NAMES, buildPlugin, installCommands, installsNote, RECOMMEND_MARKER, setupRecommendBlock, RELOAD_COMMAND } from '../../scripts/build-plugin.mjs';
+import { REPO, RELS, RECOMMENDED, ADDONS, NAMES, buildPlugin, installsNote, RECOMMEND_MARKER, setupRecommendBlock, REPO_URL } from '../../scripts/build-plugin.mjs';
 import { STARTER, offerOrder } from '../../scripts/plugin-texts.mjs';
 
 const BASE = path.join(REPO, RELS.base, 'skills/laneconductor');
 const read = (rel) => fs.readFileSync(path.join(BASE, rel), 'utf8');
-import { BASE_BUNDLES, BASE_ADDONS_INSTALL } from '../../scripts/plugin-texts.mjs';
-// The base's one line leaves out an add-on that adds an MCP server (Anthropic's directory rule); with one add-on left there is no combined fence.
-const BASE_FENCES = BASE_BUNDLES.addons_install.length >= 2 ? [BASE_ADDONS_INSTALL] : [];
+const sourceWords = (e) => (e.source.add === 'laneconductor/laneconductor' ? REPO_URL : e.source.add === 'anthropics/claude-plugins-official' ? 'Anthropic\'s official marketplace' : `\`${e.source.add}\``);
 const bashFences = (text) => [...text.matchAll(/```bash\n([\s\S]*?)\n```/g)].map((m) => m[1]);
 
 test('TC-15 every starter-set candidate has a one-line setup_fit of 10 to 200 characters', () => {
@@ -20,36 +18,27 @@ test('TC-15 every starter-set candidate has a one-line setup_fit of 10 to 200 ch
   for (const e of STARTER) assert.ok(typeof e.setup_fit === 'string' && !e.setup_fit.includes('\n') && e.setup_fit.length >= 10 && e.setup_fit.length <= 200, `${e.name}: setup_fit`);
 });
 
-test('TC-16 the generated block in new-project.md names exactly the starter candidates, one line each with its commands in inline code (Claude shows each alone in its own bash block), and the one-line add-ons install in its own fence', () => {
-  const expected = BASE_FENCES; // the one-line install of both add-ons is the one fence (AM-10128), when both are in the base's bundle
+test('TC-16 the generated block in new-project.md names exactly the starter candidates, one line each with where it comes from, and no command', () => {
   for (const rel of ['ops/new-project.md']) { // release 1.9.5: setup.md holds no starter set
     const text = read(rel);
     assert.ok(!text.includes(RECOMMEND_MARKER), `${rel}: the marker is replaced`);
-    assert.deepEqual(bashFences(text), expected, `${rel}: at most one fence, the add-ons line`);
+    assert.deepEqual(bashFences(text), [], `${rel}: no command fence`);
     assert.ok(text.includes(setupRecommendBlock()), `${rel}: holds the generated block`);
-    assert.ok(text.includes(`then the reload step`) && text.includes(`\`${RELOAD_COMMAND}\``), `${rel}: the reload step`);
+    assert.ok(!/claude plugin (install|marketplace|update)|reload-plugins/.test(text), `${rel}: no command and no reload step`);
     const order = offerOrder(STARTER).map((e) => e.name);
     const lines = text.split('\n').filter((l) => /^- `[a-z0-9-]+`/.test(l));
     assert.deepEqual(lines.map((l) => l.match(/^- `([a-z0-9-]+)`/)[1]), order, `${rel}: one line per starter candidate, in offer order`);
     for (const e of STARTER) {
       const line = lines.find((l) => l.startsWith(`- \`${e.name}\``));
-      if (e.adds_mcp_server || e.third_party_source) assert.ok(line.includes('No command here') && !line.includes(installCommands(e).at(-1)), `${rel}: ${e.name} is named with no command (it adds an MCP server)`);
-      else assert.ok(line.includes(installCommands(e).map((c) => `\`${c}\``).join(', ')), `${rel}: ${e.name} carries its commands`);
+      assert.ok(line.includes(sourceWords(e)), `${rel}: ${e.name} says where it comes from`);
     }
-  }
-  const market = JSON.parse(fs.readFileSync(path.join(REPO, '.claude-plugin/marketplace.json'), 'utf8'));
-  const own = new Set(ADDONS.map((e) => e.name));
-  for (const e of STARTER) {
-    const c = `claude plugin install ${e.source.plugin}@${e.source.marketplace}`;
-    assert.equal(read('ops/new-project.md').includes(c), !(e.adds_mcp_server || e.third_party_source), `${c} is shown unless the plugin adds an MCP server or comes from a third-party source`);
-    if (own.has(e.name)) assert.ok(c.endsWith(`@${market.name}`), c);
   }
 });
 
 test('TC-17 the block shows only: it says never run, no install without a yes, skip what is installed, and say nothing when nothing fits', () => {
   const text = setupRecommendBlock();
-  assert.match(text, /never run\s+an install command yourself/);
-  assert.match(text, /install nothing unless the person says yes/);
+  assert.match(text, /show no command: the person installs it themselves from there/);
+  assert.match(text, /You install nothing/);
   assert.match(text, /counts as installed when/);
   assert.match(text, /If nothing fits, say nothing and go on/);
   assert.match(text, /Mention each plugin once in this session/);
@@ -74,22 +63,21 @@ test('TC-11 TC-12 the starter set: at most four, none installed, once; derived f
 });
 
 test('TC-19/20 no other base text recommends an add-on unconditionally or names a plugin that is not a catalog entry', () => {
-  const known = new Set([...RECOMMENDED.map((e) => e.name), NAMES.base]);
-  const marketplaces = new Set(['laneconductor', ...RECOMMENDED.map((e) => e.source.marketplace)]);
+  const known = new Set([...RECOMMENDED.map((e) => e.name), NAMES.base, NAMES.deploy]);
   const built = buildPlugin(REPO, 'base');
   for (const [rel, f] of built.files ?? built) {
     if (!/\.md$/.test(rel)) continue;
     const text = String(Buffer.isBuffer(f.content ?? f) ? (f.content ?? f).toString('utf8') : (f.content ?? f));
-    for (const m of text.matchAll(/claude plugin install ([a-z-]+)@([a-z-]+)/g)) { assert.ok(known.has(m[1]), `${rel}: ${m[0]}`); assert.ok(marketplaces.has(m[2]), `${rel}: ${m[0]}`); const e = RECOMMENDED.find((x) => x.name === m[1]); assert.equal(m[2], e ? e.source.marketplace : 'laneconductor', `${rel}: ${m[0]}`); }
+    for (const m of text.matchAll(/`(laneconductor-[a-z-]+)`/g)) assert.ok(known.has(m[1]), `${rel}: ${m[0]}`);
   }
 });
 
-test('TC-21 the block is built from the catalog: a fake skillpack entry gets its own paragraph and fences', () => {
+test('TC-21 the block is built from the catalog: a fake skillpack entry gets its own line, with its source and no command', () => {
   const fake = { name: 'fake-skillpack', kind: 'skillpack', display: 'Fake', source: { marketplace: 'fakemarket', add: 'someone/fake', plugin: 'fake-skillpack' }, installs_code: false, lanes: ['plan'], types: ['dev'], stack: [], level: 'helps', skills: [], licence: 'MIT', why: 'a pack of fake skills for tests of the block', adds: ['x'], setup_fit: 'the project has fake needs of some kind', detect: 'a skill named fake exists', triggers: ['the person asks for fake things'] };
   const text = setupRecommendBlock([...STARTER, fake]);
   assert.ok(text.includes('- `fake-skillpack`') && text.includes('It fits when the project has fake needs of some kind.'));
-  assert.ok(text.includes('`claude plugin marketplace add someone/fake`, `claude plugin install fake-skillpack@fakemarket`'));
-  assert.deepEqual(bashFences(text), BASE_FENCES);
+  assert.ok(text.includes('Get it from the `someone/fake` marketplace (not LaneConductor).') && !text.includes('claude plugin marketplace'));
+  assert.deepEqual(bashFences(text), []);
 });
 
 test('ADD-ONS.md prints each entry\'s setup_fit, and the setup command points at the step', () => {

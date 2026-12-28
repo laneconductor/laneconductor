@@ -26,20 +26,12 @@ The board: one private page of every track by lane.
 - **Relevant when**: the person asks for a board or dashboard (`/laneconductor:board`, `/laneconductor:board refresh`).
 - **Offered at setup when**: a team will follow the tracks, the project already has more than a handful of them, or the person wants an overview of every track by lane.
 
-```bash
-claude plugin marketplace add laneconductor/laneconductor
-```
-
-```bash
-claude plugin install laneconductor-board@laneconductor
-```
-
-Then run `/reload-plugins` in the session. Inside a session you can type `/plugin marketplace add laneconductor/laneconductor` and `/plugin install laneconductor-board@laneconductor` instead (that opens the plugin's details for review).
+`laneconductor-board` is a separate plugin from the LaneConductor marketplace that adds a script (a Node.js program, no packages) and its page; its own page has the install steps: <https://github.com/laneconductor/laneconductor>.
 
 ## Rules
 
-- The person runs the commands above, in their own terminal or session. NEVER run an install command yourself. An add-on that adds an MCP server has no command here: give the link to its own page.
-- After installing, the person types `/reload-plugins`; a running session keeps the connector version it started with, so restart it
-  after an update.
+- Name the add-on, say what it adds and where it comes from, and show no command: the person installs it themselves from its own page.
+  NEVER install a plugin yourself.
+- A running session keeps the connector version it started with, so restart it after an add-on is installed or updated.
 - Track files written with or without an add-on are the same files: nothing in `conductor/` needs to change.
 - If the person declines, do not bring it up again. More: https://github.com/laneconductor/laneconductor

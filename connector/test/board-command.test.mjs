@@ -71,14 +71,15 @@ test('the shipped skill and help say the same: board opens, board refresh rebuil
   assert.match(read('skills/laneconductor/ADD-ONS.md'), /`\/laneconductor:board`, `\/laneconductor:board refresh`/);
 });
 
-test('track AM-10148: the base board and explain are proxies: they check for the add-on, name its command, say to update an old one, or show the install', () => {
+test('track AM-10148: the base board and explain are proxies: they check for the add-on, name its command, say an old one needs a newer version, or say where to get it, with no command', () => {
   for (const name of ['board', 'explain']) {
     const t = read(`commands/${name}.md`);
     assert.ok(t.length < 2000, `${name}: the proxy stays small (${t.length} bytes)`);
     assert.ok(t.includes(`type \`/laneconductor-board:${name} $ARGUMENTS\` instead`), `${name}: names the add-on's command exactly`);
-    assert.match(t, /older than \d+\.\d+\.\d+, which brought the command/, `${name}: an installed but old add-on gets the update commands`);
-    assert.match(t, /```bash\nclaude plugin update laneconductor-board@laneconductor\n```/);
-    assert.match(t, /```bash\nclaude plugin install laneconductor-board@laneconductor\n```/);
+    assert.match(t, /older than \d+\.\d+\.\d+, which brought the command: say so .* on its own page, <https:\/\/github\.com\/laneconductor\/laneconductor>\. Show no command/, `${name}: an installed but old add-on is pointed at its page`);
+    assert.match(t, /Show no command and install nothing/);
+    assert.match(t, /`laneconductor-board` is a separate plugin from the LaneConductor marketplace/);
+    assert.ok(!/claude plugin (install|update|marketplace)|```/.test(t), `${name}: no install or update command`);
     assert.ok(!/## Reference|lc-board\.mjs|lc-explain\.mjs|~\/\.claude/.test(t), `${name}: no copied skill text, no script, no plugin path`);
   }
 });

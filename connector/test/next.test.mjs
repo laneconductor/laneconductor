@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { REPO, RELS, NAMES, buildPlugin, diffAgainstDisk, setupRecommendBlock, frontDoorBlock, RECOMMEND_MARKER, ADDONS, NEXT_JOURNEY, shippedSkill } from '../../scripts/build-plugin.mjs';
-import { ADDONS_INSTALL, BASE_ADDONS_INSTALL, STARTER, installCommands } from '../../scripts/plugin-texts.mjs';
+import { STARTER } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS, GROUPS, helpText, helpLines, fillProcedure } from '../src/commands.mjs';
 import { buildInstructions } from '../src/instructions.mjs';
 import { buildFixture, FIXTURES, RANKING } from './helpers/next-fixtures.mjs';
@@ -216,7 +216,7 @@ test('TC-9, TC-10: the parallel add-on offers next as a prompt, and the plugin m
   assert.deepEqual(diffAgainstDisk(REPO), []);
 });
 
-test('TC-11, TC-12: the recommendation block in ops/next.md is the setup block for the add-ons, from the one catalog, with their commands and the one-line add-ons install in its own bash block', () => {
+test('TC-11, TC-12: the recommendation block in ops/next.md is the setup block for the add-ons, from the one catalog, named with no command', () => {
   // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full.
   const text0 = String(buildPlugin(REPO, 'base').get('commands/next.md').content);
   const block = frontDoorBlock(ADDONS); // next keeps the add-ons offer of the front door (the entries and the one line, without the setup-time prose); the full starter set is setup's and new-project's
@@ -235,14 +235,9 @@ test('TC-11, TC-12: the recommendation block in ops/next.md is the setup block f
   assert.ok(NEXT_MD.includes(RECOMMEND_MARKER), 'the source holds the marker, not the text');
   for (const e of ADDONS) assert.ok(!NEXT_MD.includes(e.name), `the source ops/next.md names no add-on by hand (${e.name})`);
   const fences = [...text0.matchAll(/```bash\n([^\n]+)\n```/g)].map((m) => m[1]);
-  // the base's one line leaves out an add-on that adds an MCP server (Anthropic's directory rule): with the board alone left, it is the board's line
-  assert.ok(!fences.includes(ADDONS_INSTALL), 'the base carries no one line with an add-on that adds an MCP server');
-  assert.ok(fences.includes(BASE_ADDONS_INSTALL), 'the base one-line install is in its own fence');
-  assert.equal(fences.filter((f) => f === BASE_ADDONS_INSTALL).length, 1, 'written once');
-  for (const e of ADDONS) {
-    if (e.adds_mcp_server) assert.ok(!block.includes(installCommands(e.name).at(-1)) && block.includes(`- \`${e.name}\``) && block.includes('No command here'), `${e.name} is named with no command`);
-    else assert.ok(installCommands(e.name).every((c) => block.includes(`\`${c}\``)), `${e.name}: its line carries its commands in inline code`);
-  }
+  assert.ok(!fences.some((f) => f.includes('claude plugin')), 'no install command in a fence');
+  for (const e of ADDONS) assert.ok(block.includes(`- \`${e.name}\``) && !block.includes(`claude plugin install ${e.name}@`), `${e.name} is named with no command`);
+  assert.match(block, /show no command: the person installs it themselves from there/);
 });
 
 test('TC-14, TC-15: the habits carry the two edits; the server instructions point to next and stay under the limit', () => {

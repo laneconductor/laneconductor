@@ -21,8 +21,8 @@
 //   board     plugins/laneconductor-board     add-on: the board script and its page.
 //
 // No dependency between them: the base DETECTS the add-ons (the tools by their prefix, the agent by name, the board script by Glob), uses
-// them when present and recommends nothing, and otherwise mentions an add-on once, only when relevant, showing the install commands and
-// never running them. The interface (tool prefix, server key, script path, agent name) is in scripts/plugin-texts.mjs and
+// them when present and recommends nothing, and otherwise mentions an add-on once, only when relevant, naming it and where it comes from,
+// with no install command (the base holds none; see plugin-texts.mjs). The interface (tool prefix, server key, script path, agent name) is in scripts/plugin-texts.mjs and
 // connector/ARCHITECTURE.md. A plugin's slash prefix is its name. Until track AM-10148 every slash command lived in the base; since then
 // (owner decision 2026-12-04, to keep the base's text under the directory's 500 KiB limit) the catalog's `addon` field moves four out:
 // `board` and `explain` to the board add-on (the base keeps a short proxy of each that checks for the add-on), `run` to the parallel
@@ -62,14 +62,14 @@ import {
   DISPLAY, MARKETPLACE, MARKETPLACE_ADD_COMMAND, MARKETPLACE_SOURCE, MIGRATION_UNINSTALL_COMMAND, NAMES, PRIVACY_URL, PROFILES, RELOAD_COMMAND,
   RELS, REPO_URL, SCAFFOLD_SCRIPT_GLOB, SERVER_KEY, TRACK_RUNNER_AGENT, connectorLine, installBlock, installCommands, sessionInstallCommands, skillEdits, toolRef, toolsUsedBy,
   RECOMMEND_MARKER, setupRecommendBlock, frontDoorBlock, NEXT_JOURNEY, skillAdvisorReadmeBlock,
-  PROXY_COMMANDS, MOVED_SKILL_FILES, DEPLOY_REL, slashOf, proxyBody, updateCommands, BOARD_COMMANDS_SINCE, DEPLOY_ENTRY, deployInstallBlock,
+  PROXY_COMMANDS, MOVED_SKILL_FILES, DEPLOY_REL, slashOf, proxyBody, BOARD_COMMANDS_SINCE, DEPLOY_ENTRY, deployInstallBlock,
 } from './plugin-texts.mjs';
 
 export {
   ADD_ONS_MD, PLUGINS_CACHE, ADDONS, CATALOG_REL, RECOMMENDED, addonsReadmeBlock, installsNote, BASE_HABITS, BASE_PROCEDURES, BOARD_SCRIPT_GLOB, BOARD_SCRIPT_REL, EXPLAIN_SCRIPT_GLOB, CONNECTOR_TOOL_PREFIX, MARKETPLACE_ADD_COMMAND, MIGRATION_UNINSTALL_COMMAND,
   NAMES, PRIVACY_URL, PROFILES, RELOAD_COMMAND, RELS, REPO_URL, SCAFFOLD_SCRIPT_GLOB, SERVER_KEY, TRACK_RUNNER_AGENT, connectorLine, installBlock, installCommands, sessionInstallCommands, skillEdits,
   toolRef, toolsUsedBy, RECOMMEND_MARKER, setupRecommendBlock, frontDoorBlock, NEXT_JOURNEY,
-  PROXY_COMMANDS, MOVED_SKILL_FILES, DEPLOY_REL, slashOf, proxyBody, updateCommands, BOARD_COMMANDS_SINCE, DEPLOY_ENTRY, deployInstallBlock,
+  PROXY_COMMANDS, MOVED_SKILL_FILES, DEPLOY_REL, slashOf, proxyBody, BOARD_COMMANDS_SINCE, DEPLOY_ENTRY, deployInstallBlock,
 };
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -276,8 +276,8 @@ export const MOVED_FILES = Object.values(MOVED_SKILL_FILES).flat();
  * The skill as the plugins ship it, keyed by path inside the skill: every file of the source (without legacy/) with its edits applied,
  * SKILL.md with Habits appended, and the generated ADD-ONS.md. The base ships all but MOVED_FILES; the add-ons take their own from here.
  */
-export function shippedSkill(repo = REPO, { mcpInstall = false } = {}) {
-  const edits = skillEdits({ mcpInstall }); // the base's text by default; the add-ons' copies keep the commands of plugins that add an MCP server
+export function shippedSkill(repo = REPO, { withCommands = false } = {}) {
+  const edits = skillEdits({ withCommands }); // the base's text by default, with no install command; the add-ons' copies keep them
   const out = new Map();
   for (const r of walk(path.join(repo, SKILL_SRC))) {
     if (SKILL_EXCLUDE_DIRS.some((d) => r.startsWith(`${d}/`))) continue;
@@ -295,7 +295,7 @@ const skillReader = (skill) => (r) => { if (!skill.has(r)) throw new Error(`no s
 
 /** An add-on's commands (rendered as the base renders its own, carrying the skill text they use) and the skill files that moved with them. */
 function addMovedCommands(c, repo, profile) {
-  const skill = shippedSkill(repo, { mcpInstall: true }); // an add-on's own text may show every install command
+  const skill = shippedSkill(repo, { withCommands: true }); // an add-on's own text may show every install command
   for (const r of MOVED_SKILL_FILES[profile] ?? []) c.add(`skills/laneconductor/${r}`, skill.get(r));
   for (const cmd of commandsOf(profile)) c.add(`commands/${cmd.name}.md`, renderBaseCommand(cmd, skillReader(skill)));
 }
@@ -498,7 +498,7 @@ export function buildPluginMap(facts) {
   row('Files', (f) => (f.program ? 'Markdown, JSON, PNG and the program files above (not accepted by the directory portal)' : 'Markdown and JSON only, no image (what the directory portal accepts)'));
   row('Installs code', (f) => { const e = RECOMMENDED.find((x) => x.name === f.name); return e?.installs_code ? `yes: ${e.installs}` : 'no'; });
   row('Needs the others', () => 'no: each works alone');
-  L.push('', 'The base is the plugin prepared for Anthropic\'s directory; the add-ons are installed from the marketplace `' + MARKETPLACE_SOURCE + '` only. No plugin depends on another: the base looks at what is installed (the tools by their prefix, the agent by name, the board script by Glob), uses it when present and recommends nothing; when it is missing it mentions the add-on once, only when relevant, shows the install commands and never runs them.', '');
+  L.push('', 'The base is the plugin prepared for Anthropic\'s directory; the add-ons are installed from the marketplace `' + MARKETPLACE_SOURCE + '` only. No plugin depends on another: the base looks at what is installed (the tools by their prefix, the agent by name, the board script by Glob), uses it when present and recommends nothing; when it is missing it mentions the add-on once, only when relevant: the base names it and where it comes from, shows no install command and installs nothing.', '');
   L.push(`A fourth plugin, \`${NAMES.deploy}\`, holds the ${list(commandsOf(DEPLOY_PROFILE).map((c) => c.name))} command and the deploy guides (Markdown only, its own version, from the same marketplace). Four commands ship outside the base, so that the base stays under the directory's size limit for text (track AM-10148): ${COMMANDS.filter((c) => c.addon).map((c) => `\`${slashOf(c)}\``).join(', ')}.`, '');
   L.push('## Commands and where they ship', '');
   L.push(`| Command | Ships in | Works alone | Uses \`${parallel.name}\` when present | Needs \`${board.name}\` |`, '| :--- | :--- | :---: | :--- | :--- |');
@@ -541,7 +541,7 @@ function buildEverything(repo) {
   const common = { PRIVACY_URL, ADDONS: addonsReadmeBlock(), FULL_INSTALL: fullInstallBlock(), NEXT_JOURNEY, SKILL_ADVISOR: skillAdvisorReadmeBlock() };
   for (const p of PROFILES) {
     const own = RECOMMENDED.find((e) => e.name === NAMES[p]);
-    const vars = { ...common, ...(p === 'base' ? { FULL_INSTALL: fullInstallBlock({ base: true }) } : {}), PLUGIN_MAP: shortMap(facts, p), VERSION: pluginVersion(p, repo), INSTALL_SELF: own ? installBlock(p) : '', SELF_NOTE: own ? installsNote(p) : '' };
+    const vars = { ...common, PLUGIN_MAP: shortMap(facts, p), VERSION: pluginVersion(p, repo), INSTALL_SELF: own ? installBlock(p) : '', SELF_NOTE: own ? installsNote(p) : '' };
     built[p].add('README.md', fill(fs.readFileSync(path.join(repo, README_SRC, `${p}.md`), 'utf8'), vars));
   }
   return { plugins: Object.fromEntries(PROFILES.map((p) => [p, built[p].files])), facts, map: buildPluginMap(facts) };
