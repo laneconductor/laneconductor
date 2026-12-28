@@ -1,14 +1,14 @@
 // Track AM-10128 (owner decision 2026-11-18): the full version (base + board + parallel) is offered in ONE copy-pasteable line. The two lines are
 // derived by scripts/plugin-texts.mjs from the catalog (connector/plugin-extras/recommended-plugins.json): `full_install` for use OUTSIDE Claude
 // (the add-ons' READMEs, the root README, the website) and `addons_install` for use INSIDE a session where the base is already installed. The base's
-// own text (its README, new-project, next) uses both without the plugins that add an MCP server (Anthropic's directory rule).
+// own text uses neither: it shows no install command at all (Anthropic's directory rule; see base-no-mcp-install.test.mjs).
 // The per-add-on commands stay for a person who wants one add-on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, RELS, NAMES, PROFILES, RECOMMENDED, ADDONS, CATALOG_REL, buildPlugin, setupRecommendBlock, frontDoorBlock } from '../../scripts/build-plugin.mjs';
-import { STARTER, FULL_INSTALL, FULL_UPDATE, ADDONS_INSTALL, BASE_FULL_INSTALL, BASE_ADDONS_INSTALL, BASE_BUNDLES, oneLineInstall, fullInstallBlock, BUNDLES, MARKETPLACE, MARKETPLACE_SOURCE } from '../../scripts/plugin-texts.mjs';
+import { STARTER, FULL_INSTALL, FULL_UPDATE, ADDONS_INSTALL, oneLineInstall, fullInstallBlock, BUNDLES, MARKETPLACE, MARKETPLACE_SOURCE } from '../../scripts/plugin-texts.mjs';
 
 const catalog = JSON.parse(fs.readFileSync(path.join(REPO, CATALOG_REL), 'utf8'));
 const market = JSON.parse(fs.readFileSync(path.join(REPO, '.claude-plugin/marketplace.json'), 'utf8'));
@@ -46,88 +46,36 @@ test('the two lines are built only from catalog names and the marketplace, as ex
   assert.equal(oneLineInstall(['laneconductor-board']), 'claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor-board@laneconductor');
 });
 
-// Anthropic's directory rule: the base's text installs no plugin that adds an MCP server, so the base's bundles leave those out (they are derived
-// from the catalog's flag `adds_mcp_server`); the add-ons' READMEs, the root README and the website keep the full lines.
-test('the base bundles are the catalog bundles without the plugins that add an MCP server', () => {
-  const keep = (n) => n === NAMES.base || !RECOMMENDED.find((e) => e.name === n).adds_mcp_server;
-  assert.deepEqual(BASE_BUNDLES.full_install, BUNDLES.full_install.filter(keep));
-  assert.deepEqual(BASE_BUNDLES.addons_install, BUNDLES.addons_install.filter(keep));
-  assert.equal(BASE_FULL_INSTALL, oneLineInstall(BASE_BUNDLES.full_install));
-  assert.equal(BASE_ADDONS_INSTALL, oneLineInstall(BASE_BUNDLES.addons_install));
-  for (const e of RECOMMENDED.filter((x) => x.adds_mcp_server)) for (const line of [BASE_FULL_INSTALL, BASE_ADDONS_INSTALL]) assert.ok(!line.includes(`install ${e.name}@`), `${e.name} is in no base line`);
-  // the live catalog: parallel adds an MCP server, so the base's lines are the base and the board
-  assert.equal(BASE_FULL_INSTALL, 'claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor@laneconductor && claude plugin install laneconductor-board@laneconductor');
-  assert.equal(BASE_ADDONS_INSTALL, 'claude plugin marketplace add laneconductor/laneconductor && claude plugin install laneconductor-board@laneconductor');
-});
-
-test('the shared setup/next block carries the base add-ons line alone in its own bash fence only when two add-ons are left in it, and never as a command to run', () => {
-  const block = setupRecommendBlock();
-  const fences = bashFences(block);
-  assert.ok(!fences.includes(ADDONS_INSTALL), 'no line with an add-on that adds an MCP server');
-  if (BASE_BUNDLES.addons_install.length >= 2) {
-    assert.equal(fences.at(-1), BASE_ADDONS_INSTALL, 'it comes after the per-add-on offers');
-    assert.ok(block.includes(`Both add-ons in one line:\n\n\`\`\`bash\n${BASE_ADDONS_INSTALL}\n\`\`\``), 'the sentence right before the fence');
-  } else assert.deepEqual(fences, [], 'one add-on left: its own offer, no combined line');
-  assert.ok(!block.includes(FULL_INSTALL) && !block.includes(BASE_FULL_INSTALL), 'the full line is for outside Claude, not for the session block');
-  assert.match(block, /never run an install command yourself/);
-  assert.match(block, /install nothing unless the person says yes/);
-  assert.ok(!/\b(now|then|please)\s+run\s+`?claude plugin/i.test(block));
-  for (const e of STARTER) assert.equal(block.includes(`claude plugin install ${e.source.plugin}@${e.source.marketplace}`), !(e.adds_mcp_server || e.third_party_source), `the per-entry commands stay, except for a plugin that adds an MCP server (${e.name})`);
-});
-
-test('the block is for the case where BOTH add-ons are missing; with one add-on the offer is the single one and adds nothing', () => {
-  // two add-ons without an MCP server get the combined line (a test catalog); the live base has one, so it has none
-  const two = setupRecommendBlock(ADDONS.map((e) => ({ ...e, adds_mcp_server: false })));
-  assert.match(two, /When BOTH add-ons \(`laneconductor-parallel` and `laneconductor-board`\) are missing/);
-  assert.match(two, /When only one of them is missing, keep its offer above and add nothing/);
-  assert.ok(bashFences(two).includes(ADDONS_INSTALL), 'two add-ons without an MCP server: the combined line');
-  const block = setupRecommendBlock();
-  assert.equal(block.includes('When BOTH add-ons'), BASE_BUNDLES.addons_install.length >= 2, 'the live base: the combined line only with two add-ons left');
-  assert.match(block, /counts as installed when/, 'the detection wording is the existing one');
-  // a catalog with a single add-on offers no combined line
-  const one = setupRecommendBlock(RECOMMENDED.slice(0, 1));
-  assert.ok(!one.includes('Both add-ons in one line') && !bashFences(one).includes(ADDONS_INSTALL));
-  assert.equal(bashFences(one).length, 0, 'the per-add-on commands are inline code, there is no combined fence');
-  // a catalog where the second entry is a skill pack, not an add-on, offers none either
-  const withPack = setupRecommendBlock([RECOMMENDED[0], { ...RECOMMENDED[1], kind: 'skillpack' }]);
-  assert.ok(!withPack.includes('Both add-ons in one line'));
-});
-
-test('the generated texts carry the block: new-project (the starter set), and next (the front door points at the one line of its first-track card, written once)', () => {
-  // Release 1.9.5: setup offers no starter set, so only new-project carries the full block; next keeps the add-ons offer of the front door and
-  // shows the one line once, in its first-track card (the front door says "show the one line of the first-track card").
-  for (const f of ['skills/laneconductor/ops/new-project.md', 'commands/new-project.md']) {
-    const text = generated(`${RELS.base}/${f}`);
-    const shared = setupRecommendBlock();
-    if (f.startsWith('skills/')) assert.ok(text.includes(shared), `${f} carries the shared block`);
-    assert.ok(!text.includes(ADDONS_INSTALL), `${f}: no line with an add-on that adds an MCP server`);
-    assert.equal(text.includes(`Both add-ons in one line:\n\n\`\`\`bash\n${BASE_ADDONS_INSTALL}\n\`\`\``), BASE_BUNDLES.addons_install.length >= 2, f);
+test('the shared setup/next blocks carry no command and no one-line install, whatever the catalog holds', () => {
+  const catalogs = [STARTER, ADDONS.map((e) => ({ ...e, adds_mcp_server: false, setup_fit: e.setup_fit })), RECOMMENDED.slice(0, 1)];
+  for (const block of [...catalogs.map((c) => setupRecommendBlock(c)), frontDoorBlock(ADDONS)]) {
+    assert.deepEqual(bashFences(block), []);
+    assert.ok(!/claude plugin (install|marketplace|update)|\/plugin |Both add-ons in one line|When BOTH add-ons/.test(block), block);
+    assert.match(block, /show no command: the person installs it themselves from there/);
   }
-  for (const f of ['commands/next.md']) { // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full
+  assert.match(setupRecommendBlock(), /counts as installed when/, 'the detection wording is the existing one');
+});
+
+test('the generated texts of the base carry no one-line install', () => {
+  for (const f of ['skills/laneconductor/ops/new-project.md', 'commands/new-project.md', 'commands/next.md', 'commands/setup.md', 'skills/laneconductor/setup/setup.md', 'README.md']) {
     const text = generated(`${RELS.base}/${f}`);
-    const door = frontDoorBlock(ADDONS);
-    assert.equal(door.includes('show the "one line" of the first-track card above instead of two blocks'), BASE_BUNDLES.addons_install.length >= 2, 'the front door points at the one line only when two add-ons are left in it');
-    assert.ok(!text.includes(ADDONS_INSTALL), `${f}: no line with an add-on that adds an MCP server`);
-    assert.equal(text.split(`\`\`\`bash\n${BASE_ADDONS_INSTALL}\n\`\`\``).length - 1, 1, `${f}: the base's one line is shown once`);
+    for (const line of [FULL_INSTALL, ADDONS_INSTALL, 'Both add-ons in one line']) assert.ok(!text.includes(line), `${f}: ${line}`);
+    assert.ok(!/claude plugin (?!list\b)/.test(text), `${f}: only the read-only list`);
   }
-  for (const f of ['commands/setup.md', 'skills/laneconductor/setup/setup.md']) assert.ok(!generated(`${RELS.base}/${f}`).includes('Both add-ons in one line'), `${f}: no starter set`);
+  assert.ok(generated(`${RELS.base}/skills/laneconductor/ops/new-project.md`).includes(setupRecommendBlock()), 'new-project carries the shared block');
   const source = fs.readFileSync(path.join(REPO, '.claude/skills/laneconductor/ops/next.md'), 'utf8');
   assert.ok(!/claude plugin (install|marketplace)/.test(source) && !source.includes('Both add-ons in one line'), 'the source ops/next.md has the block only through the marker');
-  const added = setupRecommendBlock().split('When BOTH add-ons')[1];
-  assert.ok(!/\bAM-\d+|\btrack \d{3,}/i.test(added), 'no track number in the added text');
 });
 
-test('the READMEs of the add-ons, the connector README and the root README carry full_install as "The full version in one line"; the base README its own line', () => {
+test('the READMEs of the add-ons, the connector README and the root README carry full_install as "The full version in one line"; the base README none', () => {
   const fenced = `The full version in one line:\n\n\`\`\`bash\n${FULL_INSTALL}\n\`\`\``;
   assert.equal(fullInstallBlock(), fenced);
   for (const p of PROFILES) {
     const text = generated(`${RELS[p]}/README.md`);
-    const want = p === 'base' ? fullInstallBlock({ base: true }) : fenced;
-    assert.ok(text.includes(want), `${RELS[p]}/README.md`);
+    assert.equal(text.includes(fenced), p !== 'base', `${RELS[p]}/README.md`);
     assert.ok(!text.includes('{{'), 'no placeholder left');
   }
-  // the base's line leaves out a plugin that adds an MCP server (Anthropic's directory rule)
-  assert.ok(fullInstallBlock({ base: true }).includes(BASE_FULL_INSTALL) && !generated(`${RELS.base}/README.md`).includes(FULL_INSTALL));
+  assert.ok(!generated(`${RELS.base}/README.md`).includes('The full version in one line'), 'the base shows no install line');
   for (const rel of ['README.md', 'connector/README.md']) assert.ok(generated(rel).includes(fenced), rel);
   // the root README keeps its per-plugin lines after it
   const root = generated('README.md');

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, RELS, shippedSkill } from '../../scripts/build-plugin.mjs';
-import { BASE_PROCEDURES, ADDONS_INSTALL, BASE_ADDONS_INSTALL } from '../../scripts/plugin-texts.mjs';
+import { BASE_PROCEDURES, ADDONS_INSTALL } from '../../scripts/plugin-texts.mjs';
 import { COMMANDS } from '../src/commands.mjs';
 import { resolveLevel } from '../src/next.mjs';
 
@@ -136,7 +136,7 @@ test('the explain level still has everything the first card leaves out: the prim
   assert.match(door, /At the default level, and in later runs with tracks, add-ons are not offered on the card/);
   assert.ok(NEXT_MD.includes('<!-- generated: recommended plugins -->'), 'the generated add-ons block is still in the file');
   const gen = read(path.join(BASE, 'commands/next.md')); // track AM-10148 Task 7.4: the base ships ops/next.md only inside the next command, which carries it in full
-  assert.ok(gen.includes('claude plugin install'), 'and carries the install commands in the shipped next command');
+  assert.ok(!gen.includes('claude plugin install') && gen.includes('the person installs it themselves from there'), 'and the shipped next command names them with no command');
   // S03 repeats the same extras only at the explain level; S04 keeps its primer and the card, then the add-ons without the board (the card has the board line).
   assert.match(NEXT_MD.split('\n').find((l) => l.startsWith('| S03 |')), /Explain level: then the add-ons and the board/, 'S03');
   assert.match(NEXT_MD.split('\n').find((l) => l.startsWith('| S04 |')), /Explain level: the primer, the card, then the add-ons except the board/, 'S04');
@@ -281,11 +281,11 @@ test('the S04 rules: at most four, only facts that were read, nothing claimed th
 
 test('the S04 board line is always the board command: it checks for its add-on itself, so the card detects nothing and shows no install line', () => {
   assert.match(TRACK_CARD, /\*\*The board line\*\*: always the one in the card above, `\/laneconductor:board`/);
-  assert.match(TRACK_CARD, /looks for the board add-on itself and, when it is missing, says so and shows the install commands/);
+  assert.match(TRACK_CARD, /looks for the board add-on itself and, when it is missing, says so and where to get it/);
   assert.doesNotMatch(TRACK_CARD, /claude plugin install/, 'the source names no install command by hand');
   assert.doesNotMatch(TRACK_CARD, /run this yourself, then `\/reload-plugins`/, 'no install line on the card');
   const shipped = section(cmd('next'), 'The first-track card');
-  assert.ok(!shipped.includes(ADDONS_INSTALL) && !shipped.includes(BASE_ADDONS_INSTALL), 'the shipped card carries no add-on install line (the base one line sits in the front door)');
+  assert.ok(!shipped.includes(ADDONS_INSTALL) && !shipped.includes('claude plugin'), 'the shipped card carries no add-on install line');
   assert.ok(!shipped.includes('<!-- generated'), 'no marker is left');
 });
 

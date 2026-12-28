@@ -25,7 +25,7 @@ overrides the human: the file formats and base-commit checks below, and the huma
 
 Each lane guide ends with "Offer a missing skill" and "Skills that help here": skills worth using at that lane if they are
 installed, plus any the project lists under `skills` in `conductor/workflow.json`; a skill that is missing is offered once, in
-plain text, with the install commands shown and never run ([ops/suggest-skills.md](ops/suggest-skills.md)). LaneConductor only knows which skills
+plain text, with where it comes from, and never installed for you ([ops/suggest-skills.md](ops/suggest-skills.md)). LaneConductor only knows which skills
 help; it does not wrap or bundle them.
 
 ## How to run a command
@@ -40,7 +40,7 @@ help; it does not wrap or bundle them.
 | Command | Read | May start unprompted |
 |---------|------|----------------------|
 | `next` | [ops/next.md](ops/next.md) ("what's next", "what now"; names the one next step for this project and explains it; read only) | yes, read only |
-| `suggest-skills` | [ops/suggest-skills.md](ops/suggest-skills.md) (which skills fit this lane, track Type and stack, and what is missing; shows install commands, never runs them) | yes, read only |
+| `suggest-skills` | [ops/suggest-skills.md](ops/suggest-skills.md) (which skills fit this lane, track Type and stack, and what is missing; says where each comes from, installs nothing) | yes, read only |
 | `plan` | [lanes/plan.md](lanes/plan.md) | yes |
 | `brainstorm` | [lanes/brainstorm.md](lanes/brainstorm.md) | yes |
 | `implement` | [lanes/implement.md](lanes/implement.md) | yes |

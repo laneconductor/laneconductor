@@ -12,8 +12,13 @@
 // DETECTION (the one rule of the split): there is no dependency between the plugins (the base comes from the directory, the add-ons
 // from our marketplace). The base looks at what exists: the connector tools by their prefix, the sub-agent by its name, the board script
 // by Glob. When they exist it uses them and recommends nothing; when they do not, it mentions the add-on once per session and only when
-// relevant, shows the install commands and never runs them. The pointers stay short: the directory bans listings that exist mainly as
-// advertising, so the base is useful alone.
+// relevant: it names the add-on, what it installs and where it comes from, and shows no command (see NO COMMANDS below). The pointers stay
+// short: the directory bans listings that exist mainly as advertising, so the base is useful alone.
+//
+// NO COMMANDS IN THE BASE (base 1.10.4): the directory's automatic check refused 1.10.2 and 1.10.3 as "Needs a person's approval", whose
+// examples include "have Claude or the user install another plugin". So no text of the base holds a command that installs, adds a
+// marketplace for or updates any plugin, LaneConductor itself included. One switch, `withCommands`, false by default: only what ships in an
+// add-on (and the root README and the site, outside the plugins) is built with the commands.
 import fs from 'node:fs';
 import { derivedInstall, OFFICIAL_MARKETPLACE } from './check-catalog.mjs';
 
@@ -74,7 +79,7 @@ export const entryOf = (name) => {
 };
 const entryFor = (profileOrName) => (typeof profileOrName === 'object' ? profileOrName : entryOf(NAMES[profileOrName] ?? profileOrName)); // an entry object passes through (a test builds the block from a copy of the catalog)
 
-// ONE SOURCE for the way to get a plugin. These commands are shown to the person, who runs them; no plugin tells Claude to run them.
+// ONE SOURCE for the way to get a plugin. The commands are for texts outside the base: the person runs them; no plugin tells Claude to run them.
 export const RELOAD_COMMAND = '/reload-plugins';
 export const MARKETPLACE_ADD_COMMAND = `claude plugin marketplace add ${MARKETPLACE_SOURCE}`;
 /** The two shell commands that install a recommended plugin, in order. Each is shown alone in its own bash block (the desktop app adds a Run button to bash blocks; the person clicks it, Claude runs nothing). */
@@ -82,37 +87,25 @@ export const installCommands = (profileOrName) => derivedInstall(entryFor(profil
 /** The same two steps typed inside a session (slash commands, so inline code, not a shell block). */
 export const sessionInstallCommands = (profileOrName) => installCommands(profileOrName).map((c) => c.replace(/^claude plugin /, '/plugin '));
 export const installBlock = (profileOrName) => `${installCommands(profileOrName).map((c) => `\`\`\`bash\n${c}\n\`\`\``).join('\n\n')}\n\nThen run \`${RELOAD_COMMAND}\` in the session. Inside a session you can type ${sessionInstallCommands(profileOrName).map((c) => `\`${c}\``).join(' and ')} instead (that opens the plugin's details for review).`;
-/**
- * Anthropic's directory rule (its refusal of the base 1.10.0): the base's text must not tell anyone to add an MCP server the base does not
- * declare. So a catalog entry with `adds_mcp_server: true` is NAMED in the base (what it adds and where it comes from) with no install
- * command and no `marketplace add` for it. The add-ons' own texts keep the commands: they are built with { mcpInstall: true }. The flag in the
- * catalog drives every place; a new MCP entry is covered by setting it (connector/test/base-no-mcp-install.test.mjs reads the same flag).
- */
-export const addsMcpServer = (profileOrName) => entryFor(profileOrName).adds_mcp_server === true;
-/**
- * Second directory rule (the automated review refused the base 1.10.2 as "Needs a person's approval": having the user install another plugin or
- * run a little-known package). The base also shows NO command for an entry from a third-party source (neither LaneConductor nor Anthropic): the
- * catalog flag `third_party_source`. Like an MCP entry it is named, with where it comes from; the add-ons' own texts keep the command.
- */
-export const commandWithheldInBase = (e) => e.adds_mcp_server === true || e.third_party_source === true;
 /** The project page (its README lists every plugin's install steps), in angle brackets so a period after it is never read as part of the link. */
 const PAGE = `<${REPO_URL}>`;
-/** Where a plugin that adds an MCP server comes from, in a few words and with no command (one entry line in many texts, so it stays short). */
-export const mcpFrom = (profileOrName) => {
+/** Where a plugin comes from, in a few words and with no command (one entry line in many texts, so it stays short). */
+export const comesFrom = (profileOrName) => {
   const e = entryFor(profileOrName);
   if (e.source.add === MARKETPLACE_SOURCE) return `install steps on its own page: ${PAGE}`;
   if (e.source.add === OFFICIAL_MARKETPLACE.add) return 'get it from Anthropic\'s official marketplace';
   return `get it from the \`${e.source.add}\` marketplace (not LaneConductor)`;
 };
-/** The base's sentence for a plugin that adds an MCP server: its name, what it adds, where it comes from; no command. */
-export const mcpSentence = (profileOrName) => {
+/** The base's sentence for a plugin: its name, what it adds, where it comes from; no command. */
+export const getItSentence = (profileOrName) => {
   const e = entryFor(profileOrName);
-  if (e.source.add === MARKETPLACE_SOURCE) return `\`${e.name}\` is a separate plugin from the LaneConductor marketplace that adds ${e.installs}; its own page has the install steps: ${PAGE}`;
+  const what = e.installs_code ? e.installs : 'Markdown skills only';
+  if (e.source.add === MARKETPLACE_SOURCE) return `\`${e.name}\` is a separate plugin from the LaneConductor marketplace that adds ${what}; its own page has the install steps: ${PAGE}`;
   const from = e.source.add === OFFICIAL_MARKETPLACE.add ? 'Anthropic\'s official marketplace' : `the \`${e.source.add}\` marketplace, not from LaneConductor`;
-  return `\`${e.name}\` adds ${e.installs}. It comes from ${from}; install it from there`;
+  return `\`${e.name}\` adds ${what}. It comes from ${from}; install it from there`;
 };
-/** How the base says to get a plugin: the install block, or for one that adds an MCP server the sentence above (no command). */
-export const getItBlock = (profileOrName, { mcpInstall = false } = {}) => (addsMcpServer(profileOrName) && !mcpInstall ? `${mcpSentence(profileOrName)}.` : installBlock(profileOrName));
+/** How to get a plugin: the sentence above (the base, the default), or for a text outside the base the install block. */
+export const getItBlock = (profileOrName, { withCommands = false } = {}) => (withCommands ? installBlock(profileOrName) : `${getItSentence(profileOrName)}.`);
 /** The deploy plugin is in the marketplace but not in the catalog (the base offers it nowhere; help names it): its install, from the same source. */
 export const DEPLOY_ENTRY = { name: NAMES.deploy, source: { marketplace: MARKETPLACE, add: MARKETPLACE_SOURCE, plugin: NAMES.deploy } };
 export const deployInstallBlock = () => installBlock(DEPLOY_ENTRY);
@@ -147,17 +140,8 @@ export const oneLineUpdate = (names) => {
 export const FULL_UPDATE = oneLineUpdate(BUNDLES.full_install);
 /** For use INSIDE a Claude session where the base is already installed: both add-ons. */
 export const ADDONS_INSTALL = oneLineInstall(BUNDLES.addons_install);
-/** The base's bundles leave out the plugins that add an MCP server (they are named, never installed by a base command). */
-const inBaseBundle = (name) => name === NAMES.base || !addsMcpServer(name);
-export const BASE_BUNDLES = { full_install: BUNDLES.full_install.filter(inBaseBundle), addons_install: BUNDLES.addons_install.filter(inBaseBundle) };
-export const BASE_FULL_INSTALL = oneLineInstall(BASE_BUNDLES.full_install);
-export const BASE_ADDONS_INSTALL = oneLineInstall(BASE_BUNDLES.addons_install);
-/** The README paragraph "The full version in one line", with the line alone in its bash fence. The base's README gets its own bundle. */
-export const fullInstallBlock = ({ base = false } = {}) => {
-  if (!base || BASE_FULL_INSTALL === FULL_INSTALL) return `The full version in one line:\n\n\`\`\`bash\n${FULL_INSTALL}\n\`\`\``;
-  const others = BASE_BUNDLES.full_install.filter((n) => n !== NAMES.base).map((n) => `\`${n}\``);
-  return `The base${others.length ? ` and ${others.join(' and ')}` : ''} in one line:\n\n\`\`\`bash\n${BASE_FULL_INSTALL}\n\`\`\``;
-};
+/** The README paragraph "The full version in one line", with the line alone in its bash fence (the add-ons' READMEs; the base's has none). */
+export const fullInstallBlock = () => `The full version in one line:\n\n\`\`\`bash\n${FULL_INSTALL}\n\`\`\``;
 
 export const MIGRATION_UNINSTALL_COMMAND = `claude plugin uninstall ${NAMES.base}`;
 
@@ -189,7 +173,7 @@ export const BOARD_MISSING_ANCHOR = 'If the script is not found, the add-on is n
 // ---- The skill advisor (track AM-10124): offers generated from the catalog, never typed by hand ----
 // One catalog (recommended-plugins.json), four places that use it: the lane guides (the entries that fit the lane), `ops/suggest-skills.md` (the
 // whole catalog and the command /laneconductor:suggest-skills), the starter set at the end of setup and new-project, and a one-line tip in `next`.
-// The rules of an offer are one text (OFFER_RULES), so every place says the same. The base only shows commands; nothing here runs one.
+// The rules of an offer are one text (OFFER_RULES), so every place says the same. The base shows no install command; nothing here installs anything.
 export const LANE_OFFER_MARKER = '<!-- generated: skill offers for this lane -->';
 export const TYPE_OFFER_MARKER = '<!-- generated: skill offers for non-dev types -->';
 export const SKILLS_MARKER = '<!-- generated: skill catalog -->';
@@ -200,12 +184,6 @@ export const DECLINED_FILE = 'skill-advisor-declined.txt'; // the previous locat
 
 // Track AM-10124, REQ-12 (owner, 2026-11-18): the advisor works on the current track, and real work with no track in play gets one soft offer.
 // The lookup of the current track is written once here and used by the base skill, suggest-skills and next; the lane guides are given a track.
-// Track AM-10144 Phase 10: the first-track card (ops/next.md) shows the add-ons one-line install alone in its own bash block, from the catalog.
-export const ONE_LINE_MARKER = '<!-- generated: add-ons one-line install -->';
-// ops/next.md ships only in the base, so its line is the base's bundle: with one add-on left, that add-on's commands as one line.
-export const oneLineBlock = () => (BASE_BUNDLES.addons_install.length >= 2
-  ? `\`\`\`bash\n${BASE_ADDONS_INSTALL}\n\`\`\``
-  : `When you offer ${BASE_BUNDLES.addons_install.map((n) => `\`${n}\``).join('')}, you may show its commands as one line instead:\n\n\`\`\`bash\n${BASE_ADDONS_INSTALL}\n\`\`\``);
 export const CURRENT_TRACK_MARKER = '<!-- generated: current track -->';
 export const TRACK_CONTEXT_MARKER = '<!-- generated: track context -->';
 export const CURRENT_TRACK = `**The current track** is, in this order: the track named in the prompt (a number or a title); the track a branch is named after (\`git branch --show-current\`, matched to its folder under \`conductor/tracks/\`); the track this session has running (\`**Lane Status**: running\`, and with the connector \`**Run By**\` names this client). With one in play, its lane, \`**Type**\` and stack apply; with none, no track is in play and skill offers go by the stack only (a KPI block belongs to a marketing or sales track, so there is none to write).`;
@@ -226,25 +204,27 @@ export const OFFER_RULES = `**How to offer.** Plain text in your reply: never a 
 1. **Look first.** A skill counts as installed when any of these is true: it is in the skills list this session shows you (that list already covers project, user and plugin skills, and a plugin skill can appear as \`plugin:skill\`); \`claude plugin list\` (read only; run it once per session, only when the list is not enough, as a command of its own and never chained with other commands, which makes the client ask for permission) shows its plugin as enabled; or a folder with its name exists in \`.claude/skills/\` of the project or in \`~/.claude/skills/\`. A skill listed under an older name counts too. When it is installed, say so in one line ("you have \`<skill>\` installed, use it before writing the content") and use it.
 2. **Offer only what is missing**, from the candidates below that fit the lane, the track's \`**Type**\` (\`dev\` when it has none) and the project's stack: read \`conductor/tech-stack.md\` and look for the marker files named under "Stack tags". When nothing is missing, say nothing.
 3. **Be quiet.** At most two items per offer: our own entries before third-party ones, \`prerequisite\` before \`helps\`. Never the same entry twice in a session, and never an entry named in \`${DECLINED_KEY}\` of \`.laneconductor.json\` (the older \`.git/${DECLINED_FILE}\`, one name per line, is read too). A trivial track gets at most the one-line tip, and a suggestion in the middle of a step (a failing test and \`systematic-debugging\`) is one line.
-4. **Say it in one or two plain sentences**: what it is, why it helps here, where it comes from, and what it installs (use the note under its name: an entry that installs a program says so plainly; a Markdown-only one adds knowledge only). Then each install command alone in its own bash block, one command per block, no leading \`$\`, so the desktop app shows a Run button. In a session the person can type \`/plugin install <plugin>@<marketplace>\` instead (inline text, not a block); that opens the plugin's details for review. An entry that says "no command here" adds an MCP server: name it, say what it adds and where it comes from, and show no command for it.
+4. **Say it in one or two plain sentences**: name it, say why it helps here, what it adds or installs (an entry that installs a program says so plainly; a Markdown-only one adds knowledge only) and where it comes from, as its line says. Show no command for it: the person installs it themselves from there.
 5. **Level.** \`prerequisite\`: say the result will be better with it and ask, in the same sentence, whether to install it first or carry on. \`helps\`: a one-line tip. Either way the work is not blocked: with no answer, carry on.
-6. **The answer.** *Install first*: show the commands, say nothing has been changed yet, say to run them and then \`${RELOAD_COMMAND}\`, and when the person is back start the step again from the top with the skill present. *Carry on*: start the step at once and do not repeat the offer this session. *Do not ask again*: show the exact change (\`.laneconductor.json\` and the new \`${DECLINED_KEY}\` list) and write it only after the yes: create the file with only that key if it is missing, keep every other key and valid JSON; first see that \`.gitignore\` lists \`.laneconductor.json\`, adding the line only after asking, as the board procedure does. On a failed write, skip it this session.
-7. **Never run an install yourself.** The commands are shown; the person runs them, or uses the client's own plugin browser. If one fails, report the command and its output, retry nothing silently and work around nothing by editing settings or permissions. To share a plugin with collaborators, offer to add it to \`enabledPlugins\` in the project's \`.claude/settings.json\` only when the person asks: show the exact change first, say it turns the plugin on for them but does not download it (each person runs the install once with \`--scope project\`), and write it only after a yes.`;
+6. **The answer.** *Install first*: say nothing has been changed yet and name again where it comes from; when the person has installed it and is back, start the step again from the top with the skill present. *Carry on*: start the step at once and do not repeat the offer this session. *Do not ask again*: show the exact change (\`.laneconductor.json\` and the new \`${DECLINED_KEY}\` list) and write it only after the yes: create the file with only that key if it is missing, keep every other key and valid JSON; first see that \`.gitignore\` lists \`.laneconductor.json\`, adding the line only after asking, as the board procedure does. On a failed write, skip it this session.
+7. **Never install anything yourself**, and change no settings or permissions to turn a plugin on. The person installs it themselves from the source you named.`;
 
 // The short rule every lane command carries (once; `run` carries it once for all its lane guides). The long procedure is OFFER_RULES, in suggest-skills.
-export const SHORT_RULE = `**Offer rule** (full procedure: \`/${NAMES.base}:suggest-skills\`). Plain text, never a form, never blocking.
+const shortRule = ({ withCommands }) => `**Offer rule** (full procedure: \`/${NAMES.base}:suggest-skills\`). Plain text, never a form, never blocking.
 - Look first: a skill is installed when it is in the session's skills list, \`claude plugin list\` (read only), \`.claude/skills/\` or \`~/.claude/skills/\`; an older name counts. Then say "you have \`<skill>\` installed, use it before writing the content" and use it.
 - Offer only what is missing and fits this lane, the track's \`**Type**\` (dev if none) and the stack; else say nothing. At most two, ours first, never twice in a session, never one in \`${DECLINED_KEY}\` of \`.laneconductor.json\` (or older \`.git/${DECLINED_FILE}\`).
-- One or two plain sentences (what, why here, program or only knowledge), each install command alone in its own bash block, no leading \`$\`.
+- ${withCommands ? 'One or two plain sentences (what, why here, program or only knowledge), each install command alone in its own bash block, no leading \`$\`.' : 'One or two plain sentences (what, why here, program or only knowledge, where it comes from), and no command.'}
 - \`prerequisite\`: ask, in the same sentence, whether to install first or carry on; otherwise a one-line tip. No answer: carry on.
-- Never run an install yourself: the person runs it, then \`${RELOAD_COMMAND}\`. "Do not ask again": show the change; on a yes add it there (\`.gitignore\` first, asked).`;
-const MINI_RULE = 'Look first (the session skills list, `claude plugin list`, `.claude/skills/`, `~/.claude/skills/`; an older name counts) and offer only what is missing: at most two, plain text, each install command alone in its own bash block, never run an install, never block, nothing twice in a session or on the declined list.';
+- ${withCommands ? `Never run an install yourself: the person runs it, then \`${RELOAD_COMMAND}\`.` : 'The person installs it themselves from there; you never install anything.'} "Do not ask again": show the change; on a yes add it there (\`.gitignore\` first, asked).`;
+export const SHORT_RULE = shortRule({ withCommands: false });
+export const SHORT_RULE_WITH_COMMANDS = shortRule({ withCommands: true });
+const miniRule = ({ withCommands }) => `Look first (the session skills list, \`claude plugin list\`, \`.claude/skills/\`, \`~/.claude/skills/\`; an older name counts) and offer only what is missing: at most two, plain text, ${withCommands ? 'each install command alone in its own bash block, never run an install' : 'say where each comes from, show no command, never install anything'}, never block, nothing twice in a session or on the declined list.`;
 
 /**
- * One catalog entry as one line: why (short), what it installs, the commands in inline code (Claude puts each into its own bash block when it
- * offers). An entry that adds an MCP server gets no command in the base's text (`mcpInstall` false, the default): where it comes from instead.
+ * One catalog entry as one line: why (short), what it installs, and where it comes from (the base, the default) or, `withCommands`, the
+ * commands in inline code (Claude puts each into its own bash block when it offers).
  */
-export function entryLine(e, { lanes = null, full = false, brief = false, mcpInstall = false } = {}) {
+export function entryLine(e, { lanes = null, full = false, brief = false, withCommands = false } = {}) {
   const sk = skillsOf(e, lanes);
   const meta = [e.level === 'prerequisite' ? 'prerequisite' : null, e.types.join() !== 'dev' ? `Type ${e.types.join('/')}` : null, e.stack.length ? `stack ${e.stack.join('/')}` : null, full ? e.licence : null].filter(Boolean);
   const names = sk.map((k) => `${k.name}${k.aliases?.length ? ` (was ${k.aliases.join('/')})` : ''}`).join(', ');
@@ -253,7 +233,9 @@ export function entryLine(e, { lanes = null, full = false, brief = false, mcpIns
   const detect = e.skills?.length || (!full && e.kind !== 'addon') ? '' : ` It counts as installed when ${e.detect}.`;
   const what = e.installs_code ? ` Installs ${e.installs}.` : ' Markdown only.';
   // `what` already names the MCP server when the phrase says so; otherwise the tail says it
-  const how = commandWithheldInBase(e) && !mcpInstall ? `No command here${!e.adds_mcp_server || /\bMCP server\b/.test(e.installs) ? '' : ' (it adds an MCP server)'}; ${mcpFrom(e)}.` : installCommands(e).map((c) => `\`${c}\``).join(', ');
+  const mcp = e.adds_mcp_server && !/\bMCP server\b/.test(e.installs) ? 'It adds an MCP server. ' : '';
+  const from = comesFrom(e);
+  const how = withCommands ? installCommands(e).map((c) => `\`${c}\``).join(', ') : `${mcp}${from[0].toUpperCase()}${from.slice(1)}.`;
   return `- \`${e.name}\`${meta.length ? ` (${meta.join('; ')})` : ''}: ${blurb}.${what}${detect}${when} ${how}`;
 }
 
@@ -261,44 +243,44 @@ const stackTagLines = (tags) => tags.map((t) => `- \`${t}\`: ${STACK_TAGS[t]}.`)
 const tagsNote = (entries) => { const t = [...new Set(entries.flatMap((e) => e.stack))]; return t.length ? ` (stack tags: ${t.join(', ')})` : ''; };
 
 /** The stack skill packs of one lane share a source and a shape, so a lane guide lists them as one line (the full catalog in suggest-skills lists each). */
-export function candidateLines(entries, lane, { mcpInstall = false } = {}) {
+export function candidateLines(entries, lane, { withCommands = false } = {}) {
   const packs = entries.filter((e) => e.kind === 'skillpack' && e.stack.length);
-  if (packs.length < 2) return entries.map((e) => entryLine(e, { lanes: [lane], mcpInstall }));
+  if (packs.length < 2) return entries.map((e) => entryLine(e, { lanes: [lane], withCommands }));
   const first = packs[0], out = [];
   for (const e of entries) {
-    if (!packs.includes(e)) out.push(entryLine(e, { lanes: [lane], mcpInstall }));
-    else if (e === first) out.push(`- ${packs.map((x) => `\`${x.name}\` (stack ${x.stack.join('/')})`).join(', ')}: our stack skill packs, advice for one stack each. Markdown only. \`claude plugin marketplace add ${first.source.add}\`, \`claude plugin install <pack>@${first.source.marketplace}\``);
+    if (!packs.includes(e)) out.push(entryLine(e, { lanes: [lane], withCommands }));
+    else if (e === first) out.push(`- ${packs.map((x) => `\`${x.name}\` (stack ${x.stack.join('/')})`).join(', ')}: our stack skill packs, advice for one stack each. Markdown only. ${withCommands ? `\`claude plugin marketplace add ${first.source.add}\`, \`claude plugin install <pack>@${first.source.marketplace}\`` : `Install steps on their own page: ${PAGE}.`}`);
   }
   return out;
 }
 
 /** The block at the end of a lane guide: the short rule and one line per entry of that lane (generated, so it follows the catalog). */
-export function laneOfferBlock(lane, { mcpInstall = false } = {}) {
+export function laneOfferBlock(lane, { withCommands = false } = {}) {
   const entries = entriesForLanes([lane]);
-  return `${SHORT_RULE}
+  return `${withCommands ? SHORT_RULE_WITH_COMMANDS : SHORT_RULE}
 
 Candidates for the \`${lane}\` lane${tagsNote(entries)}:
 
-${candidateLines(entries, lane, { mcpInstall }).join('\n')}`;
+${candidateLines(entries, lane, { withCommands }).join('\n')}`;
 }
 
 /** The offer for a new non-dev track (marketing, sales, support): at creation, at plan and at implement. */
-export function typeOfferBlock({ mcpInstall = false } = {}) {
+export function typeOfferBlock({ withCommands = false } = {}) {
   const types = ['marketing', 'sales', 'support'];
   const entries = entriesForLanes(['plan', 'implement'], { types }).filter((e) => e.types.some((t) => types.includes(t)));
-  return `${MINI_RULE} Offer when the track is created, planned and implemented.
+  return `${miniRule({ withCommands })} Offer when the track is created, planned and implemented.
 
 Candidates for these Types:
 
-${entries.map((e) => entryLine(e, { lanes: ['plan', 'implement'], mcpInstall })).join('\n')}`;
+${entries.map((e) => entryLine(e, { lanes: ['plan', 'implement'], withCommands })).join('\n')}`;
 }
 
 /** ops/suggest-skills.md: the whole catalog, the stack tags and the fallback. */
-export function skillsCatalogBlock({ mcpInstall = false } = {}) {
+export function skillsCatalogBlock({ withCommands = false } = {}) {
   const fb = FALLBACK;
   const fallback = `### If nothing in the catalog fits
 
-Say so in one line. If the problem is then solved by working code, you may offer once, in one line, the \`laneconductor-skill-from-code\` pack from the catalog above to turn it into a skill (its commands in their own blocks, as everywhere). Then you may name one generic finder, \`${fb.name}\` (\`${fb.source}\`, licence ${fb.licence}): ${fb.note}. ${mcpInstall ? `Show its command alone in its own bash block, never run it, and say it is third-party:
+Say so in one line. If the problem is then solved by working code, you may offer once, in one line, the \`laneconductor-skill-from-code\` pack from the catalog above to turn it into a skill${withCommands ? ' (its commands in their own blocks, as everywhere)' : ''}. Then you may name one generic finder, \`${fb.name}\` (\`${fb.source}\`, licence ${fb.licence}): ${fb.note}. ${withCommands ? `Show its command alone in its own bash block, never run it, and say it is third-party:
 
 ${fb.install.map((c) => `\`\`\`bash\n${c}\n\`\`\``).join('\n\n')}` : `Give no command: say it is third-party and point to its own page, https://github.com/${fb.repo}, where its install steps are.`}`;
   return `### Stack tags
@@ -307,9 +289,9 @@ ${stackTagLines(Object.keys(STACK_TAGS))}
 
 ### The entries (checked ${CATALOG.checked})
 
-One line each: the entry, when it applies, its licence, what it installs and the commands (show each command alone in its own bash block when you offer it; an entry that adds an MCP server has no command here, only where it comes from).
+One line each: the entry, when it applies, its licence, what it installs and ${withCommands ? 'the commands (show each command alone in its own bash block when you offer it)' : 'where it comes from (show no command for any of them)'}.
 
-${offerOrder(RECOMMENDED).map((e) => entryLine(e, { full: true, mcpInstall })).join('\n')}
+${offerOrder(RECOMMENDED).map((e) => entryLine(e, { full: true, withCommands })).join('\n')}
 
 ${fallback}`;
 }
@@ -326,47 +308,26 @@ export function skillTipsBlock() {
  * The starter set at the end of setup and new-project (REQ-9), generated from the catalog entries that say when they fit a project
  * (`setup_fit`): one line each, so a new entry flows in. It only shows: no command is run and nothing is installed without a yes.
  */
-// Both texts that use it (new-project, next) ship only in the base, so an add-on that adds an MCP server has no command and is in no one line.
-const recommendParts = (entries, { fits = true } = {}) => {
-  const list = offerOrder(entries).map((e) => `${entryLine(e, { brief: true })}${fits ? ` It fits when ${e.setup_fit[0].toLowerCase()}${e.setup_fit.slice(1).replace(/\.$/, '')}.` : ''}`).join('\n');
-  const addons = entries.filter((e) => e.kind === 'addon' && !e.adds_mcp_server);
-  const both = addons.length >= 2 // both add-ons of the live catalog; one add-on alone keeps only its own offer
-    ? `
-
-When BOTH add-ons (${addons.map((e) => `\`${e.name}\``).join(' and ')}) are missing and you offer both, also show "Both add-ons in one line:" and this block, then the reload step. When only one of them is missing, keep its offer above and add nothing.
-
-Both add-ons in one line:
-
-\`\`\`bash
-${oneLineInstall(BUNDLES.addons_install.filter((n) => addons.some((e) => e.name === n)))}
-\`\`\``
-    : '';
-  return { list, both };
-};
-export const setupRecommendBlock = (entries = STARTER) => {
-  const { list, both } = recommendParts(entries);
-  return `After the project is read, offer a STARTER SET: say which optional plugins would help THIS project, three or four at most, once. Look at what you read (the stack from \`package.json\`, the marker files and \`conductor/tech-stack.md\`, the git history, the CI files, what the person told you and the Type of the tracks) and pick only the entries below that fit and are not installed; say in a sentence why each fits.
+// Both texts that use it (new-project, next) ship only in the base, so they name each entry and show no command.
+const recommendList = (entries, { fits = true } = {}) => offerOrder(entries).map((e) => `${entryLine(e, { brief: true })}${fits ? ` It fits when ${e.setup_fit[0].toLowerCase()}${e.setup_fit.slice(1).replace(/\.$/, '')}.` : ''}`).join('\n');
+const HOW_TO_OFFER = 'Name each entry you offer, say what it adds or installs and where it comes from, and show no command: the person installs it themselves from there.';
+export const setupRecommendBlock = (entries = STARTER) => `After the project is read, offer a STARTER SET: say which optional plugins would help THIS project, three or four at most, once. Look at what you read (the stack from \`package.json\`, the marker files and \`conductor/tech-stack.md\`, the git history, the CI files, what the person told you and the Type of the tracks) and pick only the entries below that fit and are not installed; say in a sentence why each fits.
 Order them: the core process skills first, a design skill when the project has a UI, the stack's pack, then the rest. Never more than four. If one is already installed, say
 nothing about it. If nothing fits, say nothing and go on. End the offer with the statement: "Install them whenever you like; otherwise I will offer each one when it comes up (when you plan a screen, deploy, and so on)."
 If the person says later, record nothing: each item is offered again at its own moment, as \`/${NAMES.base}:suggest-skills\` describes.
 
-How to offer: show an entry's install commands, each alone in its own bash block (no leading \`$\`), then the reload step (\`${RELOAD_COMMAND}\`), and say plainly what it installs. An entry with "no command here" adds an MCP server: name it, say what it adds and where it comes from, and show no command. You only show them: never run an install command yourself, and install nothing unless the person says yes. Mention each plugin once in this session; if the person declines, do not bring it up again. Detect what is installed from the session's skills list and \`claude plugin list\`; if you cannot tell, take the person's word.
+How to offer: ${HOW_TO_OFFER} You install nothing. Mention each plugin once in this session; if the person declines, do not bring it up again. Detect what is installed from the session's skills list and \`claude plugin list\`; if you cannot tell, take the person's word.
 
-${list}${both}`;
-};
+${recommendList(entries)}`;
 
 /**
- * The add-ons offer of the front door of `next` (explain level): the same entries and the same one-line install as the starter set, without its
- * setup-time prose, which `ops/next.md` ("The front door") already says in its own words. Keeps `next` from growing (track AM-10144, Phase 10).
+ * The add-ons offer of the front door of `next` (explain level): the same entries as the starter set, without its setup-time prose, which
+ * `ops/next.md` ("The front door") already says in its own words. Keeps `next` from growing (track AM-10144, Phase 10). The triggers
+ * ("Mention only when") already say when an add-on fits.
  */
-export const frontDoorBlock = (entries = ADDONS) => {
-  const { list, both } = recommendParts(entries, { fits: false }); // the triggers ("Mention only when") already say when an add-on fits
-  // the one line for both add-ons is in the first-track card of the same file: written once there, not twice
-  const pointer = both ? '\n\nWhen BOTH add-ons are missing and you offer both, show the "one line" of the first-track card above instead of two blocks, then the reload step.' : '';
-  return `Show each entry's commands alone in its own bash block (no leading \`$\`), then the reload step (\`${RELOAD_COMMAND}\`), and say plainly what it installs. An entry with "no command here" adds an MCP server: name it, say what it adds and where it comes from, and show no command.
+export const frontDoorBlock = (entries = ADDONS) => `${HOW_TO_OFFER}
 
-${list}${pointer}`;
-};
+${recommendList(entries, { fits: false })}`;
 
 /**
  * The README block on skill suggestions (REQ-7): nothing is installed without the person's yes, from which sources, and what it runs.
@@ -376,7 +337,7 @@ export function skillAdvisorReadmeBlock() {
   const sources = [...new Set(RECOMMENDED.map((e) => e.source.add))].map((a) => `\`${a}\``).join(', ');
   return `## Skill suggestions: nothing is installed without your yes
 
-\`/${NAMES.base}:suggest-skills\` and the start of each lane may suggest a skill. **It installs nothing without your yes and never runs an install itself**: it shows the commands for you to run. To look, it runs only \`claude plugin list\` and reads \`.claude/skills/\` and \`~/.claude/skills/\`. Your "do not ask again" goes in \`.laneconductor.json\`, after a yes. Sources, all public: ${sources}. A plugin that installs a program or a hosted connection says so first.`;
+\`/${NAMES.base}:suggest-skills\` and the start of each lane may suggest a skill. **It installs nothing and shows no install command**: it names the skill and where it comes from, and you install it yourself. To look, it runs only \`claude plugin list\` and reads \`.claude/skills/\` and \`~/.claude/skills/\`. Your "do not ask again" goes in \`.laneconductor.json\`, after a yes. Sources, all public: ${sources}. A plugin that installs a program or a hosted connection says so first.`;
 }
 
 // Track AM-10148: the base's routing rows and links for what moved to other plugins (the board, explain, run and deploy commands and the skill
@@ -396,23 +357,23 @@ export const WORKING_ADDON_POINTER_BASE = 'how to get it is in [../ADD-ONS.md](.
 
 /**
  * The edits of the shipped skill. The base's text is the default; the add-ons' copies (the commands and skill files that moved there) are
- * built with { mcpInstall: true }, so they keep the install commands of the plugins that add an MCP server.
+ * built with { withCommands: true }, so they keep the install commands.
  */
-export function skillEdits({ mcpInstall = false } = {}) {
+export function skillEdits({ withCommands = false } = {}) {
   const recommend = [RECOMMEND_MARKER, setupRecommendBlock()];
   return {
-    ...(!mcpInstall && addsMcpServer('parallel') ? { 'ops/working-a-track.md': [[WORKING_ADDON_POINTER, WORKING_ADDON_POINTER_BASE]] } : {}),
+    ...(!withCommands ? { 'ops/working-a-track.md': [[WORKING_ADDON_POINTER, WORKING_ADDON_POINTER_BASE]] } : {}),
     'ops/board.md': [
       [BOARD_MISSING_ANCHOR, `If the script is not found, the ${NAMES.board} add-on is not installed: say so in a sentence, show the commands in "If the board script is missing" at the end of this file, and stop.`],
       [BOARD_LAST_RULE, BOARD_MISSING],
     ],
     'ops/new-project.md': [recommend],
-    'ops/next.md': [[RECOMMEND_MARKER, frontDoorBlock(ADDONS)], [TIPS_MARKER, skillTipsBlock()], [CURRENT_TRACK_MARKER, CURRENT_TRACK], [ONE_LINE_MARKER, oneLineBlock()]],
+    'ops/next.md': [[RECOMMEND_MARKER, frontDoorBlock(ADDONS)], [TIPS_MARKER, skillTipsBlock()], [CURRENT_TRACK_MARKER, CURRENT_TRACK]],
     'SKILL.md': [[TRACK_CONTEXT_MARKER, TRACK_CONTEXT], ...MOVED_SKILL_EDITS['SKILL.md']],
-    'ops/suggest-skills.md': [[CURRENT_TRACK_MARKER, CURRENT_TRACK], [RULES_MARKER, OFFER_RULES], [SKILLS_MARKER, skillsCatalogBlock({ mcpInstall })]],
-    'ops/tracks.md': [[TYPE_OFFER_MARKER, typeOfferBlock({ mcpInstall })]],
-    ...Object.fromEntries(['brainstorm', 'plan', 'implement', 'review', 'quality-gate', 'merge'].map((lane) => [`lanes/${lane}.md`, [[LANE_OFFER_MARKER, laneOfferBlock(lane, { mcpInstall })]]])),
-    'deploy/deploy.md': [[LANE_OFFER_MARKER, laneOfferBlock('deploy', { mcpInstall })]],
+    'ops/suggest-skills.md': [[CURRENT_TRACK_MARKER, CURRENT_TRACK], [RULES_MARKER, OFFER_RULES], [SKILLS_MARKER, skillsCatalogBlock({ withCommands })]],
+    'ops/tracks.md': [[TYPE_OFFER_MARKER, typeOfferBlock({ withCommands })]],
+    ...Object.fromEntries(['brainstorm', 'plan', 'implement', 'review', 'quality-gate', 'merge'].map((lane) => [`lanes/${lane}.md`, [[LANE_OFFER_MARKER, laneOfferBlock(lane, { withCommands })]]])),
+    'deploy/deploy.md': [[LANE_OFFER_MARKER, laneOfferBlock('deploy', { withCommands })]],
   };
 }
 
@@ -427,10 +388,10 @@ export const BASE_HABITS = `
 
 ## Add-ons (mention rarely)
 
-LaneConductor is complete on its own. Optional add-ons exist (read [ADD-ONS.md](ADD-ONS.md)). Tell what is installed from what you can see: ${ADDONS.map((e) => `\`${e.name}\` (${e.why}) is there when ${e.detect}`).join('; ')}. When one is there, use it and recommend nothing. When it is missing, mention it only when its trigger applies: ${ADDONS.map((e) => `for \`${e.name}\`, ${e.triggers.join('; or ')}`).join('; ')}. Then say in one or two sentences what it adds${ADDONS.some((e) => e.installs_code) ? ' and that it installs a local program' : ''}, and show what ADD-ONS.md gives for it as written: its install commands${ADDONS.some((e) => e.adds_mcp_server) ? ', or, for an add-on that adds an MCP server, the link to its own page and no command' : ''}. Once per session, as an option, never nagging; if the person declines, do not bring it up again. NEVER run an install command yourself.
+LaneConductor is complete on its own. Optional add-ons exist (read [ADD-ONS.md](ADD-ONS.md)). Tell what is installed from what you can see: ${ADDONS.map((e) => `\`${e.name}\` (${e.why}) is there when ${e.detect}`).join('; ')}. When one is there, use it and recommend nothing. When it is missing, mention it only when its trigger applies: ${ADDONS.map((e) => `for \`${e.name}\`, ${e.triggers.join('; or ')}`).join('; ')}. Then say in one or two sentences what it adds${ADDONS.some((e) => e.installs_code) ? ' and that it installs a local program' : ''}, and where it comes from, as ADD-ONS.md gives it: the link to its own page, and no command. Once per session, as an option, never nagging; if the person declines, do not bring it up again. NEVER install a plugin yourself.
 `;
 
-/** The README block of the base that lists the add-ons: one entry each, what it adds, the plain note on whether it installs a program, the install commands. */
+/** The README block of the base that lists the add-ons: one entry each, what it adds, the plain note on whether it installs a program, where its install steps are. */
 export const addonsReadmeBlock = () => ADDONS.map((e) => `### \`${e.name}\`\n\n${e.why[0].toUpperCase()}${e.why.slice(1)}. ${installsNote(e.name)}\n\n${getItBlock(e.name)}`).join('\n\n');
 
 /** One section of ADD-ONS.md for a catalog entry. */
@@ -456,9 +417,9 @@ end of SKILL.md), at most once per session, in a sentence or two, as an option. 
 ${ADDONS.map(addOnSection).join('\n')}
 ## Rules
 
-- The person runs the commands above, in their own terminal or session. NEVER run an install command yourself.${ADDONS.some((e) => e.adds_mcp_server) ? ' An add-on that adds an MCP server has no command here: give the link to its own page.' : ''}
-- After installing, the person types \`${RELOAD_COMMAND}\`; a running session keeps the connector version it started with, so restart it
-  after an update.
+- Name the add-on, say what it adds and where it comes from, and show no command: the person installs it themselves from its own page.
+  NEVER install a plugin yourself.
+- A running session keeps the connector version it started with, so restart it after an add-on is installed or updated.
 - Track files written with or without an add-on are the same files: nothing in \`conductor/\` needs to change.
 - If the person declines, do not bring it up again. More: ${REPO_URL}
 `;
@@ -467,7 +428,7 @@ ${ADDONS.map(addOnSection).join('\n')}
 // Same command set as the catalog (a test compares the names), written for file editing. The commands that use connector tools in the
 // catalog get a procedure that edits the track files directly, following the skill's \`ops/tracks.md\`, plus ONE line that names the
 // add-on's tools (generated from the catalog's own procedure) to use when they are present. The board commands find the board script by Glob
-// and show the install commands when it is missing. No command runs an install.
+// and say where to get the add-on when it is missing. No command runs an install.
 const FIND = 'Find the track\'s folder under `conductor/tracks/` (Glob `conductor/tracks/*<number>*/`; both naming conventions exist, see "Finding a track" in the skill index) and read its `index.md`, `spec.md`, `plan.md`, `test.md` and `conversation.md`.';
 const EDIT_RULE = 'Change state by editing the track files directly, following the skill\'s `ops/tracks.md` (it has the formats): re-read a file right before editing it and change only the lines you mean to change.';
 // Track AM-10131: without the add-on's tools, where a finished lane goes is read with the workflow grammar (one reference), never guessed.
@@ -477,15 +438,15 @@ const LANE = (lane, file, extra = '') => (
   + `1. ${FIND} Read the lane guide too. ${TARGETS} The guide is advice.\n`
   + `2. Work through the guide. ${EDIT_RULE}${extra}`
 );
-// The base's implement and review name the add-on and give its page (it adds an MCP server); `run`, in the add-on itself, keeps the commands.
+// The base's implement and review name the add-on and give its page; `run`, in the add-on itself, keeps the commands.
 export const ADDON_REF_TITLE = 'The add-on\'s install commands';
 export const ADDON_REF_TITLE_BASE = 'How to get the add-on';
-const PARALLEL_STEP = (dispatch, { mcpInstall = false } = {}) => (
+const PARALLEL_STEP = (dispatch, { withCommands = false } = {}) => (
   'If `**Type**` is not `dev` (marketing, sales, support, other) the track has no code: recommend no sub-agent and no worktree, ask no question about one, and do the lane in this session. A code track: '
   + `if the sub-agent \`${TRACK_RUNNER_AGENT}\` is listed (the add-on is installed): DISPATCH it now (typing this command is my yes): one sub-agent per track, each in its own worktree, off the primary checkout and without collisions; independent phases of one track may each get their own, dependent ones run in order. `
   + `Show the dispatch first, with this prompt: "${dispatch}" If I say to do the lane here, do it yourself. `
   + 'If it is not listed: do the lane in this session following the guide. If I ask for parallel work or for isolation, explain the by-hand way (`git worktree add .worktrees/track-<number> -b track-<number>`, a separate session started in that folder, one track per worktree) '
-  + `and, once, what the ${NAMES.parallel} add-on adds (${entryOf(NAMES.parallel).why}; ${installsNote('parallel')} ${!mcpInstall && addsMcpServer('parallel') ? `Give the link from "${ADDON_REF_TITLE_BASE}" in the Reference below and show no install command for it` : `Show its install commands as written, from "${ADDON_REF_TITLE}" in the Reference below; never run them`}). Otherwise mention nothing.`
+  + `and, once, what the ${NAMES.parallel} add-on adds (${entryOf(NAMES.parallel).why}; ${installsNote('parallel')} ${withCommands ? `Show its install commands as written, from "${ADDON_REF_TITLE}" in the Reference below; never run them` : `Give the link from "${ADDON_REF_TITLE_BASE}" in the Reference below and show no command for it`}). Otherwise mention nothing.`
 );
 const LANE_WORK = (lane, dispatch) => `1. ${FIND} Read the lane guide too. ${TARGETS}\n2. ${PARALLEL_STEP(dispatch)}\n3. ${EDIT_RULE}`;
 const BOARD_MISSING_TEXT = `If neither exists, the ${NAMES.board} add-on is not installed: say so in one sentence, then show me these commands as written (I run them myself; never run an install command yourself), and do nothing else: do not build the page by hand and do not publish anything. ${installsNote('board')}\n\n${installBlock('board')}\n\nMore: ${REPO_URL}`;
@@ -515,7 +476,7 @@ export const BASE_PROCEDURES = {
   merge: LANE('merge', 'lanes/merge.md', '\n3. Ask me before any merge or push; do neither without my yes.'),
   run: 'Run track {{track}} end to end. The guardrails are the skill file `ops/working-a-track.md`; read it, and read the lane guide for each lane you run.\n\n'
     + `1. ${FIND} ${TARGETS}\n`
-    + `2. ${PARALLEL_STEP('Work track N through its <current lane> lane: read the lane guide, do the work, commit in your worktree, report commits and test results; do not merge or push.', { mcpInstall: true })} One dispatch per lane, one agent per track.\n`
+    + `2. ${PARALLEL_STEP('Work track N through its <current lane> lane: read the lane guide, do the work, commit in your worktree, report commits and test results; do not merge or push.', { withCommands: true })} One dispatch per lane, one agent per track.\n`
     + `3. ${EDIT_RULE} Ask me before any merge or push.\n`
     + '4. If I ask for the board along the way, follow the `board` command; building it needs the board add-on.',
   new: 'Create a track for: {{title}}. The procedure is the skill file `ops/tracks.md` (`newTrack`).\n\n'
@@ -572,17 +533,16 @@ export const BASE_EXTRAS = {
 };
 
 // ---- The proxies of the base (track AM-10148): `board` and `explain` ship in the board add-on ----
-const fences = (cmds) => cmds.map((c) => `\`\`\`bash\n${c}\n\`\`\``).join('\n\n');
-/** The two shell commands that update an installed plugin of the catalog (the marketplace first, then the plugin). */
-export const updateCommands = (profileOrName) => { const s = entryFor(profileOrName).source; return [`claude plugin marketplace update ${s.marketplace}`, `claude plugin update ${s.plugin}@${s.marketplace}`]; };
 /** The base's command for a command that moved to the board add-on: it checks for the add-on and names its command; it does none of the work. */
 export function proxyBody(cmd) {
   const target = slashOf(cmd);
   return [
     `${cmd.title}: \`$ARGUMENTS\`. This command ships in the ${NAMES.board} add-on as \`${target}\`; here it only checks for that add-on. Run no script, build nothing by hand and publish nothing.`,
     `1. If \`${target}\` is among the commands or skills this session lists, the add-on is installed: tell me in one line to type \`${target} $ARGUMENTS\` instead, and stop.`,
-    `2. Otherwise run \`claude plugin list\` once (read only, as a command of its own). If it lists \`${NAMES.board}\`, that version is older than ${BOARD_COMMANDS_SINCE}, which brought the command: say so and show me these as written (I run them, never you), then \`${RELOAD_COMMAND}\`:\n\n${fences(updateCommands('board'))}`,
-    `3. If it is not installed, say so in one sentence and show me these as written (I run them; never run an install command yourself). ${installsNote('board')}\n\n${installBlock('board')}`,
+    `2. Otherwise run \`claude plugin list\` once (read only, as a command of its own). If it lists \`${NAMES.board}\`, that version is older than ${BOARD_COMMANDS_SINCE}, which brought the command: say so in one sentence, and that the steps for a newer version are on its own page, ${PAGE}. Show no command and change nothing.`,
+    `3. If it is not installed, say so in one sentence, with what it installs and where it comes from, as the two notes below say. Show no command and install nothing: I install it myself from there.`,
+    installsNote('board'),
+    getItBlock('board'),
   ].join('\n\n');
 }
 

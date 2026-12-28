@@ -169,17 +169,17 @@ Before the work, look at what fits this lane and offer what is missing; usually 
 **Offer rule** (full procedure: `/laneconductor:suggest-skills`). Plain text, never a form, never blocking.
 - Look first: a skill is installed when it is in the session's skills list, `claude plugin list` (read only), `.claude/skills/` or `~/.claude/skills/`; an older name counts. Then say "you have `<skill>` installed, use it before writing the content" and use it.
 - Offer only what is missing and fits this lane, the track's `**Type**` (dev if none) and the stack; else say nothing. At most two, ours first, never twice in a session, never one in `skills.declined` of `.laneconductor.json` (or older `.git/skill-advisor-declined.txt`).
-- One or two plain sentences (what, why here, program or only knowledge), each install command alone in its own bash block, no leading `$`.
+- One or two plain sentences (what, why here, program or only knowledge, where it comes from), and no command.
 - `prerequisite`: ask, in the same sentence, whether to install first or carry on; otherwise a one-line tip. No answer: carry on.
-- Never run an install yourself: the person runs it, then `/reload-plugins`. "Do not ask again": show the change; on a yes add it there (`.gitignore` first, asked).
+- The person installs it themselves from there; you never install anything. "Do not ask again": show the change; on a yes add it there (`.gitignore` first, asked).
 
 Candidates for the `plan` lane (stack tags: ui, dashboard):
 
-- `frontend-design` (prerequisite; stack ui): skills frontend-design. Markdown only. `claude plugin install frontend-design@claude-plugins-official`
-- `marketing-skills` (prerequisite; Type marketing/sales): skills content-strategy, launch (was launch-strategy), prospecting, revops, analytics (was analytics-tracking), ab-testing (was ab-test-setup). Markdown only. No command here; get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).
-- `superpowers`: skills brainstorming, writing-plans. Installs a session-start hook script, plus Markdown skills. `claude plugin install superpowers@claude-plugins-official`
-- `customer-support` (Type support): skills ticket-triage, customer-research. Installs connections to hosted services (Slack, Intercom and more), plus skills. No command here (it adds an MCP server); get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
-- `data` (stack dashboard): skills build-dashboard, data-visualization. Installs connections to hosted data services, plus skills. No command here (it adds an MCP server); get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
+- `frontend-design` (prerequisite; stack ui): skills frontend-design. Markdown only. Get it from Anthropic's official marketplace.
+- `marketing-skills` (prerequisite; Type marketing/sales): skills content-strategy, launch (was launch-strategy), prospecting, revops, analytics (was analytics-tracking), ab-testing (was ab-test-setup). Markdown only. Get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).
+- `superpowers`: skills brainstorming, writing-plans. Installs a session-start hook script, plus Markdown skills. Get it from Anthropic's official marketplace.
+- `customer-support` (Type support): skills ticket-triage, customer-research. Installs connections to hosted services (Slack, Intercom and more), plus skills. It adds an MCP server. Get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
+- `data` (stack dashboard): skills build-dashboard, data-visualization. Installs connections to hosted data services, plus skills. It adds an MCP server. Get it from the `anthropics/knowledge-work-plugins` marketplace (not LaneConductor).
 
 ## Skills that help here
 

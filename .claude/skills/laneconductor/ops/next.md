@@ -80,7 +80,7 @@ the epic's own file holds no child status.
 | S22 | `Lane Status: waiting` (also `done:waiting`) with an `Owner Action`: a step only the person can do (post, record, approve, submit). Read before S05, even when `Waiting for reply` is yes or a dependency is unmet | Do the owner action: quote it, say its `Owner Action Due` day (`overdue since <day>`, `due today`, or `no due date` when it is missing or not a real `YYYY-MM-DD`) and point to the `## Draft` section of `spec.md` for the kit. The agent posts, sends and spends nothing for the person. When it is done, the person comments and the agent clears both markers and starts the window | `/laneconductor:comment N <what you did>` |
 | S23 | `Lane Status: waiting` with no `Owner Action`, no reply asked for and no unmet dependency, and `KPI Check After` is today or earlier (a `YYYY-MM-DD` day, or a UTC timestamp not later than now) | Measure the KPI: the run window ended. The quality gate reads the KPI from its source or asks for the number, and never invents one | `/laneconductor:quality-gate N` |
 
-In the commands, `N` is the track number. A shell command (an install command) goes alone in its own
+In the commands, `N` is the track number. A shell command goes alone in its own
 bash block; a slash command is inline code, in the form the person's client uses (`/laneconductor:plan N` in Claude Code; the
 prompt `plan` elsewhere).
 
@@ -162,7 +162,7 @@ S04 at the default level, and the close of `setup` (with no plan document) and `
 - **With a plan**: the lead names the file; at most four items, "N more in `<file>`", at most two open questions; then, only for what the plan does not say, at most two generic suggestions, the audit last.
 - **Without a plan**, only generic suggestions, at most four, one line each: the title and the fact behind it. In this order: no licence file or the README says none is chosen (Choose a licence); the README or `package.json` says public, demo or open source (Check the repository for secrets and personal data before it is public); no CI files but a test command (Add CI that runs `<the test command>`); no lint or format config (Add a lint and format check); no `SECURITY.md` (Add a SECURITY.md); no lockfile (Pin the dependencies). Keep the first three that fit, then always last: Audit: review the code for privacy, security and quality, and file each finding as its own track. The reply line has no "all".
 - **Never invent**: every line is text from a file (named) or a fact a command or a read checked.
-- **The board line**: always the one in the card above, `/laneconductor:board`. That command looks for the board add-on itself and, when it is missing, says so and shows the install commands; so detect nothing and show no install line here.
+- **The board line**: always the one in the card above, `/laneconductor:board`. That command looks for the board add-on itself and, when it is missing, says so and where to get it; so detect nothing and say nothing about installing here.
 
 - **The answer**: numbers, "all N" (every plan item, the hidden ones too) or a title. For each, in the plan's order, follow `new`: search first (a fitting track is offered an update), then create in the plan lane, the plan item as the problem ("From `docs/plan.md`: <the item as written>"). An open question is filed only if asked. Setup files the first four the same way, with no question.
 
@@ -198,17 +198,15 @@ do both only after a yes, keeping every other key of an existing file. On no, wr
 ## The front door
 
 At the explain level in S02, S03 and S04 the card is followed, once per session, by the optional add-ons that fit this
-project and are not installed. Show them; never run an install. One installed, already offered this session or declined is not offered. At the default level, and in later runs with tracks, add-ons are not offered on the card: they come up when the person asks for parallel work, a board or a worktree. Detect an installed add-on as the first-track card says; if you still cannot tell and the person says it is installed already, take their word.
+project and are not installed. Name them; never install anything. One installed, already offered this session or declined is not offered. At the default level, and in later runs with tracks, add-ons are not offered on the card: they come up when the person asks for parallel work, a board or a worktree. Detect an installed add-on as the first-track card says; if you still cannot tell and the person says it is installed already, take their word.
 
 The board is also named when it is installed. At the explain level in S02 and S03 add one sentence, once: the board add-on opens the whole project as a board, and its What's next button shows the same step as `/laneconductor:next`. The loop: open the board, copy the step, run it here, refresh.
 
 <!-- generated: recommended plugins -->
 
-<!-- generated: add-ons one-line install -->
-
 ## A skill tip
 
-After a ranked card (not the first card), add at most ONE line, once per session, when a skill that fits the step's lane and the track's `**Type**` is not installed: "Tip: `<skill>` (<one clause on why>) is not installed; `/laneconductor:suggest-skills` shows how." Look first (the skills list, `claude plugin list`, `.claude/skills/`). Say nothing when nothing is missing or the person declined it (named in `skills.declined` of `.laneconductor.json`); never show a command here.
+After a ranked card (not the first card), add at most ONE line, once per session, when a skill that fits the step's lane and the track's `**Type**` is not installed: "Tip: `<skill>` (<one clause on why>) is not installed; `/laneconductor:suggest-skills` says where it comes from." Look first (the skills list, `claude plugin list`, `.claude/skills/`). Say nothing when nothing is missing or the person declined it (named in `skills.declined` of `.laneconductor.json`); never show a command here.
 
 <!-- generated: current track -->
 
@@ -229,7 +227,7 @@ For a folder that git does not track, `rm -r .claude/skills/laneconductor`; for 
 
 ## Rules
 
-- Read only. Ask before writing. Never push. Never run an install: show the command.
+- Read only. Ask before writing. Never push. Never install anything.
 - One step: a command the person can type, never a vague direction.
 - The marker lines of a track are never edited by `next`, including a `running` claim that looks abandoned: ask, then let the
   person decide.

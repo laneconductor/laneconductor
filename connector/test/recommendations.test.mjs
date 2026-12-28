@@ -123,5 +123,5 @@ test('the generated text never tells Claude to run an install; the funnel is onc
     assert.ok(!/(?<!never )(?<!NEVER )\brun (an |the )?install command\b(?! yourself)/i.test(text.replace(/never run an install command yourself/gi, '')), `${rel}: "run an install command" outside the never rule`);
   }
   const skill = fs.readFileSync(path.join(BASE, 'skills/laneconductor/SKILL.md'), 'utf8');
-  for (const must of ['Once per session', 'never nagging', 'NEVER run an install command yourself', 'recommend nothing', 'mention it only when its trigger applies']) assert.ok(skill.includes(must), must);
+  for (const must of ['Once per session', 'never nagging', 'NEVER install a plugin yourself', 'recommend nothing', 'mention it only when its trigger applies']) assert.ok(skill.includes(must), must);
 });

@@ -114,16 +114,16 @@ Before the work, look at what fits this lane and offer what is missing; usually 
 **Offer rule** (full procedure: `/laneconductor:suggest-skills`). Plain text, never a form, never blocking.
 - Look first: a skill is installed when it is in the session's skills list, `claude plugin list` (read only), `.claude/skills/` or `~/.claude/skills/`; an older name counts. Then say "you have `<skill>` installed, use it before writing the content" and use it.
 - Offer only what is missing and fits this lane, the track's `**Type**` (dev if none) and the stack; else say nothing. At most two, ours first, never twice in a session, never one in `skills.declined` of `.laneconductor.json` (or older `.git/skill-advisor-declined.txt`).
-- One or two plain sentences (what, why here, program or only knowledge), each install command alone in its own bash block, no leading `$`.
+- One or two plain sentences (what, why here, program or only knowledge, where it comes from), and no command.
 - `prerequisite`: ask, in the same sentence, whether to install first or carry on; otherwise a one-line tip. No answer: carry on.
-- Never run an install yourself: the person runs it, then `/reload-plugins`. "Do not ask again": show the change; on a yes add it there (`.gitignore` first, asked).
+- The person installs it themselves from there; you never install anything. "Do not ask again": show the change; on a yes add it there (`.gitignore` first, asked).
 
 Candidates for the `quality-gate` lane (stack tags: ui):
 
-- `marketing-skills` (prerequisite; Type marketing/sales): skills analytics (was analytics-tracking), ab-testing (was ab-test-setup). Markdown only. No command here; get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).
-- `superpowers`: skills systematic-debugging, verification-before-completion. Installs a session-start hook script, plus Markdown skills. `claude plugin install superpowers@claude-plugins-official`
-- `security-guidance`: security warnings on edits and a diff review when a turn ends. Installs a Python hook script that checks edits. `claude plugin install security-guidance@claude-plugins-official`
-- `playwright` (stack ui): drives a real browser to check a UI flow and take screenshots. Installs an MCP server (Node.js, via npx) that drives a browser. No command here; get it from Anthropic's official marketplace.
+- `marketing-skills` (prerequisite; Type marketing/sales): skills analytics (was analytics-tracking), ab-testing (was ab-test-setup). Markdown only. Get it from the `coreyhaines31/marketingskills` marketplace (not LaneConductor).
+- `superpowers`: skills systematic-debugging, verification-before-completion. Installs a session-start hook script, plus Markdown skills. Get it from Anthropic's official marketplace.
+- `security-guidance`: security warnings on edits and a diff review when a turn ends. Installs a Python hook script that checks edits. Get it from Anthropic's official marketplace.
+- `playwright` (stack ui): drives a real browser to check a UI flow and take screenshots. Installs an MCP server (Node.js, via npx) that drives a browser. Get it from Anthropic's official marketplace.
 
 ## Skills that help here
 

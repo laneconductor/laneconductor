@@ -2,10 +2,9 @@
 
 `suggest-skills` is the second opinion about skills. A skill is a set of instructions Claude loads when the work calls for it, and Claude
 only sees the skills that are installed, so it cannot tell you about one that is missing. LaneConductor knows the lanes, so it
-can: it names a skill that fits this lane, this kind of track and this stack, says why and where it comes from, and shows how to
-install it. It is not an installer and not a registry: the catalog below is small, dated and checked, and the commands are the
-platform's own. Nothing is installed without the person's yes, and this plugin never runs an install itself; it shows the
-commands and the person runs them.
+can: it names a skill that fits this lane, this kind of track and this stack, and says why and where it comes from. It is not an
+installer and not a registry: the catalog below is small, dated and checked. This plugin installs nothing; the person installs a
+skill themselves, from the source it names.
 
 ## When to use it
 
@@ -24,7 +23,7 @@ The arguments (all optional):
 - nothing: what fits the work in front of you now (the lane and Type of the track in focus, or the project's stack when there is
   none), only what is missing.
 - `all`: the whole catalog, grouped by lane, with what is installed marked.
-- `dry-run`: the same as nothing, but a rehearsal: print the offer with its commands and change nothing, ask nothing and write
+- `dry-run`: the same as nothing, but a rehearsal: print the offer and change nothing, ask nothing and write
   nothing (no declined entry). Use it to see what would be offered.
 - a lane name (`plan`, `implement`, `review`, `quality-gate`, `merge`, `deploy`): what fits that lane.
 
@@ -48,23 +47,15 @@ The arguments (all optional):
 
 ## After the person says yes
 
-Show the commands (they may already be on screen), say plainly that nothing has been installed yet, and tell the person to run them
-and then `/reload-plugins`. When they come back, check that it loaded (the skill is in the skills list, or `claude plugin list`
-shows the plugin) and say so; if it did not load, say that and show the output of the failed command if they paste it, never
-retry on your own. Then start the step again from the top, now with the skill present.
-
-An install is shown with the default scope. To keep a plugin to this repository only, the person adds `--scope local` to the
-install command; for everyone who works in the repository, `--scope project` (then each person runs the install once per clone).
-`claude plugin details <name>` shows what an installed plugin adds to every session, after it is installed.
-
-Where the client has its own plugin browser or install card, you may point at it instead of the commands for
-a plugin in the catalog: the person clicks, and nothing is installed without that click.
+Say plainly that nothing has been installed yet, and that they install it themselves from the source you named. When they come back,
+check that it loaded (the skill is in the skills list, or `claude plugin list` shows the plugin) and say so; if it did not load, say
+that, and never retry on your own. Then start the step again from the top, now with the skill present.
 
 ## The starter set
 
 At the end of new-project, offer three or four from the catalog that fit the project's stack and Type, none already
-installed: the core process skills, a design skill when the project has a UI, the stack's pack. Offer them once, with the commands in
-their own bash blocks and a one-line reason each. The person installs them now or says later; on "later" nothing is recorded and each
+installed: the core process skills, a design skill when the project has a UI, the stack's pack. Offer them once, each with a one-line
+reason and where it comes from. The person installs them themselves, now or later; on "later" nothing is recorded and each
 one is offered again at its own moment. The text is in `ops/new-project.md`.
 
 ## The add-ons are entries like any other
@@ -75,7 +66,7 @@ rest: when the person asks for parallel work, worktrees or a board, offer the ad
 ## The catalog
 
 Entries are public sources only; each was checked to exist and to hold the skills it names on the date shown. A skill listed under an
-older name still counts as installed. A catalog goes stale, so when an install fails because a source has moved, say so and show the
+older name still counts as installed. A catalog goes stale, so when the person finds that a source has moved, say so and name the
 fallback below rather than guessing another source.
 
 <!-- generated: skill catalog -->
@@ -83,5 +74,5 @@ fallback below rather than guessing another source.
 ## Rules
 
 - A second opinion, never an order: every offer says why, and the work goes on whatever the answer.
-- Never run an install command. Show it; the person runs it.
+- Never install anything and show no install command: name the skill and where it comes from.
 - Nothing private in an offer: only the catalog's public sources.

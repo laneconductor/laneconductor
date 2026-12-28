@@ -142,7 +142,7 @@ test('the parallel add-on declares one local server, key lc, started with node o
   for (const [profile, dir] of Object.entries(DIRS)) assert.equal(fs.existsSync(path.join(dir, 'hooks')), profile === 'board', `${profile}: only the board add-on ships hooks (the base stays Markdown only, with no hooks)`);
 });
 
-test('listing: each README has its words, LICENSE, the install commands (one per bash block) and the migration note; no command count; no placeholder', () => {
+test('listing: each README has its words, LICENSE and the migration note, the add-ons the install commands (one per bash block) and the base none; no command count; no placeholder', () => {
   for (const [profile, dir] of Object.entries(DIRS)) {
     const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
     assert.ok(proseWords(readme) >= 120, `${profile}: our floor is 120 words outside code blocks, got ${proseWords(readme)}`);
@@ -154,11 +154,17 @@ test('listing: each README has its words, LICENSE, the install commands (one per
     const fences = [...readme.matchAll(/```(\w*)\n([\s\S]*?)\n```/g)];
     for (const f of fences) assert.equal(f[1], 'bash', `${profile}: every code fence is tagged bash`);
     for (const f of fences) assert.ok(!f[2].includes('\n') && !f[2].startsWith('$'), `${profile}: one command per fence, no leading $: ${f[2]}`);
-    assert.ok(readme.includes(`claude plugin install ${NAMES[profile]}@laneconductor`), `${profile}: its own install command`);
-    assert.ok(readme.includes(MARKETPLACE_ADD_COMMAND));
-    assert.ok(readme.includes('claude plugin uninstall laneconductor') && readme.includes('0.x') && readme.includes('1.0.0'), `${profile}: the migration note for the all-in-one 0.x`);
+    if (profile === 'base') {
+      assert.ok(!/claude plugin (install|marketplace|uninstall|update)|reload-plugins/.test(readme), 'base: no plugin command');
+      assert.ok(readme.includes('https://github.com/laneconductor/laneconductor'), 'base: the page with the install steps');
+    } else {
+      assert.ok(readme.includes(`claude plugin install ${NAMES[profile]}@laneconductor`), `${profile}: its own install command`);
+      assert.ok(readme.includes(MARKETPLACE_ADD_COMMAND));
+      assert.ok(readme.includes('claude plugin uninstall laneconductor'), `${profile}: the migration commands`);
+      assert.ok(readme.includes('/reload-plugins'));
+    }
+    assert.ok(readme.includes('0.x') && readme.includes('1.0.0'), `${profile}: the migration note for the all-in-one 0.x`);
     assert.match(norm(readme), /restart your sessions/, `${profile}: sessions must be restarted`);
-    assert.ok(readme.includes('/reload-plugins'));
     assert.ok(readme.includes('docs/plugin-map.md') || profile !== 'base');
     assert.ok(readme.includes('| `laneconductor` (base) |') && readme.includes('| `laneconductor-parallel` (add-on) |') && readme.includes('| `laneconductor-board` (add-on) |'), `${profile}: the short plugin map`);
     assert.ok(!/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|twenty-\w+)\s+(slash\s+)?commands\b/i.test(readme), `${profile}: hard-codes a command count`);
@@ -167,7 +173,7 @@ test('listing: each README has its words, LICENSE, the install commands (one per
   const base = norm(fs.readFileSync(path.join(BASE, 'README.md'), 'utf8'));
   // the parallel add-on adds an MCP server: the base README names it and links its page, with no install command (Anthropic's directory rule)
   assert.ok(!base.includes('claude plugin install laneconductor-parallel@') && base.includes('`laneconductor-parallel` is a separate plugin'), 'base README: parallel is named, with no install command');
-  for (const must of ['claude plugin install laneconductor-board@laneconductor', 'markdown only', 'makes no network requests', 'installs nothing', 'runs no scripts', 'plan-reviewer', '--scope local', '--scope user', 'upload plugin', 'remove it so the skill is not loaded twice']) {
+  for (const must of ['`laneconductor-board` is a separate plugin', 'markdown only', 'makes no network requests', 'installs nothing', 'runs no scripts', 'plan-reviewer', 'upload plugin', 'remove it so the skill is not loaded twice']) {
     assert.ok(base.includes(must), `base README must mention ${must}`);
   }
   const parallel = norm(fs.readFileSync(path.join(PARALLEL, 'README.md'), 'utf8'));
@@ -331,7 +337,7 @@ test('skill: allowed-tools is deleted, Habits and the add-on pointer are appende
   assert.match(habits, /Before any `git push`, say what will be pushed/);
   const funnel = md.slice(md.indexOf('\n## Add-ons (mention rarely)'));
   assert.ok(funnel.trim().split('\n').length <= 4, 'the pointer section stays short (one paragraph)');
-  for (const must of ['recommend nothing', 'Once per session', 'never nagging', 'NEVER run an install command yourself', 'ADD-ONS.md', 'several sessions, people or sub-agents', 'asks for a board', 'privacy scan', 'health report', 'mcp__plugin_laneconductor-parallel_lc__*', 'laneconductor-parallel:track-runner', '**/laneconductor-board/**/bin/lc-board.mjs']) {
+  for (const must of ['recommend nothing', 'Once per session', 'never nagging', 'NEVER install a plugin yourself', 'ADD-ONS.md', 'several sessions, people or sub-agents', 'asks for a board', 'privacy scan', 'health report', 'mcp__plugin_laneconductor-parallel_lc__*', 'laneconductor-parallel:track-runner', '**/laneconductor-board/**/bin/lc-board.mjs']) {
     assert.ok(funnel.includes(must), `funnel paragraph must mention ${must}`);
   }
   assert.ok(!/claude plugin install|marketplace add/.test(md), 'SKILL.md itself holds no install command: ADD-ONS.md is the one source');

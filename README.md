@@ -121,7 +121,7 @@ A remote connector for chat and mobile does not exist yet; it is not available.
 Open your project in Claude Code and ask in plain words, or use a command:
 
 - `/laneconductor:setup` sets LaneConductor up in a project (it needs no installed program), and at the end offers a starter set of
-  three or four plugins that fit that project (the add-ons among them), with the install commands for you to run; `/laneconductor:new <title: what and why>` starts a
+  three or four plugins that fit that project (the add-ons among them), saying where each comes from so you can install it yourself; `/laneconductor:new <title: what and why>` starts a
   track (`:bug` and `:feature` start one of those kinds).
 - `/laneconductor:new-project <name or idea>` starts a project from a short chat: it asks a few questions one at a
   time, writes the `conductor/` scaffold with no daemon and no database, and creates the first tracks. It asks before
@@ -203,7 +203,7 @@ second-opinion style: use them if installed, say so if one is missing.
 
 ### Skill suggestions: nothing is installed without your yes
 
-LaneConductor can suggest a skill that fits the lane you are in, the kind of track and the project's stack: when you ask (`/laneconductor:suggest-skills`), at the start of a lane, when a track is a marketing, sales or support one, and at the end of setup. **It installs nothing without your yes, and it never runs an install itself.** A suggestion is plain text with the install commands shown; you run them yourself, or use your client's own plugin browser.
+LaneConductor can suggest a skill that fits the lane you are in, the kind of track and the project's stack: when you ask (`/laneconductor:suggest-skills`), at the start of a lane, when a track is a marketing, sales or support one, and at the end of setup. **It installs nothing without your yes, and it never runs an install itself.** A suggestion from the plugin is plain text that names the skill and where it comes from, with no install command; you install it yourself, from there or with your client's own plugin browser.
 
 What it does run, only to look: `claude plugin list` (read only), and it reads `.claude/skills/` of the project and `~/.claude/skills/` to see what you already have. If you say "do not ask again" for a suggestion, it shows the change and, after your yes, adds the entry name to `skills.declined` in your personal `.laneconductor.json` (it asks before adding that file to `.gitignore`); it changes no other settings and no permissions.
 

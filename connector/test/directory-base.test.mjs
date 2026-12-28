@@ -353,16 +353,17 @@ test('base commands: the catalog commands that ship in the base, plus the board 
   assert.match(read('commands/implement.md'), /laneconductor-parallel:track-runner/);
 });
 
-test('TC-4: the install commands, each alone in a bash fence, in ADD-ONS.md, the board proxies and the README; people run them, Claude never does', () => {
+test('TC-4: ADD-ONS.md, the board proxies and the README say where to get an add-on with no command; the add-ons keep each command alone in a bash fence', () => {
   assert.deepEqual(installCommands('board'), ['claude plugin marketplace add laneconductor/laneconductor', 'claude plugin install laneconductor-board@laneconductor']);
   const blocks = { board: ['skills/laneconductor/ADD-ONS.md', 'commands/board.md', 'commands/explain.md', 'README.md'], parallel: ['skills/laneconductor/ADD-ONS.md', 'README.md'] };
   for (const [profile, rels] of Object.entries(blocks)) {
     // the parallel add-on adds an MCP server: the base names it and links its page, with no install command (Anthropic's directory rule)
-    for (const rel of rels) assert.ok(read(rel).includes(getItBlock(profile)), `${rel} holds the ${profile} block exactly (install commands, or for parallel its page)`);
+    for (const rel of rels) assert.ok(read(rel).includes(getItBlock(profile)), `${rel} holds the ${profile} sentence exactly (what it adds, where it comes from, its page)`);
   }
-  assert.ok(!getItBlock('parallel').includes('claude plugin') && !getItBlock('parallel').includes('/plugin '), 'the parallel block has no command');
-  for (const rel of filesOf(BASE).filter((r) => /\.md$/.test(r))) {
-    const text = read(rel);
+  for (const profile of ['parallel', 'board']) assert.ok(!getItBlock(profile).includes('claude plugin') && !getItBlock(profile).includes('/plugin '), `the ${profile} sentence has no command`);
+  for (const rel of filesOf(BASE).filter((r) => /\.md$/.test(r))) assert.ok(!/claude plugin (install|marketplace|uninstall|update)/.test(read(rel)), `${rel}: the base holds no plugin command`);
+  const addonFiles = ['laneconductor-parallel', 'laneconductor-board'].flatMap((n) => filesOf(path.join(REPO, 'plugins', n)).filter((r) => /\.md$/.test(r)).map((r) => [`${n}/${r}`, fs.readFileSync(path.join(REPO, 'plugins', n, r), 'utf8')]));
+  for (const [rel, text] of addonFiles) {
     // Every shell command is alone in a ```bash fence: no `$` prompt, one line, nothing else inside.
     for (const m of text.matchAll(/^```(\w*)\n([\s\S]*?)\n```$/gm)) { // fences at the start of a line (an indented fence inside a list item is not one of ours)
       if (!/claude plugin/.test(m[2])) continue;
@@ -377,7 +378,7 @@ test('TC-4: the install commands, each alone in a bash fence, in ADD-ONS.md, the
   }
   for (const rel of ['commands/board.md', 'commands/explain.md']) {
     const text = read(rel);
-    assert.match(text, /never run an install command yourself/i, rel);
+    assert.match(text, /Show no command and install nothing/, rel);
     assert.match(text, /Run no script, build nothing by hand and publish nothing/, `${rel}: the proxy does none of the work`);
     assert.ok(!text.includes('lc-board.mjs') && !text.includes('lc-explain.mjs'), `${rel}: the proxy looks for no script`);
   }
@@ -387,7 +388,7 @@ test('TC-4: the install commands, each alone in a bash fence, in ADD-ONS.md, the
   assert.ok(boardCmd.includes('**/laneconductor-board/**/bin/lc-board.mjs'), 'the board add-on\'s command finds the script by Glob');
   for (const gone of ['commands/show-board.md', 'commands/refresh-board.md']) assert.ok(!fs.existsSync(path.join(BASE, gone)), `${gone}: board is the only board command`);
   const addons = read('skills/laneconductor/ADD-ONS.md');
-  for (const must of ['conflict-checked writes', 'automatic commits', 'summary', 'secret\nand personal-data scan'.replace('\n', ' '), 'advice log', 'health report', 'scaffold script', 'track-runner', 'NEVER run an install command yourself', 'board', 'Installed when', '/reload-plugins', 'restart it']) {
+  for (const must of ['conflict-checked writes', 'automatic commits', 'summary', 'secret\nand personal-data scan'.replace('\n', ' '), 'advice log', 'health report', 'scaffold script', 'track-runner', 'NEVER install a plugin yourself', 'board', 'Installed when', 'show no command', 'restart it']) {
     assert.ok(addons.replace(/\s+/g, ' ').includes(must), `ADD-ONS.md must mention ${must}`);
   }
   assert.ok(!fs.existsSync(path.join(BASE, 'skills/laneconductor/ops/board.md')), 'ops/board.md moved to the board add-on');
