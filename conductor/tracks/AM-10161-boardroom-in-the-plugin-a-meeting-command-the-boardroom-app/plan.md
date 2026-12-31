@@ -57,4 +57,6 @@ From review. Evidence is in conversation.md.
 - [x] Say where a `Not now:` line about one piece of work goes: one run offered files of `conductor/`, another wrote the track's `spec.md` (REQ-10)
 - [x] The add-on's `boardroom` prompt names `ops/boardroom.md`, which no plugin ships as a file, and carries no steps of its own (REQ-5). The link check in `base-size-budget.test.mjs` looks for `next.md` only
 - [x] Seen in chat mode, smaller: two questions in one turn (REQ-2), role turns of 70 and 64 words, and facts that are not in the files, one of them written into a track (REQ-3). Wording tightened; model behaviour, so review reports what it sees
-- [ ] Run TC-6 again after the fix
+- [x] Run TC-6 again after the fix
+
+## ✅ REVIEWED
