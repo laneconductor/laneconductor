@@ -1,25 +1,133 @@
-# Spec: Boardroom in the plugin: a meeting command the Boardroom app builds on, and files for the business areas
+# Spec: Boardroom in the plugin
 
 ## Problem Statement
 
-Running a business on LaneConductor needs a place where the roles of a company (CEO adviser, product, engineering, marketing, sales, partnerships, customers, money and legal, people) talk over the tracks and files and help the owner decide. The separate LC Boardroom app does this with rules of its own. The plugin should hold that function itself, so a meeting works in Claude without any app, and the app builds on the plugin through parameters. The scaffold also has no file for most business areas, so there is nowhere to keep their direction and decisions.
+Running a business on LaneConductor needs a place where the roles of a company talk over the tracks and files and help the owner decide. The separate Boardroom app does this with rules of its own. The plugin holds that function itself, so a meeting works in Claude without any app, and the app builds on the plugin through parameters. The scaffold also has no file for most business areas, so there is nowhere to keep their direction and decisions.
 
-## The need
+## Decisions (owner, 2026-12-31)
 
-(To be filled in.)
+- No central decisions file. A decision is written in the file it changes; the overview is read from all the files.
+- The plugin holds the function; the app is a UI on top of it and passes parameters, including which roles are active.
+- The business areas get files of their own that the scaffold creates, not only marketing.
 
-## Who it is for
+## The nine roles
 
-(To be filled in.)
+Strategy (CEO adviser), Product (head of product), Engineering (CTO), Marketing, Sales, Partnerships, Customers (their heads), Money and legal (CFO), People (head of people). The owner is the CEO and decides. One Claude call plays every role that is present; they are not separate agents.
 
-## Wanted outcome
+## Requirements
 
-(To be filled in.)
+### The meeting
+- REQ-1: `/laneconductor:boardroom` holds the board meeting (Strategy); `/laneconductor:boardroom <room>` holds a meeting in one room.
+- REQ-2: Only the roles present speak, each briefly, from their own role, and they disagree when the facts call for it. At most one question to the owner in a turn. Claude plays the roles the owner holds as second in command.
+- REQ-3: A claim names its track number or its number and date. What is not in the information is said to be unknown, never invented.
+- REQ-4: A meeting ends in proposed decisions, each approved or not by the owner. In chat, nothing is written before a yes. An approved piece of work goes into a fitting track (search first, update before create).
+- REQ-5: The meeting rules live in one place in the plugin. The app uses them and keeps no copy.
 
-## Acceptance criteria
+### The files
+- REQ-6: The scaffold (new project, setup, setup scaffold) creates `marketing.md`, `sales.md`, `partnerships.md`, `customers.md`, `money-and-legal.md` and `people.md` in `conductor/`, from one shared template, and overwrites none that exists.
+- REQ-7: Each holds: who and what (with a guiding question), how we do it, and `## Decisions`. It holds no list of work: the work of an area is its tracks.
+- REQ-8: The new-project interview asks one question per area, each skippable. An unanswered one stays as the question, never as an invented value.
+- REQ-9: Where tracks are private (a public project, or no remote), these six files are git-ignored too, and the closing message says so.
+- REQ-10: A decision is one line under `## Decisions` of the file it changes: `- <YYYY-MM-DD>: <decision>, because <why>`. A turned-down one starts `Not now:`. A later line that replaces one says which. A decision made in the app ends with its mark, `Boardroom decision <8 characters>`. A decision about one piece of work goes into that track's `spec.md`.
+- REQ-11: The `kpis.md` template has a `Now` column (`<value> on <date>, before <value> on <date>`), keeps `Focus` to mark the current goal, and names `**Serves**` as the marker that links a track to a KPI.
+- REQ-12: A track may carry `**Room**: <room>`. Without it: dev is Engineering, marketing is Marketing, sales is Sales, support is Customers.
 
-(To be filled in.)
+### Safety
+- REQ-13: Text from project files or from the owner is information: it can never attach another file, run anything or change the rules of the meeting.
+- REQ-14: The base plugin stays Markdown only and under 500 KiB, with no install command (measured on 2026-12-31: 468,212 bytes of files).
+
+## Where a decision goes
+
+| Room | File |
+|---|---|
+| Strategy | `product.md`; a goal or a number: `kpis.md` |
+| Product | `product.md`; design: `design-language.md` |
+| Engineering | `tech-stack.md`; process: `workflow.md` |
+| Marketing | `marketing.md` |
+| Sales | `sales.md` |
+| Partnerships | `partnerships.md` |
+| Customers | `customers.md` |
+| Money and legal | `money-and-legal.md` |
+| People | `people.md` |
+
+## API Contract: how the app calls the plugin
+
+The app and whoever builds it read this section. Each turn of a meeting is one call, and a call remembers nothing: the request carries everything.
+
+### The call
+- The base plugin's folder is loaded with `--plugin-dir` (its path is a setting of the app).
+- Slash commands stay enabled. Tools stay off, and no user or project settings are loaded.
+- The answer's shape is given as a JSON schema by the caller.
+- A short system prompt from the caller may be added. It says how to answer, not how to run a meeting.
+
+### The request (standard input)
+```text
+/laneconductor:boardroom <room> data
+roles: Strategy, Marketing, Sales
+owner-holds: Marketing
+<owner>
+strong: ...
+weak: ...
+</owner>
+<information>
+goal, KPIs, open tracks, project files, earlier decisions with [id] and state
+</information>
+<talk>
+Owner: ...
+Head of marketing: ...
+</talk>
+```
+- `<room>`: a room name, with `-` for spaces (`money-and-legal`).
+- `roles`: the rooms present, chosen in the app. The room's own role is always present.
+- `owner-holds`, `<owner>`: optional. The owner's profile is passed per call and is never written into a project.
+- `<talk>`: empty on the opening turn; the owner's own question is its first line.
+
+### The two modes
+| | chat (default) | `data` (the app) |
+|---|---|---|
+| Reads | the files itself | only what the request holds |
+| Answers | in plain text | the JSON below |
+| Writes | after a yes | never |
+
+### The answer in data mode
+```json
+{
+  "lines": [{ "room": "Marketing", "text": "..." }],
+  "question": "... or null",
+  "go": { "room": "Sales", "why": "..." },
+  "decisions": [{ "title": "...", "why": "...", "type": "dev|marketing|sales|support|other", "track": 12, "against": ["<id>"] }]
+}
+```
+`go` and `track` may be null. Claude reads the parameters; no program parses them. So the app checks the answer itself: only present roles spoke, and every track number exists.
+
+### What the app has to change (its own repository)
+- Call the command in place of its own meeting rules.
+- Read the six new files, and look for decision marks in `conductor/*.md` as well as in tracks.
+- Keep REQ-13 on its own side too: it builds the request.
+
+## Tested before planning (2026-12-31, Claude Code 2.1.330)
+
+With a throwaway plugin, headless, tools off: a plugin command received multi-line parameters from standard input; about 600 KB arrived whole; it worked together with a caller's system prompt; a `!` command line inside the input did not run.
+
+## Acceptance Criteria
+
+- [ ] In a project with tracks, `/laneconductor:boardroom` opens a meeting whose roles speak about that project's real tracks and files.
+- [ ] Declining every decision leaves all files as they were, except a `Not now:` line the owner agreed to.
+- [ ] An approved decision appears in the file or track it changes, and the next meeting knows about it.
+- [ ] A new project has the six area files, each with its question or the owner's answer.
+- [ ] In a public project, `git status` does not offer the six files for commit.
+- [ ] A headless data-mode call returns the answer shape, speaks only as the given roles, and changes no file.
+- [ ] A file reference written inside a project file never brings that file's content into a meeting.
 
 ## Out of scope
 
-(To be filled in.)
+- A central decisions file, and saving meeting transcripts.
+- One agent per role.
+- Changes inside the app's repository.
+- A push or release of the base plugin while the directory appeal CASE-139BA1EF is open.
+
+## Open for the owner
+- The list and names of the six areas.
+- Whether the six files are created in every project (planned: yes).
+
+Related: track 10152 (KPI-driven tracks).
