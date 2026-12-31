@@ -6,3 +6,4 @@
 - 2026-12-31 11:12Z ✅ Owner's yes: one test case's sensitive part was removed from the branch and kept only locally. track-10161 is now one commit, 277923f8 (replaces 9341187b, 05e30eb9, a26863dd); the code is otherwise unchanged, npm test 1161 pass, 0 fail.
 - 2026-12-31 11:27Z ⚠️ REVIEW FAILED at 277923f8: chat mode writes an invented app decision mark (REQ-10); gaps in plan.md. npm test 1161 pass, 0 fail; live cases pass.
 - 2026-12-31 12:55Z ✅ Review gaps fixed (0ba64435): 1169 tests, 1164 pass, 5 skipped; versions base 1.11.0, parallel 1.11.0, board 1.12.0. In review.
+- 2026-12-31 12:46Z ✅ REVIEW PASSED at 0ba64435: in five chat-mode meetings no app decision mark, no unapproved decision, and new area files are the template plus one line. Open for the owner: one meeting of three that created an area file asked before git-ignoring it (REQ-9).
