@@ -71,7 +71,7 @@ End with the proposed decisions, numbered, each yes or no: that is the turn's on
 - A meeting here writes no `Boardroom decision` mark: the app alone adds it, to its own decisions. A line that ends in one
   keeps it.
 - A missing file: create it; a business-area file from its template ("Business-area files" of `setup/templates.md`), which
-  adds only the approved line.
+  adds only the approved line. In a public repository, or one with no remote, a business-area file goes into `.gitignore` too.
 - Ask before any commit; never push. Never write the owner's strengths or weaknesses into a project.
 
 ## Data mode (an app calls)
