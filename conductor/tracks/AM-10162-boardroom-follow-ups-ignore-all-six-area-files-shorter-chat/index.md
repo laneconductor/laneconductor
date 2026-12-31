@@ -1,6 +1,6 @@
 # Track AM-10162: Boardroom follow-ups: ignore all six area files, shorter chat turns, a steadier live check
 
-**Lane**: plan
+**Lane**: backlog
 **Lane Status**: queue
 **Progress**: 0%
 **Phase**: New
