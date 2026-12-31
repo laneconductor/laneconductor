@@ -9,7 +9,7 @@ Running a business on LaneConductor needs a place where the roles of a company t
 - No central decisions file. A decision is written in the file it changes; the overview is read from all the files.
 - The plugin holds the function; the app is a UI on top of it and passes parameters, including which roles are active.
 - The business areas get files of their own that the scaffold creates, not only marketing.
-- The files in `conductor/` stay short. Anything to be done is a track, and the detail lives there.
+- The files in `conductor/` stay short: they hold directions, decisions and the big things. Anything to be done is a track, and the detail lives there. An area's tracks are shown from the tracks (by the board, the app or the command), never listed by hand in its file.
 
 ## The nine roles
 
@@ -31,7 +31,7 @@ Strategy (CEO adviser), Product (head of product), Engineering (CTO), Marketing,
 - REQ-9: In a public repository, or one with no remote, these six files are git-ignored, whatever is done with tracks, and the closing message says so.
 - REQ-10: A decision is one line under `## Decisions` of the file it changes: `- <YYYY-MM-DD>: <decision>, because <why>`. A turned-down one starts `Not now:`. A new one that replaces an old one takes its place; git keeps the old line. A decision made in the app ends with its mark, `Boardroom decision <8 characters>`. A decision about one piece of work goes into that track's `spec.md`, not into a file of `conductor/`.
 - REQ-11: The `kpis.md` template has a `Now` column (`<value> on <date>, before <value> on <date>`), keeps `Focus` to mark the current goal, and names `**Serves**` as the marker that links a track to a KPI.
-- REQ-12: A track may carry `**Room**: <room>`. Without it: dev is Engineering, marketing is Marketing, sales is Sales, support is Customers.
+- REQ-12: A track may carry `**Room**: <room>`. Without it: dev is Engineering, marketing is Marketing, sales is Sales, support is Customers. A track that a meeting opens gets `**Room**` when its type does not already say that room.
 - REQ-15: A file of `conductor/` holds what holds now, not history. Work, plans and their detail go into a track and are not copied into these files. `## Decisions` holds standing rules and `Not now:` lines only. An area file has at most 80 lines; when a meeting finds a longer file, it says so and proposes what to move into a track.
 
 ### Safety
@@ -98,15 +98,16 @@ Head of marketing: ...
   "lines": [{ "room": "Marketing", "text": "..." }],
   "question": "... or null",
   "go": { "room": "Sales", "why": "..." },
-  "decisions": [{ "title": "...", "why": "...", "type": "dev|marketing|sales|support|other", "track": 12, "against": ["<id>"] }]
+  "decisions": [{ "title": "...", "why": "...", "type": "dev|marketing|sales|support|other", "room": "Partnerships", "track": 12, "against": ["<id>"] }]
 }
 ```
-`go` and `track` may be null. Claude reads the parameters; no program parses them. So the app checks the answer itself: only present roles spoke, and every track number exists.
+`go` and `track` may be null. A decision's `room` is the area it belongs to, which may differ from the room of the meeting. Claude reads the parameters; no program parses them. So the app checks the answer itself: only present roles spoke, and every track number exists.
 
 ### What the app has to change (its own repository)
 - Once the command is built, call it in place of its own meeting rules.
 - Read the six new files, and look for decision marks in `conductor/*.md` as well as in tracks.
 - Keep REQ-13 on its own side too: it builds the request.
+- Put `room` of a decision in its answer schema, and `**Room**` on a track it has Claude open.
 - What it asks Claude to write follows REQ-10 and REQ-15.
 
 ## Tested before planning (2026-12-31, Claude Code 2.1.330)
@@ -133,7 +134,7 @@ With a throwaway plugin, headless, tools off: a plugin command received multi-li
 - A push or release of the base plugin while the directory appeal CASE-139BA1EF is open.
 
 ## Open for the owner
-- Whether an area's file also shows the area's tracks. Proposed: the list is shown from the tracks by the board, the app or the command, and is never kept by hand.
+- Whether more track types are wanted. Proposed: no. A type says how the work is done (code or not); `**Room**` says which area it belongs to.
 - The list and names of the six areas.
 - Whether the six files are created in every project (planned: yes).
 - Which KPI of `conductor/kpis.md` this track serves: none is set.
