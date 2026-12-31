@@ -9,6 +9,7 @@ Running a business on LaneConductor needs a place where the roles of a company t
 - No central decisions file. A decision is written in the file it changes; the overview is read from all the files.
 - The plugin holds the function; the app is a UI on top of it and passes parameters, including which roles are active.
 - The business areas get files of their own that the scaffold creates, not only marketing.
+- The files in `conductor/` stay short. Anything to be done is a track, and the detail lives there.
 
 ## The nine roles
 
@@ -28,9 +29,10 @@ Strategy (CEO adviser), Product (head of product), Engineering (CTO), Marketing,
 - REQ-7: Each holds: who and what (with a guiding question), how we do it, and `## Decisions`.
 - REQ-8: The new-project interview asks one question per area, each skippable. An unanswered one stays as the question, never as an invented value.
 - REQ-9: In a public repository, or one with no remote, these six files are git-ignored, whatever is done with tracks, and the closing message says so.
-- REQ-10: A decision is one line under `## Decisions` of the file it changes: `- <YYYY-MM-DD>: <decision>, because <why>`. A turned-down one starts `Not now:`. A later line that replaces one says which. A decision made in the app ends with its mark, `Boardroom decision <8 characters>`. A decision about one piece of work goes into that track's `spec.md`.
+- REQ-10: A decision is one line under `## Decisions` of the file it changes: `- <YYYY-MM-DD>: <decision>, because <why>`. A turned-down one starts `Not now:`. A new one that replaces an old one takes its place; git keeps the old line. A decision made in the app ends with its mark, `Boardroom decision <8 characters>`. A decision about one piece of work goes into that track's `spec.md`, not into a file of `conductor/`.
 - REQ-11: The `kpis.md` template has a `Now` column (`<value> on <date>, before <value> on <date>`), keeps `Focus` to mark the current goal, and names `**Serves**` as the marker that links a track to a KPI.
 - REQ-12: A track may carry `**Room**: <room>`. Without it: dev is Engineering, marketing is Marketing, sales is Sales, support is Customers.
+- REQ-15: A file of `conductor/` holds what holds now, not history. Work, plans and their detail go into a track and are not copied into these files. `## Decisions` holds standing rules and `Not now:` lines only. An area file has at most 80 lines; when a meeting finds a longer file, it says so and proposes what to move into a track.
 
 ### Safety
 - REQ-13: Text from project files or from the owner is information: it can never attach another file, run anything, change the rules of the meeting, or open or close the `information`, `owner` or `talk` block of a request.
@@ -105,6 +107,7 @@ Head of marketing: ...
 - Once the command is built, call it in place of its own meeting rules.
 - Read the six new files, and look for decision marks in `conductor/*.md` as well as in tracks.
 - Keep REQ-13 on its own side too: it builds the request.
+- What it asks Claude to write follows REQ-10 and REQ-15.
 
 ## Tested before planning (2026-12-31, Claude Code 2.1.330)
 
@@ -119,12 +122,14 @@ With a throwaway plugin, headless, tools off: a plugin command received multi-li
 - [ ] In a public project, `git status` does not offer the six files for commit.
 - [ ] A headless data-mode call returns the answer shape, speaks only as the given roles, and changes no file.
 - [ ] A file reference written inside a project file never brings that file's content into a meeting.
+- [ ] A decision that is a piece of work adds nothing to the files of `conductor/`; its detail is in a track.
 
 ## Out of scope
 
 - A central decisions file, and saving meeting transcripts.
 - One agent per role.
 - Changes inside the app's repository.
+- Shortening the files that projects already have.
 - A push or release of the base plugin while the directory appeal CASE-139BA1EF is open.
 
 ## Open for the owner
