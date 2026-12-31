@@ -11,6 +11,7 @@ import { COMMANDS, renderCommand } from './commands.mjs';
 import { buildInstructions } from './instructions.mjs';
 import { TOOLS } from './tools/index.mjs';
 import { z } from 'zod';
+import { meetingGuide } from './meeting-guide.mjs';
 
 export const SERVER_NAME = 'lc-connector';
 
@@ -81,7 +82,7 @@ export function createConnectorServer({ stores, version, tools = TOOLS, commands
     const shape = Object.fromEntries(cmd.args.map((a) => [a.name, a.required ? z.string().min(1).describe(a.description) : z.string().optional().describe(a.description)]));
     const config = { title: cmd.title, description: cmd.description };
     if (cmd.args.length) config.argsSchema = z.object(shape);
-    server.registerPrompt(cmd.name, config, (args) => ({ messages: [{ role: 'user', content: { type: 'text', text: renderCommand(cmd, args ?? {}) } }] }));
+    server.registerPrompt(cmd.name, config, (args) => ({ messages: [{ role: 'user', content: { type: 'text', text: cmd.name === 'boardroom' ? `${renderCommand(cmd, args ?? {})}\n\n${meetingGuide()}` : renderCommand(cmd, args ?? {}) } }] }));
   }
   return server;
 }

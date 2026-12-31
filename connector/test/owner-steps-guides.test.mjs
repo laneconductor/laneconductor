@@ -113,7 +113,7 @@ test('TC-17: no new heading in the three guides, no new skill file, no campaign 
   assert.deepEqual(headings(guide('quality-gate')), ['# quality-gate lane: `/laneconductor quality-gate N`', '## Offer a missing skill', '## Skills that help here']);
   assert.deepEqual(headings(guide('plan')).filter((h) => /KPI|Kill|Owner|Result/.test(h)), [], 'the plan guide gets no heading: the Kill rule is one line inside the KPI template');
   assert.deepEqual(fs.readdirSync(path.join(REPO, '.claude/skills/laneconductor/lanes')).sort(), ['brainstorm.md', 'implement.md', 'merge.md', 'plan.md', 'quality-gate.md', 'review.md']);
-  assert.deepEqual(fs.readdirSync(path.join(REPO, '.claude/skills/laneconductor/ops')).sort(), ['board.md', 'lanes-and-statuses.md', 'new-project.md', 'next.md', 'settings.md', 'suggest-skills.md', 'tracks.md', 'working-a-track.md']);
+  assert.deepEqual(fs.readdirSync(path.join(REPO, '.claude/skills/laneconductor/ops')).sort(), ['board.md', 'boardroom.md', 'lanes-and-statuses.md', 'new-project.md', 'next.md', 'settings.md', 'suggest-skills.md', 'tracks.md', 'working-a-track.md']);
   const all = ['plan', 'implement', 'quality-gate'].map(guide).join('\n') + SKILL;
   assert.doesNotMatch(all, /campaign template|channel kit|readout format|## Campaign|## Readout|## Channel/i);
 });

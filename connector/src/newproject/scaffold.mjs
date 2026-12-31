@@ -10,6 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fail } from '../errors.mjs';
 import { buildTrackFiles, defaultInitials, nextNumber } from '../tracks.mjs';
+import { AREAS, AREA_FILES, areaMd } from '../areas.mjs';
+import { decideTracks } from './detect.mjs';
 
 /** The default lane workflow a new project starts with (the same lanes and transitions as the skill's setup/templates.md). */
 export const DEFAULT_WORKFLOW = {
@@ -31,6 +33,8 @@ export const GITIGNORE_LINES = ['conductor/tracks/**/conversation.md', 'conducto
  * tracks ignored the summary and the log were still committed, which would publish the plan titles of a public repository.
  */
 export const PRIVATE_GITIGNORE_LINES = ['conductor/tracks/', 'conductor/tracks-summary.md', 'conductor/advice-log/'];
+/** The business-area files (track AM-10161): ignored in a public repository or one with no remote, whatever is done with tracks. */
+export const AREA_GITIGNORE_LINES = AREA_FILES.map((f) => `conductor/${f}`);
 
 /** Gate commands in the order the template lists them: [answers.commands key, label, expected]. */
 const GATE_CHECKS = [
@@ -72,6 +76,7 @@ export function normalizeAnswers(a = {}) {
     commands,
     kpis: (Array.isArray(a.kpis) ? a.kpis : []).filter((k) => str(k?.metric)).map((k) => ({ metric: str(k.metric), target: str(k.target), horizon: str(k.horizon) })),
     journeys: (Array.isArray(a.journeys) ? a.journeys : []).filter((j) => str(j?.persona) && str(j?.name)).map((j) => ({ persona: str(j.persona), name: str(j.name), flow: list(j.flow) })),
+    areas: Object.fromEntries(AREAS.map(([stem]) => [stem, oneLine(str(a.areas?.[stem]))])),
     stateBranch: str(a.stateBranch) || 'main',
     initials,
     tracks: str(a.tracks).toLowerCase() === 'private' ? 'private' : 'committed',
@@ -131,9 +136,10 @@ function userStoriesMd(a) {
 }
 
 function kpisMd(a) {
-  const rows = a.kpis.length ? a.kpis.map((k, i) => `| KPI-${i + 1} | ${k.metric} | ${k.target || TBD} | ${k.horizon || TBD} | active | |`) : ['| | (none set yet) | | | | |'];
-  return ['# Project KPIs', '', '## North-Star Metrics', '', '| ID | Metric | Target | Time Horizon | Focus | Notes |', '|----|--------|--------|--------------|-------|-------|', ...rows, '',
-    '## Contributing Tracks', '', 'Tracks with `**Maps To**` referencing a metric above will appear here automatically.', ''].join('\n');
+  const rows = a.kpis.length ? a.kpis.map((k, i) => `| KPI-${i + 1} | ${k.metric} | ${k.target || TBD} | ${k.horizon || TBD} | active | | |`) : ['| | (none set yet) | | | | | |'];
+  return ['# Project KPIs', '', '## North-Star Metrics', '', '| ID | Metric | Target | Time Horizon | Focus | Now | Notes |', '|----|--------|--------|--------------|-------|-----|-------|', ...rows, '',
+    '`Focus` `active` marks the current goal. `Now` reads `<value> on <date>, before <value> on <date>`; empty until measured.', '',
+    '## Contributing Tracks', '', 'A track names the KPI it serves in `**Serves**` (id or metric).', ''].join('\n');
 }
 
 const PRODUCT_GUIDELINES = '# Product guidelines\n\n## Brand and tone\n(placeholder: not discussed yet)\n\n## UX principles\n(placeholder: not discussed yet)\n';
@@ -184,6 +190,7 @@ export function renderScaffold(answers) {
     ['conductor/quality-gate.md', qualityGateMd(a)],
     ['conductor/user-stories.md', userStoriesMd(a)],
     ['conductor/kpis.md', kpisMd(a)],
+    ...AREAS.map((area) => [`conductor/${area[0]}.md`, areaMd(area, a.areas[area[0]])]),
     ['conductor/tracks/.gitkeep', ''],
   ]);
 }
@@ -202,9 +209,9 @@ export function firstTracks(answers, existingDirs = []) {
 }
 
 /** Appends the lines of `GITIGNORE_LINES` that are missing; returns the new content, or null when nothing is missing. */
-export function mergeGitignore(current, { tracks = 'committed' } = {}) {
+export function mergeGitignore(current, { tracks = 'committed', areas = false } = {}) {
   const have = new Set((current ?? '').split(/\r?\n/).map((l) => l.trim()));
-  const add = [...GITIGNORE_LINES, ...(tracks === 'private' ? PRIVATE_GITIGNORE_LINES : [])].filter((l) => !have.has(l));
+  const add = [...GITIGNORE_LINES, ...(tracks === 'private' ? PRIVATE_GITIGNORE_LINES : []), ...(areas ? AREA_GITIGNORE_LINES : [])].filter((l) => !have.has(l));
   if (!add.length) return null;
   const base = current ?? '';
   return `${base}${base === '' || base.endsWith('\n') ? '' : '\n'}${add.join('\n')}\n`;
@@ -247,7 +254,10 @@ export function writeScaffold(dir, answers, { dryRun = false, gitInit = true, fi
     put(`${base}/history.md`, t.files.history); // tracked run log (never in GITIGNORE_LINES)
   }
   const giPath = path.join(root, '.gitignore');
-  const gi = mergeGitignore(fs.existsSync(giPath) ? fs.readFileSync(giPath, 'utf8') : null, { tracks: normalizeAnswers(answers).tracks });
+  const { tracks } = normalizeAnswers(answers);
+  // Public or no remote is decided from the repository itself; private tracks mean the same facts were already seen by the caller.
+  const areas = tracks === 'private' || decideTracks(root).mode === 'private';
+  const gi = mergeGitignore(fs.existsSync(giPath) ? fs.readFileSync(giPath, 'utf8') : null, { tracks, areas });
   if (gi !== null) {
     merged.push('.gitignore');
     if (!dryRun) fs.writeFileSync(giPath, gi);

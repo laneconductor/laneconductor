@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { REPO } from '../../scripts/build-plugin.mjs';
-import { DEFAULT_WORKFLOW, GITIGNORE_LINES, firstTracks, mergeGitignore, normalizeAnswers, renderScaffold, writeScaffold } from '../src/newproject/scaffold.mjs';
+import { AREA_GITIGNORE_LINES, DEFAULT_WORKFLOW, GITIGNORE_LINES, firstTracks, mergeGitignore, normalizeAnswers, renderScaffold, writeScaffold } from '../src/newproject/scaffold.mjs';
 import { parseMarkers } from '../src/markers.mjs';
 import { git } from './helpers/repo.mjs';
 
@@ -96,7 +96,7 @@ test('writeScaffold in a new empty folder: git init, all files, tracks, gitignor
   for (const rel of ['conductor/product.md', 'conductor/quality-gate.md', 'conductor/workflow.json', 'conductor/tracks/HT-1-walking-skeleton/index.md']) assert.ok(r.created.includes(rel), rel);
   assert.ok(!r.created.includes('.laneconductor.json') && !fs.existsSync(path.join(dir, '.laneconductor.json')), 'no settings file');
   assert.deepEqual(r.merged, ['.gitignore']);
-  assert.equal(read(dir, '.gitignore'), `${GITIGNORE_LINES.join('\n')}\n`);
+  assert.equal(read(dir, '.gitignore'), `${[...GITIGNORE_LINES, ...AREA_GITIGNORE_LINES].join('\n')}\n`); // no remote: the business-area files are ignored (10161)
   assert.equal(spawnSync('git', ['-C', dir, 'rev-list', '--all', '--count'], { encoding: 'utf8' }).stdout.trim(), '0', 'nothing is committed');
   assert.deepEqual(git(dir, 'check-ignore', '-v', 'conductor/tracks/HT-1-walking-skeleton/conversation.md').includes('conversation.md'), true);
 });
@@ -111,7 +111,7 @@ test('writeScaffold in an existing repository adds only what is missing and neve
   assert.equal(r.gitInit, false);
   assert.ok(r.skipped.includes('conductor/product.md'));
   assert.equal(read(dir, 'conductor/product.md'), 'MINE\n');
-  assert.equal(read(dir, '.gitignore'), `dist/\n${GITIGNORE_LINES.join('\n')}\n`);
+  assert.equal(read(dir, '.gitignore'), `dist/\n${[...GITIGNORE_LINES, ...AREA_GITIGNORE_LINES].join('\n')}\n`);
   const again = writeScaffold(dir, ANSWERS);
   assert.deepEqual(again.created, [], 'a second run creates nothing');
   assert.deepEqual(again.merged, []);

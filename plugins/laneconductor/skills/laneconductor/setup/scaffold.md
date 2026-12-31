@@ -14,7 +14,7 @@ The no-questions variant: another tool already scanned the project and got the p
 `conductor/.setup-scaffold-context.json` (`project` with `name`, `git_remote`, `has_existing_code`; `scan`, a list of snippets;
 `brainstorm_summary`). The summary, when present, is the agreed understanding and wins over the scan snippets.
 
-Create the files of "Create the files" (the project steps), tailored from the context, with templates from `templates.md`: `product.md` says what the product does, who uses it, the key features and the problem it solves; `tech-stack.md` the languages, frameworks, data stores, infrastructure and key libraries; `workflow.md` the commit strategy, branching, testing and review; `product-guidelines.md` the brand, style and UX principles; `design-language.md` the design tokens (infer them from Tailwind/CSS-variable config, a theme or token files); `kpis.md` the north-star metrics, from `brainstorm_summary` if it states goals; `user-stories.md` the personas and journeys, a TODO stub if the summary has no journey language (invent no personas); `quality-gate.md` the project's own verification commands, each derived from what the scan found (`package.json` scripts, test runner, lint config, e2e framework), never one the project lacks; `code_styleguides/` only when the project has lint or format config to describe. Unknown stays a placeholder.
+Create the files of "Create the files" (the project steps), tailored from the context, with templates from `templates.md`: `product.md` says what the product does, who uses it, the key features and the problem it solves; `tech-stack.md` the languages, frameworks, data stores, infrastructure and key libraries; `workflow.md` the commit strategy, branching, testing and review; `product-guidelines.md` the brand, style and UX principles; `design-language.md` the design tokens (infer them from Tailwind/CSS-variable config, a theme or token files); `kpis.md` the north-star metrics, from `brainstorm_summary` if it states goals; `user-stories.md` the personas and journeys, a TODO stub if the summary has no journey language (invent no personas); the business-area files (their template) what the context says, else the question alone; `quality-gate.md` the project's own verification commands, each derived from what the scan found (`package.json` scripts, test runner, lint config, e2e framework), never one the project lacks; `code_styleguides/` only when the project has lint or format config to describe. Unknown stays a placeholder.
 
 ## setup scaffold (interactive)
 
@@ -28,8 +28,8 @@ one KPI question: "What does success look like? What are your 2-3 north-star met
 `kpis.md` (`ID`, `Focus`: `active` or `future`; stub rows from the README if skipped). Show what you inferred; ask only to confirm.
 
 **New project.** Ask a short questionnaire: what it does and for whom; language, framework and data; TDD, commit strategy and
-branching; brand or style standards; the same KPI question (for example "500 signups by Q2"); and optionally key user journeys.
-Generate the files from the answers.
+branching; brand or style standards; the same KPI question (for example "500 signups by Q2"); and optionally key user journeys; then the
+question of each business-area file, skippable. Generate the files from the answers.
 
 Both create the files of "Create the files" (the `workflow.json` default is in `templates.md`). Never ignore `conductor/tracks/**/index.md` or `history.md`: both are tracked. Every track the scaffold creates gets an empty `history.md` (one header line, `# History: Track INITIALS-NNN`).
 

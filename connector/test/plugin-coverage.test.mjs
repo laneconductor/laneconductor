@@ -239,7 +239,7 @@ test('commands that use the connector name its tools only for when they are pres
   }
   // The explicit board commands (REQ-8, TC-9).
   // Track AM-10115: `board` is the only board command. No argument opens the board, `refresh` rebuilds and republishes it.
-  assert.deepEqual(COMMANDS.filter((c) => /board/.test(c)), ['board'], 'no show-board or refresh-board command');
+  assert.deepEqual(COMMANDS.filter((c) => /board(?!room)/.test(c)), ['board'], 'no show-board or refresh-board command');
   for (const gone of ['commands/show-board.md', 'commands/refresh-board.md']) assert.ok(!fs.existsSync(path.join(PLUGIN, gone)), `${gone} is gone`);
   const board = readCmd('board');
   assert.equal(argumentHint(CATALOG.find((x) => x.name === 'board')), '[refresh]', 'the argument hint is [refresh]');

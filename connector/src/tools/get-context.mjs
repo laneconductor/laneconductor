@@ -4,9 +4,10 @@ import { fail } from '../errors.mjs';
 import { LANES, framing, guideSources, loadGuide, newServeId } from '../guides.mjs';
 import { readyToResume } from '../dependencies.mjs';
 import { rowOf } from '../summary.mjs';
+import { AREA_FILES } from '../areas.mjs';
 import { projectField, readEntries, readOnly, sizeOf, workflowVocabulary } from './common.mjs';
 
-const CONTEXT_FILES = ['product.md', 'product-guidelines.md', 'tech-stack.md', 'workflow.md', 'quality-gate.md', 'kpis.md'];
+const CONTEXT_FILES = ['product.md', 'product-guidelines.md', 'tech-stack.md', 'workflow.md', 'quality-gate.md', 'kpis.md', ...AREA_FILES];
 const STYLEGUIDE_DIR = 'conductor/code_styleguides';
 const CONTENT_BUDGET = 30_000;
 
@@ -33,7 +34,7 @@ function describeFile(name, content, sha) {
 export const getContext = {
   name: 'get_context',
   title: 'Get project context and lane guide',
-  description: 'Start here when planning or working a track. With no arguments: a manifest of the project context files (product, tech-stack, workflow, quality-gate, kpis, styleguides) and the lane transitions. `files` returns chosen files in full; `lane` returns that lane\'s guide, framed as advice you may decline.\nExample: "plan track 10106" -> get_context {lane: "plan"} then get_track {track: 10106}',
+  description: 'Start here when planning or working a track. With no arguments: a manifest of the project context files (product, tech-stack, workflow, quality-gate, kpis, areas, styleguides) and the lane transitions. `files` returns chosen files in full; `lane` returns that lane\'s guide, framed as advice you may decline.\nExample: "plan track 10106" -> get_context {lane: "plan"} then get_track {track: 10106}',
   annotations: readOnly,
   input,
   async run({ store, ctx, args }) {

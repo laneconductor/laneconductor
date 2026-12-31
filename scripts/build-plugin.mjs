@@ -54,9 +54,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COMMANDS, argumentHint, helpLines } from '../connector/src/commands.mjs';
-import { INLINED_COMMANDS, inlineBody } from './plugin-inline.mjs';
+import { INLINED_COMMANDS, REQUEST_LAST, inlineBody } from './plugin-inline.mjs';
 import { buildSkillPacks, packMarketplaceEntries, packsMapSection, readPacks } from './build-skill-packs.mjs'; // the five skill packs (track AM-10129)
 import { REFERENCES, REFERENCE_COMMANDS, BOARD_SCRIPT_COMMANDS, referenceBlock, withNotice } from './plugin-references.mjs';
+import { composeMeetingGuide } from '../connector/src/meeting-guide.mjs';
 import {
   ADD_ONS_MD, ADDONS, CATALOG_REL, RECOMMENDED, addonsReadmeBlock, installsNote, fullInstallBlock, AUTHOR, AUTHOR_URL, BASE_EXTRAS, BASE_HABITS, BASE_HELP_FOOTER, BASE_PROCEDURES, BOARD_SCRIPT_GLOB, BOARD_SCRIPT_REL, EXPLAIN_SCRIPT_GLOB, PLUGINS_CACHE, CONNECTOR_TOOL_PREFIX,
   DISPLAY, MARKETPLACE, MARKETPLACE_ADD_COMMAND, MARKETPLACE_SOURCE, MIGRATION_UNINSTALL_COMMAND, NAMES, PRIVACY_URL, PROFILES, RELOAD_COMMAND,
@@ -256,7 +257,8 @@ export function renderBaseCommand(cmd, readSkill = null) {
   const ref = readSkill ? referenceBlock(cmd.name, readSkill) : null;
   if (ref && !INLINED_COMMANDS.includes(cmd.name)) body = withNotice(body);
   const line = connectorLine(readSkill && INLINED_COMMANDS.includes(cmd.name) ? { ...cmd, procedure: `${cmd.procedure ?? ''}\n${[...body.matchAll(new RegExp(`${CONNECTOR_TOOL_PREFIX}(\\w+)`, 'g'))].map((m) => `\`${m[1]}\``).join(' ')}` } : cmd);
-  const parts = [body, ...(BASE_EXTRAS[cmd.name] ?? []), ...(line ? [line] : []), ...(ref ? [ref] : [])];
+  const last = readSkill ? REQUEST_LAST[cmd.name] : null;
+  const parts = [body, ...(BASE_EXTRAS[cmd.name] ?? []), ...(line ? [line] : []), ...(ref ? [ref] : []), ...(last ? [last] : [])];
   return `${front.join('\n')}\n${parts.join('\n\n')}\n`;
 }
 
@@ -360,7 +362,7 @@ function commonFiles(c, repo, profile, pkg, { icon = true } = {}) {
  * full, not as a skill file too, to keep the base's text under the budget. A link to one of them in another shipped skill file becomes
  * the plain name of that command (a plugin's own skill files are references only in Claude Code; the command is what runs).
  */
-export const BASE_COMMAND_ONLY_FILES = { 'ops/next.md': 'next' };
+export const BASE_COMMAND_ONLY_FILES = { 'ops/next.md': 'next', 'ops/boardroom.md': 'boardroom' };
 export function unlinkCommandOnlyFiles(text) {
   let out = text;
   for (const [file, cmd] of Object.entries(BASE_COMMAND_ONLY_FILES)) {
@@ -401,6 +403,8 @@ function buildParallel(repo) {
   const version = pluginVersion('parallel', repo);
   const lock = JSON.parse(fs.readFileSync(path.join(repo, 'connector/package-lock.json'), 'utf8'));
   addServer(c, repo, { entries: SERVER_ENTRIES.parallel, assets: SERVER_ASSETS.parallel, dirs: SERVER_DIRS.parallel });
+  // The `boardroom` prompt carries the meeting rules (track AM-10161): no plugin ships them as a skill file.
+  c.add('server/guides/boardroom.md', composeMeetingGuide(path.join(repo, '.claude/skills/laneconductor')));
   addExtras(c, repo, AGENTS.parallel);
   addMovedCommands(c, repo, 'parallel');
   // package.json + lockfile at the plugin root, derived from the connector's (runtime deps only).

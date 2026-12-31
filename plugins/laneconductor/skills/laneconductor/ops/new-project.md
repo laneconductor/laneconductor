@@ -36,10 +36,11 @@ this order, and skip what the person told you or the repository shows:
 8. Testing (which commands really exist, or will exist in the walking skeleton)
 9. Constraints (budget, deadline, compliance, things to avoid)
 
-Stop early when the answers are enough to scaffold; say "That is enough to start". Ask for 2 to 4 letter initials for track
+Stop early when the answers are enough to scaffold; say "That is enough to start". Then ask the six questions of the
+business-area files (with the templates), one per message, each skippable. Ask for 2 to 4 letter initials for track
 ids last, only if the folder has none to reuse. Record the answers as you go, as the JSON that the scaffold script reads: `name`, `summary`, `users`, `features`, `stack` (language, framework, data, auth, hosting, ai,
 testing, other), `constraints`, `commands` (typecheck, lint, test, build, coverage, audit, e2e: ONLY commands that
-exist), `kpis`, `journeys`, `initials`.
+exist), `kpis`, `journeys`, `areas` (answers by file name, such as `money-and-legal`), `initials`.
 
 ## 3. Scaffold
 
@@ -48,10 +49,11 @@ for a yes; after the yes run it again without `--dry-run`. By hand, the same res
 [../setup/templates.md](../setup/templates.md); apply these rules over them:
 
 - Create `conductor/product.md`, `tech-stack.md`, `workflow.md`, `workflow.json`, `product-guidelines.md`,
-  `design-language.md`, `quality-gate.md`, `user-stories.md`, `kpis.md` and `tracks/`. No settings file is created: LaneConductor needs none.
+  `design-language.md`, `quality-gate.md`, `user-stories.md`, `kpis.md`, the six business-area files and `tracks/`. No settings file is created: LaneConductor needs none.
 - Every file is tailored from the answers; what was not discussed is an honest placeholder, never an invented value.
 - `quality-gate.md` names only commands that really exist in the chosen stack, with unchecked boxes and no verdict.
-- `.gitignore` gets `conductor/tracks/**/conversation.md`, `conductor/tracks/**/conversation.json` and `.worktrees/`, and, when tracks are private (decided from facts and declared in the closing message, never asked: the project looks public, or has no remote to share with), `conductor/tracks/`, `conductor/tracks-summary.md` and `conductor/advice-log/`.
+- `.gitignore` gets `conductor/tracks/**/conversation.md`, `conductor/tracks/**/conversation.json` and `.worktrees/`, and, when tracks are private (decided from facts and declared in the closing message, never asked: the project looks public, or has no remote to share with), `conductor/tracks/`, `conductor/tracks-summary.md` and `conductor/advice-log/`. In a public repository or one with no
+  remote it also gets the six business-area files, whatever is done with tracks; the closing message says so.
 - `git init` only when the folder is not a repository. No skill symlinks, `.claude/MEMORY.md`, deploy stub or database.
 
 ## 4. First tracks

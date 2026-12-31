@@ -17,7 +17,7 @@ const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) 
 
 test('the catalog has board and no show-board or refresh-board; board takes the one argument refresh', () => {
   assert.ok(COMMAND_NAMES.includes('board'));
-  assert.deepEqual(COMMAND_NAMES.filter((n) => /board/.test(n)), ['board']);
+  assert.deepEqual(COMMAND_NAMES.filter((n) => /board(?!room)/.test(n)), ['board']);
   const board = COMMANDS.find((c) => c.name === 'board');
   assert.deepEqual(board.args.map((a) => a.hint), ['refresh']);
   assert.equal(board.args[0].required, false, 'no argument opens the board');
