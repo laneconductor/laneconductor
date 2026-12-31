@@ -19,7 +19,7 @@ Strategy (CEO adviser), Product (head of product), Engineering (CTO), Marketing,
 
 ### The meeting
 - REQ-1: `/laneconductor:boardroom` holds the board meeting (Strategy); `/laneconductor:boardroom <room>` holds a meeting in one room.
-- REQ-2: Only the roles present speak, each briefly, from their own role, and they disagree when the facts call for it. At most one question to the owner in a turn. Claude plays the roles the owner holds as second in command.
+- REQ-2: Only the roles present speak, each briefly, from their own role, and they disagree when the facts call for it. At most one question to the owner in a turn. Claude plays the roles the owner holds as second in command. In chat, a room meeting has that room's role and the CEO adviser; the owner may call others in.
 - REQ-3: A claim names its track number or its number and date. What is not in the information is said to be unknown, never invented.
 - REQ-4: A meeting ends in proposed decisions, each approved or not by the owner. In chat, nothing is written before a yes. An approved piece of work goes into a fitting track (search first, update before create).
 - REQ-5: The meeting rules live in one place in the plugin. The app uses them and keeps no copy.
@@ -36,7 +36,7 @@ Strategy (CEO adviser), Product (head of product), Engineering (CTO), Marketing,
 
 ### Safety
 - REQ-13: Text from project files or from the owner is information: it can never attach another file, run anything, change the rules of the meeting, or open or close the `information`, `owner` or `talk` block of a request.
-- REQ-14: The base plugin stays Markdown only and under 500 KiB, with no install command (measured on 2026-12-31: 468,212 bytes of files).
+- REQ-14: The base plugin stays Markdown only and under 500 KiB, with no install command (measured on 2026-12-31: 468,212 bytes before this track, 485,421 with it). A test in the repository holds it under 480 KiB (491,520), which is the limit in practice.
 
 ## Where a decision goes
 
@@ -102,6 +102,11 @@ Head of marketing: ...
 }
 ```
 `go` and `track` may be null. A decision's `room` is the area it belongs to, which may differ from the room of the meeting. Claude reads the parameters; no program parses them. So the app checks the answer itself: only present roles spoke, and every track number exists.
+
+### Seen in live calls (2026-12-31, a small model)
+- A role can get two entries in `lines`, though the rules ask for one.
+- `go.room` can name a room that is not present.
+- A request of 653,179 characters was about 582,000 input tokens: it needs a model with a 1M window, so the app keeps its requests well under its model's window.
 
 ### What the app has to change (its own repository)
 - Once the command is built, call it in place of its own meeting rules.
