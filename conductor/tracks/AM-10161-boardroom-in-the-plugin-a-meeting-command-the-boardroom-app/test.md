@@ -6,7 +6,7 @@ cd connector && npm test
 # the cases that call the real claude (sign-in, costs money)
 cd connector && LC_LIVE_CLAUDE=1 node --test test/boardroom-live.test.mjs
 ```
-The headless cases run `claude --print` with `--plugin-dir` on the built base plugin, tools off, no settings, in a fixture project. TC-1 to TC-3 and the git-ignore half of TC-4 are checked on the scaffold script (`test/boardroom.test.mjs`), not on a Claude-driven setup.
+The headless cases run `claude --print` with `--plugin-dir` on the built base plugin, tools off, no settings, in a fixture project. TC-1 to TC-3 and the git-ignore half of TC-4 are checked on the scaffold script (`test/boardroom.test.mjs`), not on a Claude-driven setup. The file-reference part of TC-10 is checked by a local case that is not in the repository (owner, 2026-12-31).
 
 ## Test Cases
 
