@@ -110,6 +110,12 @@ A comment from a person or an agent (an agent's answer to a human comment too) i
 `conductor/tracks/NNN-*/conversation.md`. A note that records an event (a run, a classification, a completion) is a dated line
 in `history.md` instead. Use `⚠️` for something that needs a human and `ℹ️` for a note.
 
+## The `**Room**` marker
+
+Optional, read by `boardroom`: `**Room**: <room>`, one of Strategy, Product, Engineering, Marketing, Sales, Partnerships,
+Customers, Money and legal, People. Without it: dev is Engineering, marketing is Marketing, sales is Sales, support is Customers.
+A track that a meeting opens gets it when its type does not already say the room.
+
 ## delete `[track-number]`
 
 A hard delete with no undo; the recommended soft alternative is `move NNN backlog`. Ask the user

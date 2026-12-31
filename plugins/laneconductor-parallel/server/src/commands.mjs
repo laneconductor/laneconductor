@@ -77,6 +77,14 @@ export const COMMANDS = [
       + '3. Never run an install: show the commands and let me run them. `dry-run` prints the offer and writes nothing; `all` lists the whole catalog. An entry I decline goes into `skills.declined` in my git-ignored `.laneconductor.json`, only when I say so.',
   },
   {
+    // Track AM-10161: the meeting rules live in ops/boardroom.md (the base carries them inside this command); its API contract is the track's spec.
+    name: 'boardroom', group: 'start here', title: 'Boardroom',
+    description: 'Hold a short business meeting with the roles of a company over the tracks and files (writes only after your yes)',
+    example: 'hold a board meeting', connector: true,
+    args: [{ name: 'room', hint: 'room', description: 'A room (product, engineering, marketing, sales, partnerships, customers, money-and-legal, people); empty means the board meeting.', required: false }],
+    procedure: 'Boardroom: {{room}} (nothing given means the board meeting). A short business meeting: you play the roles of the company and I decide. The procedure is the skill file `ops/boardroom.md`; follow it. Write nothing before my yes. Approved work goes into a track: `list_tracks` first, `update_track` (with the `base` from `get_track`) before `create_track`.',
+  },
+  {
     name: 'help', group: 'start here', title: 'Help',
     description: 'List every LaneConductor command with an example phrase',
     example: 'what can LaneConductor do', args: [], render: 'help',

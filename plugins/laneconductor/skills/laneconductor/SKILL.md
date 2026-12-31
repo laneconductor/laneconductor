@@ -40,6 +40,7 @@ help; it does not wrap or bundle them.
 |---------|------|----------------------|
 | `next` | the `/laneconductor:next` command ("what's next", "what now"; names the one next step for this project and explains it; read only) | yes, read only |
 | `suggest-skills` | [ops/suggest-skills.md](ops/suggest-skills.md) (which skills fit this lane, track Type and stack, and what is missing; says where each comes from, installs nothing) | yes, read only |
+| `boardroom` | the `/laneconductor:boardroom` command ("board meeting": a short business meeting in which you play the company's roles; writes only after a yes) | only when named |
 | `plan` | [lanes/plan.md](lanes/plan.md) | yes |
 | `brainstorm` | [lanes/brainstorm.md](lanes/brainstorm.md) | yes |
 | `implement` | [lanes/implement.md](lanes/implement.md) | yes |
@@ -188,6 +189,7 @@ Findings, phase and test-case lists, risks and caveats go into the track's files
 | `**Verdict**: pass\|fail` | Written by review and quality-gate; cleared at claim. |
 | `**Part Of**: N` | Optional: the number of the epic this track belongs to. The epic's status table is derived from the children's own markers (`list_tracks`, `get_track`, the board); nothing about a child is ever written into the epic. |
 | `**Serves**: KPI-1, KPI-3` | Optional: the KPIs (ids or metrics in `conductor/kpis.md`) this track serves. A KPI's `Focus` there is `active`, `future`, `done` or `dropped`; a track serving only non-active KPIs waits in the backlog. Advice, never a lock. |
+| `**Room**: <room>` | Optional: the track's room in a `boardroom` meeting ([ops/tracks.md](ops/tracks.md)). |
 | `**Priority**: high\|normal\|low` | Optional; absent means `normal`. Read by `next` to rank candidates. |
 | `**Depends On**: NNN, NNN` | Tracks that must be `done:success` before this one is claimed; the connector lists the unmet ones as `blocked_by` and warns when a track claims anyway. |
 | `**Waiting On Tracks**: NNN, NNN` | See parking above. |

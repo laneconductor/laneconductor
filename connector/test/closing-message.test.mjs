@@ -92,8 +92,13 @@ test('the habit of a lane finishing points at the rule; the one-completion-comme
 
 // The commands carried 1.9.6 text of these sizes; the rule is paid for with shorter wording elsewhere, so no command grew. `run` carries five guides and has a ceiling.
 const V196 = { plan: 27336, implement: 27575, review: 21034, 'quality-gate': 21368, merge: 17628, run: 67177, next: 32607, setup: 25944, 'new-project': 31579 };
+// Track AM-10161: the scaffold that setup and new-project carry grew by the business-area template, its privacy rule and its question.
+const AREAS_10161 = { setup: 1600, 'new-project': 800 };
 test('sizes: no lane command grew against 1.9.6, and run stays under 68 KB', () => {
-  for (const [n, max] of Object.entries(V196)) assert.ok(Buffer.byteLength(cmd(n)) <= max, `${n}: ${Buffer.byteLength(cmd(n))} <= ${max}`);
+  for (const [n, v196] of Object.entries(V196)) {
+    const max = v196 + (AREAS_10161[n] ?? 0);
+    assert.ok(Buffer.byteLength(cmd(n)) <= max, `${n}: ${Buffer.byteLength(cmd(n))} <= ${max}`);
+  }
   assert.ok(Buffer.byteLength(cmd('run')) < 68 * 1000, 'run under 68 KB');
 });
 

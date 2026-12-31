@@ -33,6 +33,6 @@ test('next prefers tracks that serve an active KPI, then tracks that name none, 
 
 test('setup writes kpis.md with an ID and a Focus column; the scaffold and the template agree', () => {
   assert.match(base('skills/laneconductor/setup/scaffold.md'), /`kpis\.md` \(`ID`, `Focus`: `active` or `future`/);
-  assert.match(base('skills/laneconductor/setup/templates.md'), /\| ID \| Metric \| Target \| Time Horizon \| Focus \| Notes \|/);
-  assert.match(fs.readFileSync(path.join(REPO, 'connector/src/newproject/scaffold.mjs'), 'utf8'), /\| ID \| Metric \| Target \| Time Horizon \| Focus \| Notes \|/);
+  assert.match(base('skills/laneconductor/setup/templates.md'), /\| ID \| Metric \| Target \| Time Horizon \| Focus \| Now \| Notes \|/);
+  assert.match(fs.readFileSync(path.join(REPO, 'connector/src/newproject/scaffold.mjs'), 'utf8'), /\| ID \| Metric \| Target \| Time Horizon \| Focus \| Now \| Notes \|/);
 });

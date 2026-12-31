@@ -3,6 +3,7 @@
 // GitHub link for a done track is derived. Reading files and writing the site is lc-board.mjs's job.
 import { scanText } from './scan.mjs';
 import { resolveTrack } from './tracks.mjs';
+import { AREA_FILES } from './areas.mjs';
 
 export const MAX_DOC_CHARS = 60000;
 export const MAX_DOCS = 200;
@@ -133,6 +134,7 @@ export const PROJECT_TABS = [
   { k: 'workflow', t: 'Workflow', files: ['workflow.md'] },
   { k: 'quality-gate', t: 'Quality gate', files: ['quality-gate.md'] },
   { k: 'kpis', t: 'KPIs', files: ['kpis.md'] },
+  { k: 'business', t: 'Business', files: AREA_FILES }, // track AM-10161: the area files, same privacy scan
   { k: 'guidelines', t: 'Guidelines', files: ['product-guidelines.md', 'design-language.md'], dir: 'code_styleguides' },
   { k: 'stories', t: 'Stories', files: ['user-stories.md'] },
   { k: 'deployment', t: 'Deployment', files: ['deployment-stack.md'] },
@@ -166,8 +168,10 @@ const PLACEHOLDER_LINES = [
   /^Flow: \(to be written\)$/,
   /^\|[\s|]*\(none set yet\)[\s|]*$/,
   /^\|[\s:|-]*\|$/, // a table separator row
-  /^\| (?:ID \| )?Metric \| Target \| Time Horizon \| (?:Status|Focus) \| Notes \|$/,
+  /^\| (?:ID \| )?Metric \| Target \| Time Horizon \| (?:Status|Focus) \| (?:Now \| )?Notes \|$/,
   /^Tracks with `\*\*Maps To\*\*` referencing a metric above/,
+  /^`Focus` `active` marks the current goal\./,
+  /^A track names the KPI it serves in `\*\*Serves\*\*`/,
   /^\(No verification commands exist yet/,
   /^>/,
   /^- \[ \] (?:Architecture alignment|Readability|No stubs)\b/,

@@ -37,14 +37,45 @@ component library theme, or design-token files if present; otherwise leave place
 
 ## North-Star Metrics
 
-| ID | Metric | Target | Time Horizon | Focus | Notes |
-|----|--------|--------|--------------|-------|-------|
-| KPI-1 | <metric> | <target> | <e.g. Q2 2026> | active | <context> |
+| ID | Metric | Target | Time Horizon | Focus | Now | Notes |
+|----|--------|--------|--------------|-------|-----|-------|
+| KPI-1 | <metric> | <target> | <e.g. Q2 2026> | active | | <context> |
+
+`Focus` `active` marks the current goal. `Now` reads `<value> on <date>, before <value> on <date>`; empty until measured.
 
 ## Contributing Tracks
 
-Tracks with `**Maps To**` referencing a metric above will appear here automatically.
+A track names the KPI it serves in `**Serves**` (id or metric).
 ```
+
+
+**Business-area files** `conductor/marketing.md`, `sales.md`, `partnerships.md`, `customers.md`, `money-and-legal.md` and
+`people.md` share one template:
+```markdown
+# <Title>
+
+> What holds now, at most 80 lines. Work goes into tracks, not listed here.
+
+## Who and what
+> <Question>
+
+## How we do it
+(not decided yet)
+
+## Decisions
+```
+
+| Title | Question |
+|-------|----------|
+| Marketing | Who should hear about this, and where are they? |
+| Sales | Who pays, how much, and how do they buy? |
+| Partnerships | Whom outside do we build or sell with? |
+| Customers | Who uses it, and how do they get help? |
+| Money and legal | What does it cost, what comes in, and what must be signed or allowed? |
+| People | Who does the work, and what has no one? |
+
+The person's answer goes on the line under the question; with none, the question stands alone (never invent one). In a public
+repository, or one with no remote, git-ignore all six by path, also when tracks are committed, and say so in the closing message.
 
 
 **`conductor/quality-gate.md` template.** Replace every `<...>` with a real
@@ -209,7 +240,7 @@ Leave the key out and nothing changes.
 ```
 
 **`.gitignore` entries of a new project**: `conductor/tracks/**/conversation.md`,
-`conductor/tracks/**/conversation.json` and `.worktrees/`. Nothing else is added: `history.md` is tracked, never ignored.
+`conductor/tracks/**/conversation.json` and `.worktrees/`, plus what the privacy rules name (private tracks, the business-area files). `history.md` is tracked, never ignored.
 
 
 

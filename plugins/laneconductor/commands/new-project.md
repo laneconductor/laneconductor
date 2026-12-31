@@ -36,10 +36,11 @@ this order, and skip what the person told you or the repository shows:
 8. Testing (which commands really exist, or will exist in the walking skeleton)
 9. Constraints (budget, deadline, compliance, things to avoid)
 
-Stop early when the answers are enough to scaffold; say "That is enough to start". Ask for 2 to 4 letter initials for track
+Stop early when the answers are enough to scaffold; say "That is enough to start". Then ask the six questions of the
+business-area files (with the templates), one per message, each skippable. Ask for 2 to 4 letter initials for track
 ids last, only if the folder has none to reuse. Record the answers as you go: `name`, `summary`, `users`, `features`, `stack` (language, framework, data, auth, hosting, ai,
 testing, other), `constraints`, `commands` (typecheck, lint, test, build, coverage, audit, e2e: ONLY commands that
-exist), `kpis`, `journeys`, `initials`.
+exist), `kpis`, `journeys`, `areas` (answers by file name, such as `money-and-legal`), `initials`.
 
 ## 3. Scaffold
 
@@ -47,10 +48,11 @@ Show what you would create and what you would skip because it exists, and ask fo
 in "Reference: scaffold" at the end of this command (from the skill files `setup/scaffold.md` and `setup/templates.md`); apply these rules over them:
 
 - Create `conductor/product.md`, `tech-stack.md`, `workflow.md`, `workflow.json`, `product-guidelines.md`,
-  `design-language.md`, `quality-gate.md`, `user-stories.md`, `kpis.md` and `tracks/`. No settings file is created: LaneConductor needs none.
+  `design-language.md`, `quality-gate.md`, `user-stories.md`, `kpis.md`, the six business-area files and `tracks/`. No settings file is created: LaneConductor needs none.
 - Every file is tailored from the answers; what was not discussed is an honest placeholder, never an invented value.
 - `quality-gate.md` names only commands that really exist in the chosen stack, with unchecked boxes and no verdict.
-- `.gitignore` gets `conductor/tracks/**/conversation.md`, `conductor/tracks/**/conversation.json` and `.worktrees/`, and, when tracks are private (decided from facts and declared in the closing message, never asked: the project looks public, or has no remote to share with), `conductor/tracks/`, `conductor/tracks-summary.md` and `conductor/advice-log/`.
+- `.gitignore` gets `conductor/tracks/**/conversation.md`, `conductor/tracks/**/conversation.json` and `.worktrees/`, and, when tracks are private (decided from facts and declared in the closing message, never asked: the project looks public, or has no remote to share with), `conductor/tracks/`, `conductor/tracks-summary.md` and `conductor/advice-log/`. In a public repository or one with no
+  remote it also gets the six business-area files, whatever is done with tracks; the closing message says so.
 - `git init` only when the folder is not a repository. No skill symlinks, `.claude/MEMORY.md`, deploy stub or database.
 
 ## 4. First tracks
@@ -202,14 +204,45 @@ component library theme, or design-token files if present; otherwise leave place
 
 ## North-Star Metrics
 
-| ID | Metric | Target | Time Horizon | Focus | Notes |
-|----|--------|--------|--------------|-------|-------|
-| KPI-1 | <metric> | <target> | <e.g. Q2 2026> | active | <context> |
+| ID | Metric | Target | Time Horizon | Focus | Now | Notes |
+|----|--------|--------|--------------|-------|-----|-------|
+| KPI-1 | <metric> | <target> | <e.g. Q2 2026> | active | | <context> |
+
+`Focus` `active` marks the current goal. `Now` reads `<value> on <date>, before <value> on <date>`; empty until measured.
 
 ## Contributing Tracks
 
-Tracks with `**Maps To**` referencing a metric above will appear here automatically.
+A track names the KPI it serves in `**Serves**` (id or metric).
 ```
+
+
+**Business-area files** `conductor/marketing.md`, `sales.md`, `partnerships.md`, `customers.md`, `money-and-legal.md` and
+`people.md` share one template:
+```markdown
+# <Title>
+
+> What holds now, at most 80 lines. Work goes into tracks, not listed here.
+
+## Who and what
+> <Question>
+
+## How we do it
+(not decided yet)
+
+## Decisions
+```
+
+| Title | Question |
+|-------|----------|
+| Marketing | Who should hear about this, and where are they? |
+| Sales | Who pays, how much, and how do they buy? |
+| Partnerships | Whom outside do we build or sell with? |
+| Customers | Who uses it, and how do they get help? |
+| Money and legal | What does it cost, what comes in, and what must be signed or allowed? |
+| People | Who does the work, and what has no one? |
+
+The person's answer goes on the line under the question; with none, the question stands alone (never invent one). In a public
+repository, or one with no remote, git-ignore all six by path, also when tracks are committed, and say so in the closing message.
 
 
 **`conductor/quality-gate.md` template.** Replace every `<...>` with a real
@@ -374,7 +407,7 @@ Leave the key out and nothing changes.
 ```
 
 **`.gitignore` entries of a new project**: `conductor/tracks/**/conversation.md`,
-`conductor/tracks/**/conversation.json` and `.worktrees/`. Nothing else is added: `history.md` is tracked, never ignored.
+`conductor/tracks/**/conversation.json` and `.worktrees/`, plus what the privacy rules name (private tracks, the business-area files). `history.md` is tracked, never ignored.
 
 ### `ops/tracks.md` (newTrack)
 

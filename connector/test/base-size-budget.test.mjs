@@ -68,7 +68,7 @@ test('the budget fails above 480 KiB and passes at it', () => {
 
 // Owner decision 2026-12-04 (option A): the base ships ops/next.md only inside the `next` command, which carries its full text.
 test('the base ships no ops/next.md, the next command carries it, and no shipped file of the base or an add-on links to it', () => {
-  assert.deepEqual(BASE_COMMAND_ONLY_FILES, { 'ops/next.md': 'next' });
+  assert.deepEqual(BASE_COMMAND_ONLY_FILES, { 'ops/next.md': 'next', 'ops/boardroom.md': 'boardroom' }); // boardroom: track AM-10161
   const base = buildPlugin(REPO, 'base');
   assert.ok(!base.has('skills/laneconductor/ops/next.md'), 'the generated base has no ops/next.md');
   assert.ok(!fs.existsSync(path.join(REPO, PLUGIN_REL, 'skills/laneconductor/ops/next.md')), 'and none is on disk');

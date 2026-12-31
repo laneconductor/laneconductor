@@ -6,12 +6,12 @@ What each LaneConductor plugin provides, and which commands depend on which add-
 
 | | `laneconductor` (base) | `laneconductor-parallel` (add-on) | `laneconductor-board` (add-on) |
 | :--- | :--- | :--- | :--- |
-| Slash commands | as `/laneconductor:<name>` (`board`, `brainstorm`, `bug`, `comment`, `explain`, `feature`, `help`, `implement`, `merge`, `move`, `new`, `new-project`, `next`, `plan`, `quality-gate`, `repair-duplicates`, `review`, `review-plan`, `setup`, `status`, `suggest-skills`, `workflow`); `board` and `explain` only check for the board add-on and name its command | `/laneconductor-parallel:run` only (the base commands detect the add-ons) | `/laneconductor-board:board`, `/laneconductor-board:explain` only (the base commands detect the add-ons) |
+| Slash commands | as `/laneconductor:<name>` (`board`, `boardroom`, `brainstorm`, `bug`, `comment`, `explain`, `feature`, `help`, `implement`, `merge`, `move`, `new`, `new-project`, `next`, `plan`, `quality-gate`, `repair-duplicates`, `review`, `review-plan`, `setup`, `status`, `suggest-skills`, `workflow`); `board` and `explain` only check for the board add-on and name its command | `/laneconductor-parallel:run` only (the base commands detect the add-ons) | `/laneconductor-board:board`, `/laneconductor-board:explain` only (the base commands detect the add-ons) |
 | Hooks | none | none | `PostToolUse`, `Stop` |
 | Skills | `laneconductor` | none | none |
 | Agents | `plan-reviewer` | `track-runner` (isolation: worktree) | none |
 | MCP tools | none | `append_conversation`, `create_track`, `get_context`, `get_track`, `health_report`, `help`, `list_tracks`, `report_outcome`, `update_track`; named `mcp__plugin_laneconductor-parallel_lc__<tool>` | none |
-| MCP prompts | none | `next`, `suggest-skills`, `help`, `plan`, `brainstorm`, `implement`, `review`, `quality-gate`, `merge`, `run`, `review-plan`, `new`, `bug`, `feature`, `status`, `move`, `comment`, `repair-duplicates`, `workflow`, `new-project`, `board`, `explain`, `setup`, `deploy` (the command catalog, served by the connector) | none |
+| MCP prompts | none | `next`, `suggest-skills`, `boardroom`, `help`, `plan`, `brainstorm`, `implement`, `review`, `quality-gate`, `merge`, `run`, `review-plan`, `new`, `bug`, `feature`, `status`, `move`, `comment`, `repair-duplicates`, `workflow`, `new-project`, `board`, `explain`, `setup`, `deploy` (the command catalog, served by the connector) | none |
 | Scripts | none | `server/bin/lc-connector.mjs`, `server/bin/lc-scaffold.mjs` | `server/bin/lc-board.mjs`, `server/bin/lc-explain.mjs` |
 | Files | Markdown and JSON only, no image (what the directory portal accepts) | Markdown, JSON, PNG and the program files above (not accepted by the directory portal) | Markdown, JSON, PNG and the program files above (not accepted by the directory portal) |
 | Installs code | no | yes: an MCP server (a Node.js program) and a scaffold script | yes: a script (a Node.js program, no packages) and its page |
@@ -27,6 +27,7 @@ A fourth plugin, `laneconductor-deploy`, holds the `deploy` command and the depl
 | :--- | :--- | :---: | :--- | :--- |
 | `next` | `laneconductor` | yes | its tools (`list_tracks`, `get_track`) | no |
 | `suggest-skills` | `laneconductor` | yes | nothing | no |
+| `boardroom` | `laneconductor` | yes | its tools (`list_tracks`, `update_track`, `get_track`, `create_track`) | no |
 | `help` | `laneconductor` | yes | nothing | no |
 | `plan` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
 | `brainstorm` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `list_tracks`, `update_track`) | no |
