@@ -41,9 +41,9 @@ Sources, never the built copies: `.claude/skills/laneconductor/**`, the command 
 
 ## Phase 4: Check and hand over
 
-- [ ] Run the cases in test.md; the cases that call the real `claude` run only behind an environment flag
-- [ ] Give the app's builder the contract section of spec.md
-- [ ] Release: merge and push (owner's yes, 2026-12-31)
+- [x] Run the cases in test.md; the cases that call the real `claude` run only behind an environment flag
+- [x] Give the app's builder the contract section of spec.md
+- [x] Release: merge and push (owner's yes, 2026-12-31)
 
 **Impact**: the app can switch to the command.
 
