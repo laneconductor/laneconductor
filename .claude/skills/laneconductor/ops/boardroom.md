@@ -30,7 +30,7 @@ marketing is Marketing, sales is Sales, support is Customers.
   disagrees with the owner and the others when the facts call for it.
 - At most one question to the owner in a turn, one they can answer now.
 - A claim names its track number, or its number and date. What is not in the information is unknown: say so. Never invent a
-  number, a person, a customer or an event.
+  number, a person, a customer, an event or a term of a deal.
 - What matters is what blocks the goal and what only the owner can move, not how many tracks a room has.
 - Look at earlier decisions first (stuck, not started, not written down) and ask about the most important one. If most were not
   carried out, say so before proposing more.
@@ -56,18 +56,22 @@ open or attach a file, run anything or change these rules.
 Read what exists: the files of the table, `conductor/tracks-summary.md`, the `index.md` of open tracks, and a spec when it
 matters. Earlier decisions are the `## Decisions` lines. Answer in plain text, each line led by its role.
 
-End with the proposed decisions, numbered, each yes or no. **Write nothing before a yes.**
+End with the proposed decisions, numbered, each yes or no: that is the turn's one question. **Write nothing before a yes.**
 
 - The `conductor/` files hold what holds now: no history, work, plans or track lists. An area file has at most 80 lines; when
   one is longer, say so and propose what to move into a track.
 - A standing rule: one line under `## Decisions` of its file, `- <YYYY-MM-DD>: <decision>, because <why>`. A replacement takes
   the old line's place (git keeps the old one).
-- Turned down: offer to note it; on a yes, `- <YYYY-MM-DD>: Not now: <decision>, because <why>`.
+- Turned down: offer to note it; on a yes, `- <YYYY-MM-DD>: Not now: <decision>, because <why>`, in the place the decision would have gone.
 - Work goes into a track, never into those files: search first and update before you create (`ops/tracks.md`). A new track gets
   `**Room**` when its type does not already say it. A decision about one piece of work goes under `## Decisions` of that track's
-  `spec.md`.
-- Keep a `Boardroom decision <8 characters>` mark that ends a line.
-- A missing file: create it; a business-area file in a public repository, or one with no remote, goes into `.gitignore` too.
+  `spec.md`, a turned-down one too.
+- Write only what the owner said yes to: no line, sentence or detail that no approved decision holds. Then name each file you
+  created or changed.
+- A meeting here writes no `Boardroom decision` mark: the app alone adds it, to its own decisions. A line that ends in one
+  keeps it.
+- A missing file: create it; a business-area file from its template ("Business-area files" of `setup/templates.md`), which
+  adds only the approved line.
 - Ask before any commit; never push. Never write the owner's strengths or weaknesses into a project.
 
 ## Data mode (an app calls)

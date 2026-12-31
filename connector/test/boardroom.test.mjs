@@ -51,6 +51,33 @@ test('the boardroom command carries its rules once, with the request after all o
   assert.equal(t, String(buildPlugin(REPO, 'base').get('commands/boardroom.md').content), 'on disk is what the generator builds');
 });
 
+// Review of 277923f8: a meeting in chat wrote the app's mark, a line nobody approved, and a file unlike the template.
+test('a meeting in Claude writes no app mark, only approved lines, and says where a turned-down one goes', () => {
+  const t = command('boardroom');
+  assert.match(t, /A meeting here writes no `Boardroom decision` mark/);
+  assert.doesNotMatch(t, /^- Keep a `Boardroom decision/m, 'the line that read as "add one"');
+  assert.match(t, /Write only what the owner said yes to/);
+  assert.match(t, /Not now: <decision>, because <why>`, in the place the decision would have gone/);
+});
+
+test('the command carries the area template, for a file that a meeting creates', () => {
+  const t = command('boardroom');
+  for (const [, , question] of AREAS) assert.ok(t.includes(question), question);
+});
+
+test('the add-on prompt carries the meeting rules, and names no file that no plugin ships', async () => {
+  const s = await connect(withIgnoredAreas({}));
+  sessions.push(s);
+  const { messages } = await s.client.getPrompt({ name: 'boardroom', arguments: {} });
+  const text = messages[0].content.text;
+  assert.match(text, /## Rooms and roles/);
+  assert.match(text, /Write nothing before a yes/);
+  assert.ok(text.includes(AREAS[0][2]), 'and the template of a new area file');
+  assert.doesNotMatch(text, /ops\/boardroom\.md/);
+  const built = String(buildPlugin(REPO, 'parallel').get('server/guides/boardroom.md').content);
+  assert.ok(text.endsWith(built), 'the add-on ships the same text its prompt carries');
+});
+
 test('the answer shape and the request blocks are those of the contract', () => {
   const t = command('boardroom');
   const answer = JSON.parse(t.match(/```json\n(\{"lines".*)\n```/)[1]);

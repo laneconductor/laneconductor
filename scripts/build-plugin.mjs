@@ -57,6 +57,7 @@ import { COMMANDS, argumentHint, helpLines } from '../connector/src/commands.mjs
 import { INLINED_COMMANDS, REQUEST_LAST, inlineBody } from './plugin-inline.mjs';
 import { buildSkillPacks, packMarketplaceEntries, packsMapSection, readPacks } from './build-skill-packs.mjs'; // the five skill packs (track AM-10129)
 import { REFERENCES, REFERENCE_COMMANDS, BOARD_SCRIPT_COMMANDS, referenceBlock, withNotice } from './plugin-references.mjs';
+import { composeMeetingGuide } from '../connector/src/meeting-guide.mjs';
 import {
   ADD_ONS_MD, ADDONS, CATALOG_REL, RECOMMENDED, addonsReadmeBlock, installsNote, fullInstallBlock, AUTHOR, AUTHOR_URL, BASE_EXTRAS, BASE_HABITS, BASE_HELP_FOOTER, BASE_PROCEDURES, BOARD_SCRIPT_GLOB, BOARD_SCRIPT_REL, EXPLAIN_SCRIPT_GLOB, PLUGINS_CACHE, CONNECTOR_TOOL_PREFIX,
   DISPLAY, MARKETPLACE, MARKETPLACE_ADD_COMMAND, MARKETPLACE_SOURCE, MIGRATION_UNINSTALL_COMMAND, NAMES, PRIVACY_URL, PROFILES, RELOAD_COMMAND,
@@ -402,6 +403,8 @@ function buildParallel(repo) {
   const version = pluginVersion('parallel', repo);
   const lock = JSON.parse(fs.readFileSync(path.join(repo, 'connector/package-lock.json'), 'utf8'));
   addServer(c, repo, { entries: SERVER_ENTRIES.parallel, assets: SERVER_ASSETS.parallel, dirs: SERVER_DIRS.parallel });
+  // The `boardroom` prompt carries the meeting rules (track AM-10161): no plugin ships them as a skill file.
+  c.add('server/guides/boardroom.md', composeMeetingGuide(path.join(repo, '.claude/skills/laneconductor')));
   addExtras(c, repo, AGENTS.parallel);
   addMovedCommands(c, repo, 'parallel');
   // package.json + lockfile at the plugin root, derived from the connector's (runtime deps only).
