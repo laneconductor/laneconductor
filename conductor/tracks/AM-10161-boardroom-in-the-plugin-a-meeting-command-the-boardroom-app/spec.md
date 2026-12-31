@@ -10,6 +10,7 @@ Running a business on LaneConductor needs a place where the roles of a company t
 - The plugin holds the function; the app is a UI on top of it and passes parameters, including which roles are active.
 - The business areas get files of their own that the scaffold creates, not only marketing.
 - The files in `conductor/` stay short: they hold directions, decisions and the big things. Anything to be done is a track, and the detail lives there. An area's tracks are shown from the tracks (by the board, the app or the command), never listed by hand in its file.
+- Release now (merge and push), without waiting for the directory appeal CASE-139BA1EF: the push may close it. The plugin also ships from its own marketplace.
 
 ## The nine roles
 
@@ -136,7 +137,6 @@ With a throwaway plugin, headless, tools off: a plugin command received multi-li
 - One agent per role.
 - Changes inside the app's repository.
 - Shortening the files that projects already have.
-- A push or release of the base plugin while the directory appeal CASE-139BA1EF is open.
 
 ## Open for the owner
 - Whether more track types are wanted. Proposed: no. A type says how the work is done (code or not); `**Room**` says which area it belongs to.

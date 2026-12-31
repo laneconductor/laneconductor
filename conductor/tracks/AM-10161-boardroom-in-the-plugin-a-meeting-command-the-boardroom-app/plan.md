@@ -43,7 +43,7 @@ Sources, never the built copies: `.claude/skills/laneconductor/**`, the command 
 
 - [ ] Run the cases in test.md; the cases that call the real `claude` run only behind an environment flag
 - [ ] Give the app's builder the contract section of spec.md
-- [ ] Release after the directory appeal is answered; ask the owner before any push
+- [ ] Release: merge and push (owner's yes, 2026-12-31)
 
 **Impact**: the app can switch to the command.
 
@@ -51,10 +51,10 @@ Sources, never the built copies: `.claude/skills/laneconductor/**`, the command 
 
 From review. Evidence is in conversation.md.
 
-- [ ] Chat mode writes an app decision mark that it invents (REQ-10). The line "Keep a `Boardroom decision <8 characters>` mark that ends a line" in `ops/boardroom.md` is read as "add one". Say that a meeting in Claude writes no mark and only keeps one already there
-- [ ] Chat mode writes text nobody approved: a new area file got a "Who and what" line that no proposal named and the closing message did not mention (REQ-4)
-- [ ] A missing area file made by a meeting has a different guiding question from the template, because the command carries no template (REQ-7)
-- [ ] Say where a `Not now:` line about one piece of work goes: one run offered files of `conductor/`, another wrote the track's `spec.md` (REQ-10)
-- [ ] The add-on's `boardroom` prompt names `ops/boardroom.md`, which no plugin ships as a file, and carries no steps of its own (REQ-5). The link check in `base-size-budget.test.mjs` looks for `next.md` only
-- [ ] Seen in chat mode, smaller: two questions in one turn (REQ-2), role turns of 70 and 64 words, and facts that are not in the files, one of them written into a track (REQ-3)
+- [x] Chat mode writes an app decision mark that it invents (REQ-10). The line "Keep a `Boardroom decision <8 characters>` mark that ends a line" in `ops/boardroom.md` is read as "add one". Say that a meeting in Claude writes no mark and only keeps one already there
+- [x] Chat mode writes text nobody approved: a new area file got a "Who and what" line that no proposal named and the closing message did not mention (REQ-4)
+- [x] A missing area file made by a meeting has a different guiding question from the template, because the command carries no template (REQ-7)
+- [x] Say where a `Not now:` line about one piece of work goes: one run offered files of `conductor/`, another wrote the track's `spec.md` (REQ-10)
+- [x] The add-on's `boardroom` prompt names `ops/boardroom.md`, which no plugin ships as a file, and carries no steps of its own (REQ-5). The link check in `base-size-budget.test.mjs` looks for `next.md` only
+- [x] Seen in chat mode, smaller: two questions in one turn (REQ-2), role turns of 70 and 64 words, and facts that are not in the files, one of them written into a track (REQ-3). Wording tightened; model behaviour, so review reports what it sees
 - [ ] Run TC-6 again after the fix
