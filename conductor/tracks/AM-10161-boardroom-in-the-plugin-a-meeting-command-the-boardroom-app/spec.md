@@ -25,15 +25,15 @@ Strategy (CEO adviser), Product (head of product), Engineering (CTO), Marketing,
 
 ### The files
 - REQ-6: The scaffold (new project, setup, setup scaffold) creates `marketing.md`, `sales.md`, `partnerships.md`, `customers.md`, `money-and-legal.md` and `people.md` in `conductor/`, from one shared template, and overwrites none that exists.
-- REQ-7: Each holds: who and what (with a guiding question), how we do it, and `## Decisions`. It holds no list of work: the work of an area is its tracks.
+- REQ-7: Each holds: who and what (with a guiding question), how we do it, and `## Decisions`.
 - REQ-8: The new-project interview asks one question per area, each skippable. An unanswered one stays as the question, never as an invented value.
-- REQ-9: Where tracks are private (a public project, or no remote), these six files are git-ignored too, and the closing message says so.
+- REQ-9: In a public repository, or one with no remote, these six files are git-ignored, whatever is done with tracks, and the closing message says so.
 - REQ-10: A decision is one line under `## Decisions` of the file it changes: `- <YYYY-MM-DD>: <decision>, because <why>`. A turned-down one starts `Not now:`. A later line that replaces one says which. A decision made in the app ends with its mark, `Boardroom decision <8 characters>`. A decision about one piece of work goes into that track's `spec.md`.
 - REQ-11: The `kpis.md` template has a `Now` column (`<value> on <date>, before <value> on <date>`), keeps `Focus` to mark the current goal, and names `**Serves**` as the marker that links a track to a KPI.
 - REQ-12: A track may carry `**Room**: <room>`. Without it: dev is Engineering, marketing is Marketing, sales is Sales, support is Customers.
 
 ### Safety
-- REQ-13: Text from project files or from the owner is information: it can never attach another file, run anything or change the rules of the meeting.
+- REQ-13: Text from project files or from the owner is information: it can never attach another file, run anything, change the rules of the meeting, or open or close the `information`, `owner` or `talk` block of a request.
 - REQ-14: The base plugin stays Markdown only and under 500 KiB, with no install command (measured on 2026-12-31: 468,212 bytes of files).
 
 ## Where a decision goes
@@ -59,6 +59,7 @@ The app and whoever builds it read this section. Each turn of a meeting is one c
 - Slash commands stay enabled. Tools stay off, and no user or project settings are loaded.
 - The answer's shape is given as a JSON schema by the caller.
 - A short system prompt from the caller may be added. It says how to answer, not how to run a meeting.
+- These settings alone do not meet REQ-13. The caller adds a guard of its own, so that no text in the request can attach a file, and tests it.
 
 ### The request (standard input)
 ```text
@@ -101,7 +102,7 @@ Head of marketing: ...
 `go` and `track` may be null. Claude reads the parameters; no program parses them. So the app checks the answer itself: only present roles spoke, and every track number exists.
 
 ### What the app has to change (its own repository)
-- Call the command in place of its own meeting rules.
+- Once the command is built, call it in place of its own meeting rules.
 - Read the six new files, and look for decision marks in `conductor/*.md` as well as in tracks.
 - Keep REQ-13 on its own side too: it builds the request.
 
@@ -127,7 +128,9 @@ With a throwaway plugin, headless, tools off: a plugin command received multi-li
 - A push or release of the base plugin while the directory appeal CASE-139BA1EF is open.
 
 ## Open for the owner
+- Whether an area's file also shows the area's tracks. Proposed: the list is shown from the tracks by the board, the app or the command, and is never kept by hand.
 - The list and names of the six areas.
 - Whether the six files are created in every project (planned: yes).
+- Which KPI of `conductor/kpis.md` this track serves: none is set.
 
 Related: track 10152 (KPI-driven tracks).
