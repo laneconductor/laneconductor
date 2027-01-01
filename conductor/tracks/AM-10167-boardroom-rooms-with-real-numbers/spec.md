@@ -146,6 +146,8 @@ goal and nearly all have type `dev`, so the room itself had to be chosen by hand
   about who does the owner's own work. A helper who becomes a partner moves rooms.
 
 ## Open
+- After the structure (owner, 2027-01-01): work that should come from a project's KPIs is often missing. A KPI with no
+  open track could offer one. Tracks already name their KPI (AM-10152); nothing creates tracks from KPIs yet.
 - How a track is assigned to a room. the first product's `**Type**` says `dev` for most tracks, so it cannot tell Product from Engineering.
 - Partners can belong to different projects, and version 1 shows one project. Does the Partnerships room show all
   projects together? It would need the project list from AM-10169.
