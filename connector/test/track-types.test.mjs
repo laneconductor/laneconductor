@@ -61,6 +61,7 @@ test('TC-30: create_track accepts each new type, writes the marker, and the boar
     assert.match(index, new RegExp(`^\\*\\*Type\\*\\*: ${type}$`, 'm'));
     entries.push({ folder, index: { content: index } });
   }
+  assert.equal((await create(s, 'design')).isError, true, 'a word in no list is still refused, as before');
   const data = boardPageData(buildBoard(entries, { generatedAt: '2027-01-01T10:00:00.000Z', project: 'Types' }));
   assert.deepEqual(data.tracks.map((t) => t.y).sort(), [...NEW].sort());
   stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
