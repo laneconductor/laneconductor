@@ -1,9 +1,9 @@
 # Track AM-10176: Boardroom online 1: read a project from GitHub, with a public demo
 
 **Lane**: implement
-**Lane Status**: running
-**Progress**: 30%
-**Phase**: Phase 2: the app in the browser
+**Lane Status**: waiting
+**Progress**: 85%
+**Phase**: Phase 5: built, waiting to be put online
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
@@ -19,6 +19,6 @@ Limits to show honestly: only what was pushed is seen, and in a public repositor
 
 Moved here from REQ-4 and REQ-5 of AM-10164.
 **Summary**: The Boardroom reads project folders on one computer, so it cannot be used from a phone or by somebody who has not installed it. Wanted (owner, 2027-01-01): the app can read a project from its GitHub r
-**Waiting for reply**: no
-**Run Started**: 2027-01-01T23:03:01.995Z
-**Run By**: unknown c_782d6db049c5
+**Waiting for reply**: yes
+**Waiting Reason**: Owner: say whether to merge track-10176 into main and deploy it
+**Owner Action**: Say whether to merge track-10176 into main and deploy app.laneconductor.com

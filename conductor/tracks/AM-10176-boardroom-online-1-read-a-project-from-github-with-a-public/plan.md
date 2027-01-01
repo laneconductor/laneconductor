@@ -24,26 +24,26 @@
 **Problem**: The page only talks to the local server.
 **Solution**: An online build where the page's data comes from the in-browser readers.
 
-- [ ] Online build beside the local one, without desk, meetings or settings routes (REQ-3)
-- [ ] Choose a repository by `owner/name`, remembered in the browser; address in the page's link (REQ-1)
-- [ ] Cache files by their hash; refresh on button and on return (REQ-2)
-- [ ] The limits on the page, and plain messages for the failures (REQ-3, REQ-7)
+- [x] Online build beside the local one, without desk, meetings or settings routes (REQ-3)
+- [x] Choose a repository by `owner/name`, remembered in the browser; address in the page's link (REQ-1)
+- [x] Cache files by their hash; refresh on button and on return (REQ-2)
+- [x] The limits on the page, and plain messages for the failures (REQ-3, REQ-7)
 
 ## Phase 3: Buttons that open Claude
 
 **Problem**: Online there is no Claude on this computer to run.
 **Solution**: Fixed messages, a link and a copy button.
 
-- [ ] Build the messages (meeting, next step, move) from fixed words and checked values only (REQ-4)
-- [ ] The buttons in the room, on the next-step card and on the notes, with the trust line (REQ-4, REQ-5)
+- [x] Build the messages (meeting, next step, move) from fixed words and checked values only (REQ-4)
+- [x] The buttons in the room, on the next-step card and on the notes, with the trust line (REQ-4, REQ-5)
 
 ## Phase 4: The demo
 
 **Problem**: A visitor without a project sees nothing.
 **Solution**: An invented business bundled with the page and read by the same readers.
 
-- [ ] Write `boardroom/demo/` (about eight tracks across the rooms, invented; days counted from today) (REQ-6)
-- [ ] The demo source and its entry on the first page (REQ-6)
+- [x] Write `boardroom/demo/` (about eight tracks across the rooms, invented; days counted from today) (REQ-6)
+- [x] The demo source and its entry on the first page (REQ-6)
 
 ## Phase 5: Put it online, without sign-in
 
@@ -51,8 +51,8 @@
 **Solution**: Static files on the existing `laneconductor-app` site, which `app.laneconductor.com` already points to. No
 function, so nothing can run up costs.
 
-- [ ] Point the `app` hosting target at the Boardroom: its folder, a strict content security policy, none of the old
+- [x] Point the `app` hosting target at the Boardroom: its folder, a strict content security policy, none of the old
       rewrites to a function
-- [ ] Remove the old dashboard's deploy step from `scripts/deploy.sh`
+- [x] Remove the old dashboard's deploy step from `scripts/deploy.sh`
 - [ ] A deploy command scoped to this site; deploy after the owner's yes; check the custom domain answers
-- [ ] Update `conductor/deployment-stack.md` and `boardroom/README.md`
+- [x] Update `conductor/deployment-stack.md` and `boardroom/README.md`
