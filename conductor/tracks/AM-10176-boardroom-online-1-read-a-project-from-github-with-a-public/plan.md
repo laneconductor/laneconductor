@@ -14,10 +14,10 @@
 **Problem**: The readers open folders on this computer.
 **Solution**: A small file-source interface (read a text, list track folders, a stamp for changes); local is today's code.
 
-- [ ] Move how `lc-board.mjs` turns files into `buildBoard` input into a function both sources use (REQ-1)
-- [ ] The app's readers take a source instead of a folder path; the local source keeps the link and file checks (REQ-8)
-- [ ] A GitHub source with an injected `fetch`: commit, root tree, `conductor` tree, changed files only (REQ-2)
-- [ ] One test: the same project through both sources gives the same answer (REQ-1)
+- [x] Move how `lc-board.mjs` turns files into `buildBoard` input into a function both sources use (REQ-1)
+- [x] The app's readers take a source instead of a folder path; the local source keeps the link and file checks (REQ-8)
+- [x] A GitHub source with an injected `fetch`: commit, root tree, `conductor` tree, changed files only (REQ-2)
+- [x] One test: the same project through both sources gives the same answer (REQ-1)
 
 ## Phase 2: The app in the browser
 

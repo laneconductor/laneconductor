@@ -2,8 +2,8 @@
 
 **Lane**: implement
 **Lane Status**: running
-**Progress**: 0%
-**Phase**: Phase 1: one source of files under the readers
+**Progress**: 30%
+**Phase**: Phase 2: the app in the browser
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
