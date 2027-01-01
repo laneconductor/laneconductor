@@ -20,8 +20,8 @@ One app with two places to read a project from (proposed by Claude, not approved
 - REQ-6: in the deployed app, signing in to GitHub to read the owner's private repositories, read only (asked by the owner, 2027-01-01). A GitHub App with read-only contents on chosen repositories, not a classic OAuth app, whose private-repository scope also allows writing.
 
 ## Decisions
-- 2027-01-01: the files were copied without their git history, which names the owner's businesses. The old repository still holds the history until it is removed.
-- 2027-01-01: the design mock-ups of the old track 3 were not copied, for the same reason.
+- 2027-01-01: the files were copied without their git history, which names the owner's businesses.
+- 2027-01-01: the app's own project documents and the design mock-ups of the old track 3 were not copied, for the same reason. They are kept, with the history, in a private local backup that is never tracked.
 
 ## Risks
 - GitHub shows only what was pushed. In a public repository the list and the business-area files are git-ignored, so a visitor sees tracks and no list.
