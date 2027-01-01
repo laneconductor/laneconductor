@@ -51,4 +51,4 @@
 - [x] The types in the board script, the board page and the connector's create_track
 - [x] The types in the skill text and the commands, and the line about public tracks; build the plugin
 - [x] The app: room of each new type, the meeting's types, and the instruction that writes `**Room**`
-- [ ] Bump the plugin version and release it
+- [x] Bump the plugin version and release it
