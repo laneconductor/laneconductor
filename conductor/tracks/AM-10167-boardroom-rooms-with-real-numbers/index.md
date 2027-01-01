@@ -3,7 +3,7 @@
 **Lane**: plan
 **Lane Status**: queue
 **Progress**: 75%
-**Phase**: Phase 3, the living office, is on main; Phase 2, numbers in the rooms, needs planning
+**Phase**: Phase 3, the living office, is on main; Phase 4, a board in each room, and Phase 2, numbers, need planning
 **Type**: dev
 **Merge Mode**: direct
 **Auto Run**: no

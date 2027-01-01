@@ -27,3 +27,10 @@
 - [x] A number on each room that needs the owner
 - [x] Heads that move and a bubble where the owner is needed; still with reduced motion
 - [x] Change the browser tests to the new layout
+
+## Phase 4: A board in each room (not planned yet)
+
+**Problem**: A room shows its tracks as a list, so the work cannot be moved along from there.
+**Solution**: A board in each room, by lane; moving a card gives the command for Claude (REQ-19 to REQ-22).
+
+- [ ] Plan REQ-19 to REQ-22
