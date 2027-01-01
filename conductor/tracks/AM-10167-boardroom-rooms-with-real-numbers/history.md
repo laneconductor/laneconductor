@@ -12,3 +12,4 @@
 - 2026-12-30 22:48Z ✅ Owner asked for dark mode: the page follows the computer's setting; a test checks the contrast of all text in both.
 - 2026-12-31 09:17Z ✅ The to-do card, folded sections and a goal from kpis.md are built, reviewed with AM-10165, and the findings fixed.
 - 2027-01-01 21:38Z ✅ Merged track-10167 (Phase 3, the living office) to main.
+- 2027-01-01 22:05Z ✅ Planned the board in each room (Phase 4) and proposed more track types (Phase 5).

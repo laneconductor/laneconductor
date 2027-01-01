@@ -17,17 +17,54 @@ says something else about the layout, this holds.
   opens alone, with a way back. The count of open tracks in all rooms stays as one folded line at the foot.
 - REQ-18: Everything the page could do before it can still do.
 
-## A board in each room (asked 2027-01-01, not planned yet)
+## A board in each room (planned 2027-01-01)
 The owner: "manage each one of the 8 rooms by a track type [...] a board which is agile, not Scrum, so we can move
-things around", "we can pass to the agents in a copy-paste command", "everything should work together as one system".
+things around", "we can pass to the agents in a copy-paste command", "everything should work together as one system",
+"very similar [to the board in Claude], but with a graphical mode". Where an older part below says something else, this holds.
 
-- REQ-19: Each room shows its tracks as a board, one column for each lane; the backlog stays folded. No sprints.
-- REQ-20: Moving a card writes nothing. It offers the command for Claude, to copy or open (plan, implement, review,
-  move), as decisions do. The card stands in its new column when the track file says so.
-- REQ-21: One system: what a meeting decides becomes a track in its room, and shows on that room's board.
-- REQ-22: A track's room is its `**Room**` marker, else its type (as built today).
-- Proposed, for the owner to confirm: no new track types. The type says how a track is worked (code or not), and the
-  room says where it belongs, so that the plugin keeps working for projects without the Boardroom.
+- REQ-19: A room shows its tracks as a board instead of the list. One column for each lane that work passes through (plan,
+  implement, review, quality gate), in the project's order; old lane names stand under their new lane. Backlog is folded.
+  Done shows how many and the five newest. No sprints.
+- REQ-20: A card shows the number, the title, how far it is, its status, its type when not `dev`, and "waits for you".
+  Opening it gives everything the list line gave.
+- REQ-21: A card's next step is the one the board in Claude shows: the reason and the command from the board script, so the
+  two never differ. A card in the backlog keeps Plan and Run as the list has them today. Without those fields (an older
+  script) the card shows no next step, and says nothing wrong.
+- REQ-22: A card is moved by dragging it to a column, or with its Move button (keyboard, phone). Moving writes nothing: it
+  offers `/laneconductor:move <number> <lane>:queue` to copy or open in Claude. The card stays where it is until the
+  track's file says otherwise; then the page moves it by itself. Moving out of done, or a running track, says so first.
+- REQ-23: A lane name from a project is shown and used only when it is a plain word (small letters and hyphens). A command
+  that is copied or opened is put together by the app from its own list of commands, the number and the lane. Text from a
+  project (titles, phases, reasons) is shown and never becomes part of a command.
+- REQ-24: One system: what a meeting decides becomes a track in its room, and shows on that room's board.
+- REQ-25: A track's room is its `**Room**` marker, else its type (as built today; Strategy when neither says).
+- REQ-26, graphical mode: the board is a wall in the room, under the room's picture. Each lane is a marked part of the
+  wall and each track a note pinned to it. A picked-up note lifts and the parts it can go to light up. A note that waits
+  for the owner has the lamp colour of the room numbers. Nothing moves by itself. On a phone the parts stand under each
+  other, with no sideways scrolling.
+
+## More kinds of tracks (proposal, 2027-01-01)
+The owner: "we don't have all the type of different tracks [...] maybe we need more [...] it starts to really run a
+business." A type says how a track is worked and, without a `**Room**` marker, where it stands. Proposed, to be confirmed:
+
+| Room | Type | Code | Number to reach (KPI) needed |
+|------|------|------|------------------------------|
+| Engineering | `dev` | yes | no |
+| Marketing | `marketing` | no | yes, as today |
+| Sales | `sales` | no | yes, as today |
+| Customers | `support` | no | no |
+| Product | `product` (research, interviews, what to build; building it stays `dev`) | no | no |
+| Strategy | `strategy` | no | no |
+| Partnerships | `partnerships` | no | no |
+| Money and legal | `finance`, `legal` | no | no |
+| People | `people` | no | no |
+
+- REQ-27: Each new type is worked like the other types without code: Claude drafts, the owner does the step, and no branch
+  or sub-agent is made. `other` stays.
+- REQ-28: Tracks are files in the project's repository. Creating a money, legal, people or partnerships track in a project
+  whose tracks are committed says in one line that the track goes where the code goes.
+- REQ-29: The types ship with the LaneConductor plugin. A project with older plugin parts keeps working: an unknown type is
+  still treated as a type without code. The board of a room does not wait for the new types (the `**Room**` marker works now).
 
 ## What holds now (2026-12-31)
 Where an older part below says something else, this holds. REQ-7 to REQ-12 are built; the numbers in the rooms (REQ-1 to REQ-6) are not.
@@ -41,7 +78,7 @@ Notes from the design talk (owner's go, 2026-12-30). Not planned yet.
 
 ## Requirements
 - REQ-1: Each room shows a small strip: what is running, what waits for the owner, what just finished.
-- REQ-2: The strip is all the app shows about ongoing work. For details the owner opens the LaneConductor board in Claude.
+- REQ-2 (replaced on 2027-01-01 by REQ-19 to REQ-26): The strip is all the app shows about ongoing work. For details the owner opens the LaneConductor board in Claude.
 
 - REQ-3: These rooms, each answering one question:
 
@@ -91,6 +128,9 @@ goal and nearly all have type `dev`, so the room itself had to be chosen by hand
 - A click on a room lists its started tracks and how many are in its backlog.
 
 ## Decisions
+- 2027-01-01: Each room gets a board, like the board in Claude, drawn as part of the office. This replaces "The Boardroom is for
+  deciding; the board is for following the work" (2026-12-30): the owner wants to move work from the room.
+- 2027-01-01: The owner wants more types of tracks, so the rooms can run a whole business. Which ones is not confirmed yet.
 - 2027-01-01: Living office first; one talking person comes after it (AM-10171). The painted people are part of the picture, so
   in this step only their heads move. People who walk need the office painted again without them.
 - 2027-01-01: "Leave a note" is not in this step. What a note should do is not decided.
@@ -102,6 +142,7 @@ goal and nearly all have type `dev`, so the room itself had to be chosen by hand
   about who does the owner's own work. A helper who becomes a partner moves rooms.
 
 ## Open
+- The list of new types above, and whether Money and legal needs two types or one.
 - How a track is assigned to a room. the first product's `**Type**` says `dev` for most tracks, so it cannot tell Product from Engineering.
 - Partners can belong to different projects, and version 1 shows one project. Does the Partnerships room show all
   projects together? It would need the project list from AM-10169.
