@@ -51,11 +51,17 @@ every project and goes stale).
 Sign-in, private repositories, the list of changes waiting to be merged (AM-10177). Writing to a repository from the app.
 The local app's desk: meetings, decisions to approve, the owner's profile, adding and removing projects.
 
-## Open
+## The Claude link: what a test showed (2027-01-02, run by the owner on this repository)
 
-**Claude link** (Phase 0). Not documented: whether the plugin's commands work in a cloud session, whether the link sends
-or only fills the message, how long it may be, and which branch changes land on. Anthropic's docs say a plugin added on
-claude.ai is available in cloud sessions, and plugins installed on a computer are not.
+- The link opened a Claude Code session on this repository; Claude read `conductor/workflow.json` and changed nothing.
+- The session worked on its own branch, named `claude/<words>-<code>`.
+- The `laneconductor` skill was available. This repository commits that skill in `.claude/skills/`, so the test does not
+  show what a repository without it gets.
+
+Still not known: whether the link sends the message or only fills it in; how long it may be; whether the plugin's
+commands work in a repository that does not carry the skill (Anthropic's docs say a plugin added on claude.ai is
+available in cloud sessions, and plugins installed on a computer are not). Building does not wait for these: the message
+works without the plugin (REQ-4).
 
 ## Risks
 
