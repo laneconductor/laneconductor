@@ -153,10 +153,30 @@ describe('firebase.json structure', () => {
   });
 });
 
+// ── The app site is the Boardroom ─────────────────────────────────────────────
+// Track 10176: static files only. The cloud API is switched off, and this site must not bring it back.
+
+describe('the app hosting target serves the Boardroom and nothing else', () => {
+  const app = targets.find((t) => t.target === 'app');
+  const header = (key) => app.headers.find((h) => h.source === '**').headers.find((h) => h.key === key)?.value;
+
+  it('serves the built page, with no rewrite to a function', () => {
+    assert.equal(app.public, 'boardroom/dist-online');
+    assert.deepEqual(app.rewrites, [{ source: '**', destination: '/index.html' }]);
+  });
+
+  it('lets the page talk to GitHub only, and run only its own scripts', () => {
+    const policy = header('Content-Security-Policy').split('; ');
+    assert.ok(policy.includes("default-src 'none'"));
+    assert.ok(policy.includes("script-src 'self'"));
+    assert.ok(policy.includes('connect-src https://api.github.com https://raw.githubusercontent.com'));
+  });
+});
+
 // ── Reachability: the worker's real paths ─────────────────────────────────────
 // TC-6..TC-9
 
-for (const targetName of ['app', 'landing']) {
+for (const targetName of ['landing']) {
   describe(`worker collector paths reach the api function — target "${targetName}"`, () => {
     // TC-6 / TC-7
     it(`TC-6/7: all ${WORKER_PATHS.length} worker paths route to the function`, () => {
@@ -197,7 +217,7 @@ describe('every registered cloud function route is reachable through Hosting', (
     assert.ok(routes.length > 40, `expected >40 routes, extracted ${routes.length}`);
   });
 
-  for (const targetName of ['app', 'landing']) {
+  for (const targetName of ['landing']) {
     it(`target "${targetName}": all ${routes.length} routes route to the function`, () => {
       const unreachable = routes
         .map((r) => ({ route: r, path: concreteExamplePath(r) }))
