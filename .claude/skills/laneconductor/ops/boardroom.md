@@ -106,7 +106,7 @@ put off on purpose. `Meetings`: newest first, the last ten.
 
 If the file exists, say so and change nothing. Else read the goal (`kpis.md`, `product.md`), the metrics and the open
 tracks; with no goal, here or given, ask for it and nothing else. Propose the items of `Now` with one line why each, linking
-open tracks and creating none. Write after a yes, dated today; a given goal goes into `kpis.md` then.
+open tracks and creating none. Write after a yes, dated today, with no `Meetings` line; a given goal goes into `kpis.md` then.
 
 ## `boardroom write <what the owner approved>`
 
@@ -128,7 +128,7 @@ Blocks, each optional (a missing one changes nothing): `project:` (another folde
    `**Dates**: <YYYY-MM-DD> <what happens>; ...`, soonest first. A day changed in `now:` replaces the old one in the track
    (not there: add nothing). A new order alone changes no track.
 6. `meetings:` add at the top if missing; keep ten.
-7. Commit only the files you changed, by name, none that git ignores; never push. Say what you wrote where, and any
+7. Commit only the files you changed, by name (an ignored file that git does not track stays out); never push. Say what you wrote where, and any
    decision you could not write, with why. Build nothing.
 
 ## `boardroom practice <folder>`
