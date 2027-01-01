@@ -42,12 +42,12 @@
 - [ ] The look of the wall, dark mode and phone width (REQ-26)
 - [ ] Check on both of the owner's projects, one of them with the old lane names (REQ-19, REQ-24)
 
-## Phase 5: More kinds of tracks (needs the owner's yes to the list)
+## Phase 5: More kinds of tracks
 
 **Problem**: Only building, marketing, sales and support have a type, so the other rooms get no work of their own.
 **Solution**: A type for each room, worked like the other types without code (REQ-27 to REQ-29).
 
-- [ ] The owner confirms the list of types
+- [x] The owner confirms the list of types
 - [ ] The types in the board script, the board page and the connector's create_track
 - [ ] The types in the skill text and the commands, and the line about public tracks; build the plugin
 - [ ] The app: room of each new type, the meeting's types, and the instruction that writes `**Room**`

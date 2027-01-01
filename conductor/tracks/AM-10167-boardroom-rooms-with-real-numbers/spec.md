@@ -44,9 +44,9 @@ things around", "we can pass to the agents in a copy-paste command", "everything
   for the owner has the lamp colour of the room numbers. Nothing moves by itself. On a phone the parts stand under each
   other, with no sideways scrolling.
 
-## More kinds of tracks (proposal, 2027-01-01)
+## More kinds of tracks (2027-01-01)
 The owner: "we don't have all the type of different tracks [...] maybe we need more [...] it starts to really run a
-business." A type says how a track is worked and, without a `**Room**` marker, where it stands. Proposed, to be confirmed:
+business." A type says how a track is worked and, without a `**Room**` marker, where it stands. The owner confirmed this list on 2027-01-01:
 
 | Room | Type | Code | Number to reach (KPI) needed |
 |------|------|------|------------------------------|
@@ -133,7 +133,8 @@ goal and nearly all have type `dev`, so the room itself had to be chosen by hand
 ## Decisions
 - 2027-01-01: Each room gets a board, like the board in Claude, drawn as part of the office. This replaces "The Boardroom is for
   deciding; the board is for following the work" (2026-12-30): the owner wants to move work from the room.
-- 2027-01-01: The owner wants more types of tracks, so the rooms can run a whole business. Which ones is not confirmed yet.
+- 2027-01-01: The owner wants more types of tracks, so the rooms can run a whole business, and confirmed the list above,
+  with `finance` and `legal` as two types.
 - 2027-01-01: Living office first; one talking person comes after it (AM-10171). The painted people are part of the picture, so
   in this step only their heads move. People who walk need the office painted again without them.
 - 2027-01-01: "Leave a note" is not in this step. What a note should do is not decided.
@@ -145,7 +146,6 @@ goal and nearly all have type `dev`, so the room itself had to be chosen by hand
   about who does the owner's own work. A helper who becomes a partner moves rooms.
 
 ## Open
-- The list of new types above, and whether Money and legal needs two types or one.
 - How a track is assigned to a room. the first product's `**Type**` says `dev` for most tracks, so it cannot tell Product from Engineering.
 - Partners can belong to different projects, and version 1 shows one project. Does the Partnerships room show all
   projects together? It would need the project list from AM-10169.
