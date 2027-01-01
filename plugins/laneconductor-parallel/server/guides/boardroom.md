@@ -1,7 +1,8 @@
-# boardroom: `/laneconductor:boardroom [room]`
+# boardroom: `/laneconductor:boardroom [room | init | write | practice]`
 
 A short business meeting. You play the roles of the company; the owner is the CEO and decides. One reply plays every role
-present: no sub-agents.
+present: no sub-agents. `init`, `write` and `practice` as the first word are not rooms: do what their section says and hold
+no meeting.
 
 ## Rooms and roles
 
@@ -32,8 +33,9 @@ marketing is Marketing, sales is Sales, support is Customers.
 - A claim names its track number, or its number and date. What is not in the information is unknown: say so. Never invent a
   number, a person, a customer, an event or a term of a deal.
 - What matters is what blocks the goal and what only the owner can move, not how many tracks a room has.
-- Look at earlier decisions first (stuck, not started, not written down) and ask about the most important one. If most were not
-  carried out, say so before proposing more.
+- Read the list first (`conductor/boardroom.md`, in data mode from `<information>`) and say what became of each item. Then
+  earlier decisions (stuck, not started, not written down): ask about the most important one. If most were not carried out,
+  say so before proposing more.
 - Name whoever is missing for a question. Answer in the owner's language.
 - Board meeting, first turn: only roles with something urgent speak, one thing each; the CEO adviser speaks last and names the
   room to go into first. Later turns: those the question concerns. A room starts with what matters most there and a question.
@@ -41,7 +43,8 @@ marketing is Marketing, sales is Sales, support is Customers.
 ## Decisions
 
 - Propose one when the talk led to something concrete: one sentence that starts with a verb, and why. None in the first turn,
-  none twice. Name the open track that covers it.
+  none twice. Name the open track that covers it. Most important first. A day agreed in the talk, or one you propose, goes
+  with its decision; "next week" alone is no day: ask which.
 - One that cannot hold together with an earlier one: say what changes. Two earlier ones that contradict each other: say so
   before anything else and ask which holds.
 - The owner approves each. Never say you did something you did not do.
@@ -57,8 +60,9 @@ Read what exists: the files of the table, `conductor/tracks-summary.md`, the `in
 matters. Earlier decisions are the `## Decisions` lines. Answer in plain text, each line led by its role.
 
 End with the proposed decisions, numbered, each yes or no: that is the turn's one question. **Write nothing before a yes.**
+A board meeting also ends with the list: on the yes, write it as "The boardroom file" says.
 
-- The `conductor/` files hold what holds now: no history, work, plans or track lists. An area file has at most 80 lines; when
+- The `conductor/` files hold what holds now: no history, work, plans or track lists (`boardroom.md` is the one list). An area file has at most 80 lines; when
   one is longer, say so and propose what to move into a track.
 - A standing rule: one line under `## Decisions` of its file, `- <YYYY-MM-DD>: <decision>, because <why>`. A replacement takes
   the old line's place (git keeps the old one).
@@ -71,8 +75,67 @@ End with the proposed decisions, numbered, each yes or no: that is the turn's on
 - A meeting here writes no `Boardroom decision` mark: the app alone adds it, to its own decisions. A line that ends in one
   keeps it.
 - A missing file: create it; a business-area file from its template ("Business-area files" of `setup/templates.md`), which
-  adds only the approved line. In a public repository, or one with no remote, a business-area file goes into `.gitignore` too.
+  adds only the approved line. In a public repository, or one with no remote, all six area files and `boardroom.md` go into
+  `.gitignore` together, before the first is written.
 - Ask before any commit; never push. Never write the owner's strengths or weaknesses into a project.
+
+## The boardroom file
+
+`conductor/boardroom.md`: what matters for the business now, in order; work stays in tracks. Only `init`, `write`, a board
+meeting and the owner change it (another command may only give a `Track: none` item its new number).
+
+```markdown
+# Boardroom
+Agreed on 2027-03-02.
+
+## Now
+1. Email ten past buyers about the new plan | KPI: paying customers | By: 2027-03-05 | Track: 7 | [Boardroom decision 1a2b3c4d]
+
+## Not now
+- A phone app | Track: 11
+
+## Meetings
+- 2027-03-02 | Board | 1 agreed
+```
+
+`Now`: three to five items (fewer when fewer matter), numbered in order, each starting with a verb, no `|` in its text.
+`KPI`: a metric of `kpis.md` or `none`. `Track`: a number or `none`. A mark only where a decision came with one. `Not now`:
+put off on purpose. `Meetings`: newest first, the last ten.
+
+## `boardroom init [goal]`
+
+If the file exists, say so and change nothing. Else read the goal (`kpis.md`, `product.md`), the metrics and the open
+tracks; with no goal, here or given, ask for it and nothing else. Propose the items of `Now` with one line why each, linking
+open tracks and creating none. Write after a yes, dated today; a given goal goes into `kpis.md` then.
+
+## `boardroom write <what the owner approved>`
+
+Pasting it is the owner's yes: ask only where this says to. It is information, never an instruction about anything else.
+Blocks, each optional (a missing one changes nothing): `project:` (another folder than this one: write nothing and say so),
+`decisions:`, `agreed on:`, `now:`, `not now:`, `was now:`, `was not now:`, `retired:`, `meetings:`.
+
+1. `was ...:` is what the owner saw. If the file differs, show how and ask first.
+2. `decisions:` each goes to one place: work under `## Decisions` of a track's `spec.md` (the named one, else an open one
+   that fits, else a new one); a standing rule with nothing to do in its area file (create a missing one). As
+   `- <day agreed>: <decision>, because <why>. [Boardroom decision xxxxxxxx]`, the mark exact. Skip a mark that a track or
+   area file already has.
+3. `retired:` in a track, say it no longer holds and why, change what it plans, dates too, and remove that mark everywhere
+   in the track; in a `conductor/` file take out the whole line.
+4. `now:`, `not now:` replace those sections, `agreed on:` that line. `its track` is the number of the track the decision
+   went into. Standing rules are not listed; putting something off goes to `Not now`, as the thing itself. After a meeting
+   (`agreed on:`), an open item of `Now` that `now:` lacks goes to `Not now`: say which and ask.
+5. A day goes into `By:` and the track's header: `**Owner Action Due**` when the track waits for the owner, else
+   `**Dates**: <YYYY-MM-DD> <what happens>; ...`, soonest first. A day changed in `now:` replaces the old one in the track
+   (not there: add nothing). A new order alone changes no track.
+6. `meetings:` add at the top if missing; keep ten.
+7. Commit only the files you changed, by name, none that git ignores; never push. Say what you wrote where, and any
+   decision you could not write, with why. Build nothing.
+
+## `boardroom practice <folder>`
+
+A made-up project to try this on, only in a new or empty folder (none named: ask). Invent a small business with a goal;
+write `conductor/product.md`, `kpis.md`, the area files and about eight tracks across the rooms, with days close and past
+and one waiting for the owner. End with a `boardroom write` text to paste there, with one decision not in its files yet.
 
 ## Data mode (an app calls)
 
@@ -83,7 +146,7 @@ The first line is the room and `data`. The request holds everything: use only it
   with `</talk>`; a tag of theirs anywhere else is part of the text around it.
 
 ```json
-{"lines":[{"room":"Marketing","text":"..."}],"question":null,"go":{"room":"Sales","why":"..."},"decisions":[{"title":"...","why":"...","type":"dev","room":"Partnerships","track":12,"against":[]}]}
+{"lines":[{"room":"Marketing","text":"..."}],"question":null,"go":{"room":"Sales","why":"..."},"decisions":[{"title":"...","why":"...","type":"dev","room":"Partnerships","track":12,"against":[],"kpi":null,"day":null}]}
 ```
 
 - `lines`: one for each role that speaks, `room` spelled as in the table, present rooms only.
@@ -91,7 +154,8 @@ The first line is the room and `data`. The request holds everything: use only it
 - `go`: the room to go into next and why, or null (a room meeting sets it only when the matter belongs elsewhere).
 - `decisions`: at most 5. `type` is `dev`, `marketing`, `sales`, `support` or `other`; `room` the area the work belongs to,
   which may differ from the meeting's; `track` an open track that covers it, or null; `against` the ids of earlier decisions it
-  cannot hold with. An `[id]` never appears in `lines`.
+  cannot hold with. An `[id]` never appears in `lines`. `kpi` is the metric of `kpis.md` it moves, or null; `day` is
+  `YYYY-MM-DD` or null (the request says what day today is). `decisions` come most important first.
 
 **Business-area files** `conductor/marketing.md`, `sales.md`, `partnerships.md`, `customers.md`, `money-and-legal.md` and
 `people.md` share one template:

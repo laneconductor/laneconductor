@@ -82,6 +82,7 @@ function trackOf(e, archived, kpis = null) {
       // page's, so nothing here goes stale. The check date matters only while the track waits (a waiting track whose window ended is ready to measure).
       ...(r.owner_action ? { owner_action: r.owner_action, ...(r.owner_action_due !== undefined ? { owner_action_due: rawDate(r.owner_action_due) } : {}) } : {}),
       ...(r.result ? { result: r.result } : {}),
+      ...(r.dates ? { dates: r.dates } : {}),
       ...(r.lane_status === 'waiting' && r.kpi_check_after !== undefined ? { kpi_check_after: rawDate(r.kpi_check_after) } : {}),
       // Deep links on the page: the tracks this one waits for (Depends On and Waiting On Tracks), and the KPI it serves. `kpi` is the `**Serves**` marker as written
       // (60 characters at most), or '' when the track only has a `KPI Check After` (it has a KPI, the name is in its spec). Absent when there is neither.
@@ -261,6 +262,7 @@ export function boardPageData(board, { docFolders = [], doneShards = null, docsD
       ...(t.priority ? { pr: t.priority } : {}),
       ...(t.owner_action ? { oa: t.owner_action, ...(t.owner_action_due !== undefined ? { od: t.owner_action_due } : {}) } : {}),
       ...(t.result ? { rs: t.result } : {}),
+      ...(t.dates ? { da: t.dates } : {}),
       ...(t.kpi_check_after !== undefined ? { kc: t.kpi_check_after } : {}),
       ...(t.blocked_by ? { bb: t.blocked_by } : {}),
       ...(t.kpi !== undefined ? { kp: t.kpi } : {}),

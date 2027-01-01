@@ -57,7 +57,7 @@ test('a meeting in Claude writes no app mark, only approved lines, and says wher
   assert.match(t, /A meeting here writes no `Boardroom decision` mark/);
   assert.doesNotMatch(t, /^- Keep a `Boardroom decision/m, 'the line that read as "add one"');
   assert.match(t, /Write only what the owner said yes to/);
-  assert.match(t, /In a public repository, or one with no remote, a business-area file goes into `\.gitignore` too/);
+  assert.match(t, /In a public repository, or one with no remote, all six area files and `boardroom\.md` go into\n\s*`\.gitignore` together/);
   assert.match(t, /Not now: <decision>, because <why>`, in the place the decision would have gone/);
 });
 
@@ -85,7 +85,7 @@ test('the answer shape and the request blocks are those of the contract', () => 
   assert.deepEqual(Object.keys(answer), ['lines', 'question', 'go', 'decisions']);
   assert.deepEqual(Object.keys(answer.lines[0]), ['room', 'text']);
   assert.deepEqual(Object.keys(answer.go), ['room', 'why']);
-  assert.deepEqual(Object.keys(answer.decisions[0]), ['title', 'why', 'type', 'room', 'track', 'against']);
+  assert.deepEqual(Object.keys(answer.decisions[0]), ['title', 'why', 'type', 'room', 'track', 'against', 'kpi', 'day']);
   for (const part of ['`roles:`', '`owner-holds:`', '`<owner>`', '`<information>`', '`<talk>`', '`data`']) assert.ok(t.includes(part), part);
 });
 

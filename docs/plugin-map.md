@@ -42,7 +42,7 @@ A fourth plugin, `laneconductor-deploy`, holds the `deploy` command and the depl
 | `feature` | `laneconductor` | yes | its tools (`list_tracks`, `update_track`, `get_track`, `create_track`) | no |
 | `status` | `laneconductor` | yes | its tools (`get_track`, `list_tracks`) | no |
 | `move` | `laneconductor` | yes | its tools (`get_context`, `get_track`, `update_track`) | no |
-| `comment` | `laneconductor` | yes | its tools (`get_track`, `append_conversation`, `get_context`, `update_track`) | no |
+| `comment` | `laneconductor` | yes | its tools (`get_track`, `append_conversation`, `update_track`, `get_context`) | no |
 | `repair-duplicates` | `laneconductor` | yes | its tools (`get_track`, `update_track`, `list_tracks`, `create_track`, `append_conversation`) | no |
 | `workflow` | `laneconductor` | yes | nothing | no |
 | `new-project` | `laneconductor` | yes | its scaffold script | no |
