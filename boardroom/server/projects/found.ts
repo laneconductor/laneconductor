@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Project } from '../config.ts';
+import { clean } from './text.ts';
 
 const hasTracks = async (folder: string) =>
   (await fs.stat(path.join(folder, 'conductor', 'tracks')).catch(() => null))?.isDirectory() ?? false;
@@ -14,7 +15,7 @@ export async function findProjects({ projects, removed = [] }: { projects: Proje
   const parents = [...new Set([...known].map((p) => path.dirname(p)))];
   const beside = await Promise.all(parents.map(async (parent) => {
     const entries = await fs.readdir(parent, { withFileTypes: true }).catch(() => []);
-    return entries.filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e): Project => ({ name: e.name, path: path.join(parent, e.name) }));
+    return entries.filter((e) => e.isDirectory() && !e.name.startsWith('.') && clean(e.name) === e.name && !/[\r\n\t]/.test(e.name)).map((e): Project => ({ name: e.name, path: path.join(parent, e.name) }));
   }));
   const candidates = [...removed, ...beside.flat().filter((p) => !known.has(p.path))];
   const isThere = await Promise.all(candidates.map((p) => hasTracks(p.path)));

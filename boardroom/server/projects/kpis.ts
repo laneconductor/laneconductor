@@ -2,7 +2,8 @@ import type { Amount, Counted, Kpis } from '../../shared/api.ts';
 import type { Project } from '../config.ts';
 import { readText } from './text.ts';
 
-const plain = (cell: string) => cell.replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
+/** No cell or heading is longer than this; without an end, looking for numbers in one could take very long. */
+const plain = (cell: string) => cell.slice(0, 2000).replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => plain(c.replaceAll('\\|', '|')));
 /** Templates and owners write an open value in many ways. */
 const isOpen = (text: string) => text === '' || /^<.*>$/.test(text) || /^(tbd|todo|not (set|defined)|owner to set)\b/i.test(text);
