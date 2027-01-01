@@ -1,9 +1,9 @@
 # Track AM-10163: Boardroom file, track dates, and boardroom init, write and practice; comment moves a track on
 
-**Lane**: implement
-**Lane Status**: running
-**Progress**: 0%
-**Phase**: Implementing
+**Lane**: review
+**Lane Status**: queue
+**Progress**: 100%
+**Phase**: Built, waiting for review
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
@@ -17,5 +17,3 @@
 4. Trying it needs a real project.
 **Summary**: A boardroom file that says what matters now, a Dates line in tracks, boardroom init, write and practice, and a comment that moves a waiting track on.
 **Room**: engineering
-**Run Started**: 2027-01-01T19:56:03.491Z
-**Run By**: unknown c_782d6db049c5
