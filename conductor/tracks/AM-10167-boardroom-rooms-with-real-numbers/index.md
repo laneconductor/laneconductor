@@ -2,7 +2,7 @@
 
 **Lane**: implement
 **Lane Status**: running
-**Progress**: 52%
+**Progress**: 68%
 **Phase**: Building Phase 4, a board in each room, and Phase 5, more track types
 **Type**: dev
 **Merge Mode**: direct

@@ -33,14 +33,14 @@
 **Problem**: A room shows its tracks as a list, so the work cannot be moved along from there.
 **Solution**: A board on the wall of each room, by lane; moving a note gives the command for Claude (REQ-19 to REQ-26).
 
-- [ ] The server reads lanes, progress and next step from the board script, and the newest done tracks; only plain-word
+- [x] The server reads lanes, progress and next step from the board script, and the newest done tracks; only plain-word
       lanes and known commands pass (REQ-19, REQ-21, REQ-23)
-- [ ] The board in a room: columns, notes, folded backlog, done; an opened note has what the list had (REQ-19, REQ-20)
-- [ ] The next step on a note, and no second answer anywhere on the room's page (REQ-21)
-- [ ] Move by button: the command to copy or open, and the two warnings; nothing is written (REQ-22)
-- [ ] Move by dragging, with the lit columns (REQ-22, REQ-26)
-- [ ] The look of the wall, dark mode and phone width (REQ-26)
-- [ ] Check on both of the owner's projects, one of them with the old lane names (REQ-19, REQ-24)
+- [x] The board in a room: columns, notes, folded backlog, done; an opened note has what the list had (REQ-19, REQ-20)
+- [x] The next step on a note, and no second answer on the notes of the board (REQ-21)
+- [x] Move by button: the command to copy or open, and the two warnings; nothing is written (REQ-22)
+- [x] Move by dragging, with the lit columns (REQ-22, REQ-26)
+- [x] The look of the wall, dark mode and phone width (REQ-26)
+- [x] Check on both of the owner's projects, one of them with the old lane names (REQ-19, REQ-24)
 
 ## Phase 5: More kinds of tracks
 
@@ -50,5 +50,5 @@
 - [x] The owner confirms the list of types
 - [ ] The types in the board script, the board page and the connector's create_track
 - [ ] The types in the skill text and the commands, and the line about public tracks; build the plugin
-- [ ] The app: room of each new type, the meeting's types, and the instruction that writes `**Room**`
+- [x] The app: room of each new type, the meeting's types, and the instruction that writes `**Room**`
 - [ ] Bump the plugin version and release it
