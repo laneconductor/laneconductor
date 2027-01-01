@@ -117,7 +117,7 @@ test('TC-8, TC-12: a repository is read in the browser; its buttons open Claude 
   const meet = page.getByRole('link', { name: 'Call the board meeting' });
   const link = new URL((await meet.getAttribute('href'))!);
   expect(link.origin + link.pathname).toBe('https://claude.ai/code/new');
-  expect(link.searchParams.get('repo')).toBe('owner/repo');
+  expect(link.search).toContain('?repo=owner/repo&q=');
   expect(link.searchParams.get('q')).toContain('Hold a short meeting of the Strategy room');
   await page.getByRole('button', { name: 'Copy the message: Call the board meeting' }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link.searchParams.get('q'));
@@ -182,3 +182,61 @@ for (const [size, viewport] of [['phone', { width: 375, height: 800 }], ['deskto
     expect(problems).toEqual([]);
   });
 }
+
+/** No control that needs the Boardroom of this computer: saving, its own meetings, the terminal, the mail. */
+async function onlyWebControls(page: Page, where: string) {
+  const local = page.getByRole('button', { name: /Type in numbers|Change the list|Set up the list|Answer it|I’ve done it|Find it in my mail|Add a project|Start the meeting|Collect the dates|Update the dates|Copy it for Claude/ });
+  await expect(local, where).toHaveCount(0);
+  await expect(page.locator('a[href^="claude-cli:"]'), where).toHaveCount(0);
+  await expect(page.locator('main input:not([type=checkbox]), main textarea'), where).toHaveCount(0);
+  await expect(page.locator('main'), where).not.toContainText('/laneconductor:');
+}
+
+test('TC-8: every screen of the online page has web controls only', async ({ page }) => {
+  await page.goto(`${address}/?demo`);
+  await expect(page.getByRole('heading', { name: 'Crumb and Copper' })).toBeVisible();
+  await onlyWebControls(page, 'the office');
+  for (const thing of ['Whiteboard', 'Calendar', 'Score', 'Files']) {
+    await page.getByRole('navigation', { name: 'In the office' }).getByRole('button', { name: new RegExp(`^${thing}`) }).click();
+    await expect(page.getByRole('button', { name: 'Back to the office' })).toBeVisible();
+    await onlyWebControls(page, thing);
+    await page.getByRole('button', { name: 'Back to the office' }).click();
+  }
+  await page.getByText('All rooms:').click();
+  for (const room of ['Marketing', 'Engineering', 'Sales']) {
+    await page.goto(`${address}/?demo`);
+    await page.getByRole('button', { name: new RegExp(`^${room}`) }).first().click();
+    await onlyWebControls(page, room);
+  }
+  await page.getByRole('button', { name: /^Work on it with Claude/ }).first().click();
+  await expect(page.getByRole('region', { name: 'The message for Claude' }).first()).toBeVisible();
+  expect(asked).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
+test('TC-8: when a board meeting is due, the one button for it opens Claude', async ({ page }) => {
+  await fs.writeFile(path.join(tmp, 'conductor/boardroom.md'), '# Boardroom\nAgreed on 2000-01-01.\n\n## Now\n1. Ship it | Track: 1\n');
+  await github(page);
+  await page.goto(`${address}/?repo=owner/repo`);
+  await page.getByRole('navigation', { name: 'In the office' }).getByRole('button', { name: /^Whiteboard/ }).click();
+  await expect(page.getByText('It is time for a board meeting.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Meet now', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Meet now' })).toHaveAttribute('href', /^https:\/\/claude\.ai\/code\/new\?repo=owner\/repo&q=/);
+  await onlyWebControls(page, 'the whiteboard with a list');
+  expect(problems).toEqual([]);
+});
+
+test('TC-12: moving a note asks Claude with the lane and the number only', async ({ page }) => {
+  await track(20, 'Call the shops', ['**Lane**: implement', '**Lane Status**: running', '**Type**: sales']);
+  await github(page);
+  await page.goto(`${address}/?repo=owner/repo`);
+  await page.getByRole('button', { name: /^Sales/ }).first().click();
+  const room = page.getByRole('region', { name: 'Tracks in Sales' });
+  await room.getByRole('button', { name: 'Move track 20' }).click();
+  await room.getByRole('button', { name: 'Review', exact: true }).click();
+  const link = new URL((await room.getByRole('link', { name: 'Move track 20 in Claude' }).getAttribute('href'))!);
+  expect(link.search).toContain('?repo=owner/repo&q=');
+  expect(link.searchParams.get('q')).toContain('Move LaneConductor track 20 of this repository to the lane review');
+  await onlyWebControls(page, 'moving');
+  expect(problems).toEqual([]);
+});

@@ -17,4 +17,8 @@ export const moveMessage = (track: number, lane: string) => `Move LaneConductor 
 
 export const commandMessage = (track: number, command: string) => `The next step of LaneConductor track ${track} in this repository is ${command} . If that command is not available here, read the track's folder under conductor/tracks/ and conductor/workflow.json, and do that step as they describe. ${SAFE}`;
 
-export const claudeWebLink = (repo: string, message: string) => `https://claude.ai/code/new?repo=${encodeURIComponent(repo)}&q=${encodeURIComponent(message)}`;
+/** The slash between owner and name stays as it is; both are plain names, checked when the repository was chosen. */
+/** For a note's next step. A comment is what the owner has to say, so there Claude helps with what the track waits for. */
+export const nextMessage = (track: number, command: string) => command.startsWith('/laneconductor:comment ') ? stepMessage(track) : commandMessage(track, command);
+
+export const claudeWebLink = (repo: string, message: string) => `https://claude.ai/code/new?repo=${repo.split('/').map(encodeURIComponent).join('/')}&q=${encodeURIComponent(message)}`;

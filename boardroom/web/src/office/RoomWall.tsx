@@ -3,7 +3,7 @@ import type { Progress, ProgressByTrack, Room, Track, Wall } from '../../../shar
 import { useAway } from '../away.ts';
 import type { Where } from '../desk/forClaude.ts';
 import { AskClaude, Trust } from '../online/AskClaude.tsx';
-import { commandMessage, moveMessage } from '../online/messages.ts';
+import { moveMessage, nextMessage } from '../online/messages.ts';
 import { Copy, QuietButton, SideButton, SideLink } from '../parts.tsx';
 import { claudeLink, InClaude } from './InClaude.tsx';
 import { ToClaude } from './ToClaude.tsx';
@@ -104,9 +104,9 @@ function Note({ track: t, how, where, moves }: NoteProps) {
           <p className="break-words" dir="auto">{t.next.why}</p>
           {command && (
             <>
-              <code className="text-xs [overflow-wrap:anywhere]">{command}</code>
+              {!away && <code className="text-xs [overflow-wrap:anywhere]">{command}</code>}
               <div className="flex flex-wrap gap-2">
-                {away ? <AskClaude small message={commandMessage(t.number, command)} label="Open in Claude" name={`Do the next step of track ${t.number} in Claude`} /> : (
+                {away ? <AskClaude small message={nextMessage(t.number, command)} label="Open in Claude" name={`Do the next step of track ${t.number} in Claude`} /> : (
                   <>
                     <Copy small isShown text={command} label="Copy" name={`Copy the next step of track ${t.number}`} />
                     <SideLink small href={claudeLink(where.folder, command)} aria-label={`Do the next step of track ${t.number} in Claude`}>Open in Claude</SideLink>

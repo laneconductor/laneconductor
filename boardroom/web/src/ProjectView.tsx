@@ -146,7 +146,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer }: P
         {back}
         <ViewTitle key={place.at}>{THINGS[place.at]}</ViewTitle>
         <Problem>{problem}</Problem>
-        {place.at === 'board' && <BoardList where={{ project, folder }} goal={goal} list={list} kpis={kpis} tracks={tracks} meetings={desk?.meetings ?? null} onMeet={running ? null : () => go({ at: 'start', room: 'Strategy' })} />}
+        {place.at === 'board' && <BoardList where={{ project, folder }} goal={goal} list={list} kpis={kpis} tracks={tracks} meetings={desk?.meetings ?? null} onMeet={away || running ? null : () => go({ at: 'start', room: 'Strategy' })} />}
         {place.at === 'calendar' && <ComingUp where={{ project, folder }} dates={dates} />}
         {place.at === 'score' && <ScoreBoard kpis={kpis} where={{ project, folder }} goal={goal} />}
         {place.at === 'files' && <ProjectFiles read={readFiles} project={project} stamp={stamp} />}
