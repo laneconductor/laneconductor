@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { LONGEST_FILE, type ProjectFile } from '../../shared/api.ts';
+import { forPasting } from './desk/forClaude.ts';
 
 const focus = 'focus-visible:outline focus-visible:outline-4 focus-visible:outline-ink disabled:opacity-50';
 
@@ -22,13 +23,26 @@ export function SideLink(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
   return <a {...props} className={`${side} hover:bg-ground`} />;
 }
 
-export function Copy({ text, label = 'Copy for Claude', done = 'Copied, paste it in Claude', name, main = false }: { text: string; /** The next thing to do here. */ main?: boolean; label?: string; done?: string; /** For a screen reader, when the label is not enough. */ name?: string }) {
+/**
+ * Copies a text, and then shows it, so that the owner sees what is about to be pasted: text of a project is in it. `isShown`: the
+ * page shows it already. `asIs`: it is to be sent to people, not pasted in Claude.
+ */
+export function Copy({ text, label = 'Copy for Claude', done = 'Copied, paste it in Claude', name, main = false, isShown = false, asIs = false }: { text: string; /** The next thing to do here. */ main?: boolean; label?: string; done?: string; /** For a screen reader, when the label is not enough. */ name?: string; isShown?: boolean; asIs?: boolean }) {
+  const given = asIs ? text : forPasting(text);
   // What was said about another text does not hold for this one.
   const [copied, setCopied] = useState<{ text: string; said: string } | null>(null);
-  const said = copied?.text === text ? copied.said : label;
-  const copy = () => navigator.clipboard.writeText(text).then(() => setCopied({ text, said: done }), () => setCopied({ text, said: 'Could not copy' }));
+  const said = copied?.text === given ? copied.said : label;
+  const copy = () => navigator.clipboard.writeText(given).then(() => setCopied({ text: given, said: done }), () => setCopied({ text: given, said: 'Could not copy' }));
   const Button = main ? MainButton : SideButton;
-  return <Button onClick={copy} aria-label={said === label ? name : undefined}><span aria-live="polite">{said}</span></Button>;
+  return (
+    <>
+      <Button onClick={copy} aria-label={said === label ? name : undefined}><span aria-live="polite">{said}</span></Button>
+      {said === done && !isShown && (
+        // After its neighbours in a row, on a line of its own.
+        <p className="order-last max-h-60 w-full min-w-0 basis-full overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-ground px-4 py-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink" tabIndex={0} role="region" aria-label="What you copied" dir="auto">{given}</p>
+      )}
+    </>
+  );
 }
 
 export const input = 'w-full rounded-xl border-2 border-ink bg-card px-4 py-2 focus-visible:outline focus-visible:outline-4 focus-visible:outline-lamp';

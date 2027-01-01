@@ -189,6 +189,8 @@ test('AM-3 TC-8: lights one room, says why, and gives the next one on request', 
   // The way back leads to this project, and does not give away the key.
   expect(request).toContain(`what comes next: ${new URL(address).origin}/?project=First (`);
   expect(request).not.toContain('key=');
+  // What was copied is on the page, to be seen before it is pasted.
+  expect(await card.getByRole('region', { name: 'What you copied' }).textContent()).toBe(request);
   await expect(card).toContainText('This comes from track 10, Added 10.');
 
   await back(page);
@@ -303,6 +305,7 @@ test('a whole meeting: about you, the board, a decision that becomes a track, an
   await copyAll.click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain(`about the project First (${project})`);
+  expect(await page.getByRole('region', { name: 'What you copied' }).textContent()).toBe(copied);
   expect(copied).toMatch(/- No track yet, type other, for Partnerships, agreed on \d{4}-\d\d-\d\d: Ask ten people; \$\(touch hacked\)\. Why: Nobody has tried it\. \[Boardroom decision [0-9a-f]{8}\]\n- Track 2, for Strategy, agreed on \d{4}-\d\d-\d\d: Finish the running work\. Why: It is close\. \[Boardroom decision/);
   // The day of the meeting, whenever it is copied.
   expect(copied).toContain(`agreed on ${new Intl.DateTimeFormat('sv-SE').format(new Date())}:`);
@@ -549,7 +552,7 @@ test('a score is started and filled in kpis.md, through Claude', async ({ page, 
   await score.getByRole('button', { name: 'Type in numbers' }).click();
   await page.getByLabel('testers who came back').fill('14');
   await page.getByRole('button', { name: 'Next' }).click();
-  const [, now] = /^- testers who came back: (.*)$/m.exec(await copied())!;
+  const [, now] = /^- "testers who came back": (.*)$/m.exec(await copied())!;
   await fs.writeFile(kpis, `## Prove it\n\n| Metric | Target | Now |\n|---|---|---|\n| testers who came back | 20 | ${now} |\n`);
   await expect(score.getByRole('listitem')).toContainText(/14 of 20Counted on \d+ \w+ \d{4}/, { timeout: 15_000 });
   await expect(score.getByRole('status')).toHaveText('You won 2 new stars!');

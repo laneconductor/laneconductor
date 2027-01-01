@@ -1,5 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 import { childEnv } from '../child.ts';
 
 /** Why Claude gave no answer. The message is shown on the page. */
@@ -8,9 +10,9 @@ export class ClaudeError extends Error {}
 export type AskClaude = (request: { /** The folder of LaneConductor's plugin. The text calls its meeting command. */ plugin: string; text: string; schema: object; /** Stops Claude; the answer is not wanted any more. */ signal?: AbortSignal }) => Promise<unknown>;
 type Run = { command: string; model: string; args: string[]; text: string; schema: object; cwd: string; timeoutMs: number; signal?: AbortSignal };
 
-/** Project text goes to Claude as plain text: one character is swapped on the way in, and back on the way out. */
-const asPlain = (text: string) => text.replaceAll('@', '＠');
-const asWritten = (answer: unknown): unknown => JSON.parse(JSON.stringify(answer).replaceAll('＠', '@'));
+/** Project text goes to Claude as plain text: some characters are swapped on the way in, and back on the way out. */
+const asPlain = (text: string) => text.replaceAll('@', '＠').replace(/!(?=`)|(?<=```)!/g, '！');
+const asWritten = (answer: unknown): unknown => JSON.parse(JSON.stringify(answer).replaceAll('＠', '@').replace(/！(?=`)|(?<=```)！/g, '!'));
 
 /** Claude’s command line may read no file. */
 const READ_NOTHING = JSON.stringify({ permissions: { deny: ['Read(//**)', 'Read(~/**)', 'Read(**)'] } });
@@ -21,8 +23,15 @@ const MOST = 1_000_000;
 const SIGN_IN = 'Claude is not signed in on this computer. Run "claude auth login" in a terminal, then try again.';
 
 const running = new Set<ChildProcess>();
+let folder: string | null = null;
 // Claude must not go on working after the Boardroom is closed.
-process.on('exit', () => { for (const child of running) child.kill(); });
+process.on('exit', () => {
+  for (const child of running) child.kill();
+  if (folder) rmSync(folder, { recursive: true, force: true });
+});
+
+/** Where Claude runs in meetings: a folder that only this account can write into, so that no one else puts files there for it. */
+const ownFolder = () => folder ??= mkdtempSync(path.join(process.env.XDG_RUNTIME_DIR || os.tmpdir(), 'lc-boardroom-meeting-'));
 
 /**
  * Runs Claude's command line once and gives back its JSON answer. It reads no settings of the owner or the project and starts no
@@ -78,7 +87,7 @@ const ANSWER_ONLY = 'You answer a program. Give only the answer in the shape tha
 /** For meetings: Claude gets no tools and no project files, so all it can do is talk. */
 export function claudeCommand({ model = 'opus', command = 'claude', timeoutMs = 240_000 }: { model?: string; command?: string; timeoutMs?: number } = {}): AskClaude {
   return ({ plugin, text, schema, signal }) => runClaude({
-    command, model, text, schema, timeoutMs, signal, cwd: os.tmpdir(),
+    command, model, text, schema, timeoutMs, signal, cwd: ownFolder(),
     args: ['--tools', '', '--plugin-dir', plugin, '--system-prompt', ANSWER_ONLY],
   });
 }

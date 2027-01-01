@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Copy, MainButton, SideButton } from '../parts.tsx';
+import { forPasting } from './forClaude.ts';
 
 /** A form whose last step is a text to paste in Claude, because only Claude writes into a project. */
 export function ClaudeForm({ children, then, textFrom, onClose }: { children: ReactNode; /** What happens here once Claude has done it. */ then: string; /** null when there is nothing to write. */ textFrom: (data: FormData) => string | null; onClose: () => void }) {
@@ -10,8 +11,8 @@ export function ClaudeForm({ children, then, textFrom, onClose }: { children: Re
     return (
       <div className="mt-4 flex flex-col items-start gap-4">
         <p ref={next} tabIndex={-1} className="outline-none">Copy this and paste it in Claude. {then}</p>
-        <p className="max-h-60 w-full overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-ground px-4 py-3 text-sm" tabIndex={0} role="region" aria-label="For Claude" dir="auto">{text}</p>
-        <div className="flex flex-wrap gap-3"><Copy main text={text} /><SideButton onClick={onClose}>Close</SideButton></div>
+        <p className="max-h-60 w-full overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-ground px-4 py-3 text-sm" tabIndex={0} role="region" aria-label="For Claude" dir="auto">{forPasting(text)}</p>
+        <div className="flex flex-wrap gap-3"><Copy main isShown text={text} /><SideButton onClick={onClose}>Close</SideButton></div>
       </div>
     );
   }
