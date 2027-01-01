@@ -35,8 +35,8 @@ const one = (v, max = 100) => (v === null || v === undefined ? null : v.split('\
 // Lint messages quote the offending marker value; quote only its first line.
 const safeReason = (r) => one(r.replace(/^(\*\*[A-Za-z ]+\*\*) "([\s\S]*)" (is not one of:)/, (_, name, val, rest) => `${name} "${one(val, 40)}" ${rest}`), 200);
 /** The track types a card can show (the `**Type**` marker); absence means dev. */
-export const TRACK_TYPES = ['dev', 'marketing', 'sales', 'support', 'other'];
-/** The type to publish: one of the four non-dev words, or null (dev, absent, empty or unknown values all read as dev). */
+export const TRACK_TYPES = ['dev', 'marketing', 'sales', 'support', 'product', 'strategy', 'partnerships', 'finance', 'legal', 'people', 'other'];
+/** The type to publish: one of the non-dev words of TRACK_TYPES, or null (dev, absent, empty or unknown values all read as dev). */
 export const publishedType = (raw) => {
   const s = one(raw ?? null, 40)?.toLowerCase() ?? '';
   return TRACK_TYPES.includes(s) && s !== 'dev' ? s : null;
@@ -220,7 +220,7 @@ const prefixOf = (folder) => (PREFIX_RE.exec(folder ?? '') ?? [])[1] ?? '';
  *           d a docs file is published for this track,
  *           ds (finished tracks only, when the board publishes documents) the number k of the shard `docs-done/<k>.json` that holds this track's documents (track AM-10155),
  *           pr (only when the track's `**Priority**` is high or low) the priority; absent means normal. The page sorts each lane and the backlog high, normal, low (stable, newest first inside a priority),
- *           y (only when the track's `**Type**` is marketing, sales, support or other) the type; absent means dev, so an old board.json without it reads as all dev,
+ *           y (only when the track's `**Type**` is one of TRACK_TYPES other than dev) the type; absent means dev, so an old board.json without it reads as all dev,
  *           oa, od, rs, kc (only for a track that has them; see owner-steps.mjs): oa the Owner Action text (200 chars at most), od its Owner Action Due as written (absent: no due date;
  *              the page checks it is a real YYYY-MM-DD and works out overdue when it opens, in UTC), rs the Result one-liner, kc KPI Check After as written (only while the track waits:
  *              the page says "ready to measure" once that day is today or earlier). An old board.json without them renders as before,

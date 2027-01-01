@@ -43,7 +43,7 @@ Both are credited, with the MIT notice, in [NOTICE](NOTICE).
 
 When this started, the author did not find a Conductor for Claude or a Superpowers for Gemini, and wanted both at once.
 Versions for other agents have appeared since; LaneConductor is the two ideas together, not a replacement for either. Since then it has grown past the combination: a `next` command that names the one next step, a new-project interview, a read-only
-plan reviewer, track types (dev, marketing, sales, support) with owner actions and a KPI check, private tracks and a skill advisor,
+plan reviewer, track types (dev, marketing, sales, support, product, strategy, partnerships, finance, legal, people) with owner actions and a KPI check, private tracks and a skill advisor,
 plus two optional add-ons for parallel work in worktrees (conflict-checked writes) and a board with type and priority. It stays an
 engineering tool, not a product tracker.
 

@@ -11,7 +11,11 @@ const ROOM_OF_TYPE: Record<string, Room> = {
   marketing: 'Marketing', content: 'Marketing', social: 'Marketing',
   sales: 'Sales',
   support: 'Customers',
-  design: 'Product',
+  product: 'Product', design: 'Product',
+  strategy: 'Strategy',
+  partnerships: 'Partnerships',
+  finance: 'Money and legal', legal: 'Money and legal',
+  people: 'People',
   dev: 'Engineering', frontend: 'Engineering', backend: 'Engineering', bug: 'Engineering',
 };
 

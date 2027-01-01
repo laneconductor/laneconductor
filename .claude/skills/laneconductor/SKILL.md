@@ -180,7 +180,7 @@ Findings, phase and test-case lists, risks and caveats go into the track's files
 | `**Progress**: N%` | Derived from the `plan.md` checkboxes; keep those accurate. |
 | `**Phase**`, `**Summary**`, `**Step**` | Current phase name, one-line summary, current activity. |
 | `**Waiting for reply**: yes\|no` | A human comment needs an answer; also the Inbox signal for supervised work. |
-| `**Type**` | `dev`, `marketing`, `sales`, `support`, `other`. Non-dev tracks get supervised implement and a KPI. |
+| `**Type**` | `dev`, `marketing`, `sales`, `support`, `product`, `strategy`, `partnerships`, `finance`, `legal`, `people`, `other`. Non-dev tracks get supervised implement; marketing and sales need a KPI. |
 | `**Track Kind**: bug\|feature` | Written only by plan; feeds the default workspace (bug -> main). |
 | `**Workspace**: main\|branch` | A deliberate human override of where lane actions run; never infer it. |
 | `**Auto Run**: yes\|no` | Whether an automatic runner may claim the track from the queue by itself (absent means no). |

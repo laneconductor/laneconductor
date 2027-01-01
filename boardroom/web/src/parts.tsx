@@ -9,9 +9,15 @@ export function MainButton({ className = '', ...props }: ButtonHTMLAttributes<HT
 }
 
 const side = `rounded-xl border-2 border-ink px-5 py-2 font-semibold ${focus}`;
+/** For a note on a room's board, in its own colour of text. */
+const small = `rounded-lg border border-current px-2.5 py-0.5 text-sm font-semibold ${focus}`;
 
 export function SideButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} className={`${side} enabled:hover:bg-ground`} />;
+}
+
+function SmallButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" {...props} className={small} />;
 }
 
 /** For what is possible but not the thing to do here. */
@@ -19,21 +25,21 @@ export function QuietButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} className={`rounded underline underline-offset-4 ${focus}`} />;
 }
 
-export function SideLink(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return <a {...props} className={`${side} hover:bg-ground`} />;
+export function SideLink({ small: isSmall = false, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { small?: boolean }) {
+  return <a {...props} className={isSmall ? small : `${side} hover:bg-ground`} />;
 }
 
 /**
  * Copies a text, and then shows it, so that the owner sees what is about to be pasted: text of a project is in it. `isShown`: the
  * page shows it already. `asIs`: it is to be sent to people, not pasted in Claude.
  */
-export function Copy({ text, label = 'Copy for Claude', done = 'Copied, paste it in Claude', name, main = false, isShown = false, asIs = false }: { text: string; /** The next thing to do here. */ main?: boolean; label?: string; done?: string; /** For a screen reader, when the label is not enough. */ name?: string; isShown?: boolean; asIs?: boolean }) {
+export function Copy({ text, label = 'Copy for Claude', done = 'Copied, paste it in Claude', name, main = false, small: isSmall = false, isShown = false, asIs = false }: { text: string; small?: boolean; /** The next thing to do here. */ main?: boolean; label?: string; done?: string; /** For a screen reader, when the label is not enough. */ name?: string; isShown?: boolean; asIs?: boolean }) {
   const given = asIs ? text : forPasting(text);
   // What was said about another text does not hold for this one.
   const [copied, setCopied] = useState<{ text: string; said: string } | null>(null);
   const said = copied?.text === given ? copied.said : label;
   const copy = () => navigator.clipboard.writeText(given).then(() => setCopied({ text: given, said: done }), () => setCopied({ text: given, said: 'Could not copy' }));
-  const Button = main ? MainButton : SideButton;
+  const Button = main ? MainButton : isSmall ? SmallButton : SideButton;
   return (
     <>
       <Button onClick={copy} aria-label={said === label ? name : undefined}><span aria-live="polite">{said}</span></Button>

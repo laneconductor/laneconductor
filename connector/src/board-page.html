@@ -609,10 +609,10 @@ td .act { border-top: 0; padding-top: 0; }
   var STATUSES = ['queue', 'running', 'success', 'failure', 'waiting'];
   var state = { q: '', status: 'all', cause: 'all', open: {}, attnAll: false, doneAll: false, backlogOpen: false, backlogAll: false, type: 'all' };
   try { state.backlogOpen = localStorage.getItem('lc-board-backlog') === '1'; } catch (e) { /* storage can be unavailable */ }
-  // Track type (board.json `y`, written only for marketing, sales, support and other; absent, empty or unknown reads as dev, so an
+  // Track type (board.json `y`, written only for a type of TYPES other than dev; absent, empty or unknown reads as dev, so an
   // older board.json is all dev). The filter appears only when some track is not dev; the person's choice is remembered.
-  var TYPES = ['dev', 'marketing', 'sales', 'support', 'other'];
-  var TYPE_LABEL = { all: 'All', dev: 'Dev', marketing: 'Marketing', sales: 'Sales', support: 'Support', other: 'Other' };
+  var TYPES = ['dev', 'marketing', 'sales', 'support', 'product', 'strategy', 'partnerships', 'finance', 'legal', 'people', 'other'];
+  var TYPE_LABEL = { all: 'All', dev: 'Dev', marketing: 'Marketing', sales: 'Sales', support: 'Support', product: 'Product', strategy: 'Strategy', partnerships: 'Partnerships', finance: 'Finance', legal: 'Legal', people: 'People', other: 'Other' };
   function typeOf(t) { return t && typeof t.y === 'string' && TYPES.indexOf(t.y) > 0 ? t.y : 'dev'; }
   function typeTag(t) { var k = typeOf(t); return k === 'dev' ? null : el('span', 'typetag', k); }
   // Priority (board.json `pr`, written only for high and low; anything else, or absent, is normal). Lanes and the backlog list high first.

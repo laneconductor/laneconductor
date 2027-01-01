@@ -2,8 +2,9 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import type { ReadErrorCode } from '../../shared/api.ts';
+import type { NextCommand, ReadErrorCode } from '../../shared/api.ts';
 import { clean } from './text.ts';
+import { lanesOf, nextOf } from './wall.ts';
 
 const run = promisify(execFile);
 
@@ -15,8 +16,11 @@ export type BoardTrack = {
   lane_status: string | null;
   archived: boolean;
   depends_on: number[];
+  /** In percent, and the next step, when the script gives them. */
+  progress?: number | null;
+  next?: NextCommand | null;
 };
-export type Board = { readAt: string; tracks: BoardTrack[] };
+export type Board = { readAt: string; lanes: string[]; tracks: BoardTrack[] };
 
 /** A reason the project could not be read. The message is shown to the person, so it holds no program output and names only files of the project. */
 export class ReadError extends Error {
@@ -35,6 +39,7 @@ function parseBoard(text: string): Board {
   if (Number.isNaN(Date.parse(board?.generated_at)) || !Array.isArray(board.tracks)) {
     throw new Error('the board has another shape');
   }
+  const lanes = lanesOf(board.lanes);
   const tracks = board.tracks.map((t: Record<string, unknown> | null): BoardTrack => {
     if (!t || !Number.isInteger(t.number) || typeof t.title !== 'string' || !Array.isArray(t.depends_on) || !isPlainName(t.folder) || !isTextOrNull(t.lane) || !isTextOrNull(t.lane_status)) throw new Error('a track has another shape');
     return {
@@ -46,9 +51,11 @@ function parseBoard(text: string): Board {
       archived: t.archived === true,
       // Written as 12 or AM-12.
       depends_on: t.depends_on.map((d) => Number(/\d+$/.exec(String(d))?.[0])),
+      progress: Number.isInteger(t.progress) && (t.progress as number) >= 0 && (t.progress as number) <= 100 ? t.progress as number : null,
+      next: nextOf(t.action, t.number as number, lanes),
     };
   });
-  return { readAt: board.generated_at, tracks };
+  return { readAt: board.generated_at, lanes, tracks };
 }
 
 /** Runs LaneConductor's board script, which only reads, and checks what it printed. */

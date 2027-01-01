@@ -93,7 +93,7 @@ test('14.1: the bundled connector guide says the same in one line', () => {
 
 // ---- 14.2: the sub-agent and worktree recommendation is for code tracks ----
 
-const NON_DEV = /If `\*\*Type\*\*` is not `dev` \(marketing, sales, support, other\) the track has no code: recommend no sub-agent and no worktree, ask no question about one, and do the lane in this session/;
+const NON_DEV = /If `\*\*Type\*\*` is not `dev` the track has no code: recommend no sub-agent and no worktree, ask no question about one, and do the lane in this session/;
 
 test('14.2: implement, review and run say first that a non-dev track gets no sub-agent, no worktree and no question, then dispatch for code tracks only', () => {
   for (const n of ['implement', 'review', 'run']) {
@@ -133,7 +133,7 @@ test('14.2: the descriptions say the recommendation is for code tracks', () => {
 
 test('14.2: the working-a-track guide limits the sub-agent section to code tracks, and the lane guide needs no worktree for a non-dev track', () => {
   const w = flat(read('.claude/skills/laneconductor/ops/working-a-track.md'));
-  assert.match(w, /## Plugin users: one subagent per track in a worktree \(code tracks\) Only for a code track \(`\*\*Type\*\*` `dev`\)\. A non-dev track \(marketing, sales, support, other\) writes no code: no sub-agent, no worktree, no question about one; work its lane in this session\./);
+  assert.match(w, /## Plugin users: one subagent per track in a worktree \(code tracks\) Only for a code track \(`\*\*Type\*\*` `dev`\)\. A non-dev track writes no code: no sub-agent, no worktree, no question about one; work its lane in this session\./);
   assert.match(flat(guide('implement')), /2\. \*\*Workspace \(dev tracks; a non-dev track needs no worktree\)\./);
   for (const n of ['implement', 'review', 'run']) assert.match(flat(command(n)), /Only for a code track \(`\*\*Type\*\*` `dev`\)/, `${n} carries the guide section`);
 });

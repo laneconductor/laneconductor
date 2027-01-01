@@ -48,15 +48,14 @@ Before any track is created (`newTrack`, `reportaBug`, `featureRequest`, or you 
 
 ## newTrack `[name] [description]`
 
-Do "Search first" above, and continue here only when it ends in "create". With the add-on, call `create_track` (it takes the same fields, including the merge mode and auto run
-markers). By hand, write the files exactly as it would:
+Do "Search first" above, and continue here only when it ends in "create". With the add-on, call `create_track` (same fields, merge mode and auto run included). By hand, write the files exactly as it would:
 
 1. **Number and author initials.** Take initials from `git config user.name` (first letter of each
-   word, at most 3, `XX` if unset: "Asaf Meller" -> `AM`, "John von Neumann" -> `JVN`). Find the
+   word, at most 3, `XX` if unset: "Asaf Meller" -> `AM`). Find the
    highest existing number by scanning every folder name under `conductor/tracks/`, ignoring any prefix (`10022-slug` and
    `AM-10022-slug` both give `10022`). The number is that plus one, never zero-padded (`AM-1`, `AM-10`; `1` for the first track).
    The id is `INITIALS-<n>` without the slug; the folder is `INITIALS-<n>-slug/`.
-2. **Create `conductor/tracks/INITIALS-<n>-slug/index.md` right away**, for fast feedback:
+2. **Create `conductor/tracks/INITIALS-<n>-slug/index.md` right away**:
    ```markdown
    # Track INITIALS-<n>: [name]
 
@@ -64,15 +63,16 @@ markers). By hand, write the files exactly as it would:
    **Lane Status**: queue
    **Progress**: 0%
    **Phase**: New
-   **Type**: [dev|marketing|sales|support|other]
+   **Type**: [dev|marketing|sales|support|product|strategy|partnerships|finance|legal|people|other]
    **Merge Mode**: direct
    **Auto Run**: no
    **Author**: INITIALS
    **Created By**: user@email.com
    **Summary**: [description]
    ```
-   `**Type**` defaults to `dev`; `**Merge Mode**` and `**Auto Run**` to `direct` and `no` (as create_track does). Write `pr` / `yes` only when the
-   user asks for it on this track ("this one needs a PR, auto-run it").
+   `**Type**` defaults to `dev`; `**Merge Mode**` and `**Auto Run**` to `direct` and `no`. Write `pr` / `yes` only when the
+   user asks for it on this track. A committed `finance`, `legal`, `people` or `partnerships`
+   track: say in one line that it goes where the code goes.
 3. **Non-dev types.** For `marketing`, `sales` or `support`, say which of the skills the Type works best with are installed. A skill is
    installed when it is in the session's skills list, in `claude plugin list`, or in `.claude/skills/` or `~/.claude/skills/`; an older
    name counts. For each one installed say "you have `<skill>` installed, use it before writing the content". Offer the missing ones:
@@ -108,7 +108,8 @@ in `history.md` instead. Use `⚠️` for something that needs a human and `ℹ�
 ## The `**Room**` marker
 
 Optional, read by `boardroom`: `**Room**: <room>`, one of Strategy, Product, Engineering, Marketing, Sales, Partnerships,
-Customers, Money and legal, People. Without it: dev is Engineering, marketing is Marketing, sales is Sales, support is Customers.
+Customers, Money and legal, People. Without it: dev is Engineering, support is Customers, finance and legal are Money and legal,
+and marketing, sales, product, strategy, partnerships and people are the room of that name.
 A track that a meeting opens gets it when its type does not already say the room.
 
 ## delete `[track-number]`

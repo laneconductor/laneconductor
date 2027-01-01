@@ -27,7 +27,7 @@ A step only the person can do: `waiting`, with `**Owner Action**`.
 - If a decision is the human's, ask in `conversation.md`, set `**Waiting for reply**: yes`, and stop.
 
 ## Plugin users: one subagent per track in a worktree (code tracks)
-Only for a code track (`**Type**` `dev`). A non-dev track (marketing, sales, support, other) writes no code: no sub-agent, no
+Only for a code track (`**Type**` `dev`). A non-dev track writes no code: no sub-agent, no
 worktree, no question about one; work its lane in this session.
 
 With the laneconductor-parallel add-on installed (Claude Code or Cowork, not chat), dispatch its `laneconductor-parallel:track-runner`
