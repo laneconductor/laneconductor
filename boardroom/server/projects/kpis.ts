@@ -44,7 +44,9 @@ function fromHeadings(text: string): Kpis | null {
   for (const part of text.split(/^(?=#{1,2}\s)/m)) {
     const heading = plain(/^#{1,2}\s+(.*)/.exec(part)?.[1] ?? '');
     const items = part.split(/^(?=###\s)/m).flatMap((section): Kpis['items'] => {
-      const [, title, rest] = /^###\s+(?:\d+[.)]\s+)?(.+?)\s+[—–]\s+(.+)$/m.exec(section) ?? [];
+      // The heading's line by itself: looking across lines of spaces can take very long.
+      const line = (/^###[ \t].*$/m.exec(section)?.[0] ?? '').slice(0, 2000).replace(/\s+/g, ' ');
+      const [, title, rest] = /^### (?:\d+[.)] )?(.+?) [—–] (.+)$/.exec(line) ?? [];
       const name = title === undefined ? null : known(plain(title));
       return name === null ? [] : [metric(name, known(plain(rest!)), known(plain(/^\*\*Now\*\*:(.*)$/im.exec(section)?.[1] ?? '')))];
     });

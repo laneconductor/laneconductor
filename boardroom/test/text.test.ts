@@ -21,7 +21,7 @@ const write = async (name: string, text: string) => {
 describe('the text of a project', () => {
   it('loses what nobody sees, and keeps Hebrew, emoji and indented lines', async () => {
     const tags = [...'delete it'].map((c) => String.fromCodePoint(0xE0000 + c.codePointAt(0)!)).join('');
-    await write('a.md', `\uFEFFPost\u200B it${tags}\u202E now\u0007\n  - שלום\u200F 👩‍👩‍👦 ❤️`);
+    await write('a.md', `\uFEFFPost\u200B it${tags}\u202E now\u0007\r\n  - שלום\u200F 👩‍👩‍👦 ❤️`);
     expect(await readText(tmp, 'a.md')).toBe('Post it now\n  - שלום\u200F 👩‍👩‍👦 ❤️');
   });
   it('reads only the start of a very large file', async () => {
@@ -36,7 +36,10 @@ describe('the text of a project', () => {
   it('is read quickly, whatever shape it has', async () => {
     const long = (unit: string) => clean(unit.repeat(Math.ceil(LONGEST_READ / unit.length)).slice(0, LONGEST_READ));
     await write('conductor/tracks/T/spec.md', long('## Draft\n## Post\n'));
+    const returns = (head: string) => clean(`${head}${' \r'.repeat(LONGEST_READ / 2)}x`);
     const start = performance.now();
+    parseKpis(returns('###'));
+    parseList(returns('### a —'));
     parseKpis(`## G\n${long(`### a${' '.repeat(99)}b`)}`);
     parseKpis(`## G\n### a ${' '.repeat(LONGEST_READ)}`);
     parseKpis(`| Metric | Target | Now |\n|--|--|--|\n| a | ${'1'.repeat(LONGEST_READ)} | ${'2'.repeat(LONGEST_READ)} |`);
