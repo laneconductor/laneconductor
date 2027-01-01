@@ -4,7 +4,9 @@ See how a business is doing, and decide what happens next. LaneConductor track f
 
 Today it is one page with a switch between your projects. Its front is an office: above it the one thing to do next, on each
 room how much there needs you, and the people in those rooms move. Push a room to go in: a meeting, what to do there and why,
-and its tracks. Under the office are the whiteboard (the board's list), the calendar, the score, the meetings and the files.
+and its board on the wall: a column for each lane of the project, a note for each track with its next step, the backlog folded,
+and what is done. Move a note, by dragging it or with its Move button, and the page gives the command for Claude; the note moves
+when the track's file has changed. Under the office are the whiteboard (the board's list), the calendar, the score, the meetings and the files.
 The score board shows the metrics and
 targets of the current goal from the project's `conductor/kpis.md` (a table, or a heading for each metric), and where they stand, from a "Now" column
 (`27% on 2026-12-31, before 20% on 2026-12-12`) or a line `**Now**: ...`. You type in new numbers, copy a text for Claude, and Claude writes them there. Under Meetings is
@@ -14,8 +16,8 @@ page helps you start one with a single number. You can call a board
 meeting, or meet in one room: Claude plays the experts, asks you questions and proposes decisions. The app only reads
 your projects. What you approve in a meeting stays in sight beside the talk, and one button copies it as a request for Claude. Paste it
 in Claude: it writes the decisions into the tracks, with a short mark beside each, and the page finds the marks and shows the track by
-itself. The page looks every 3 seconds whether the project's files changed, and reads them again when they are quiet. "Plan in Claude"
-and "Run in Claude" on a track open a terminal with Claude in the project and LaneConductor's plan or implement command typed in. Press
+itself. The page looks every 3 seconds whether the project's files changed, and reads them again when they are quiet. "Open in Claude"
+on a note (in the backlog: "Plan in Claude" and "Run in Claude") opens a terminal with Claude in the project and LaneConductor's command typed in. Press
 Enter to start it, then watch, answer and allow things there; the Boardroom takes no part in it. "Copy" copies the command instead, for
 when the link does nothing (Claude's command line sets it up the first time you use it). All of this needs the `laneconductor` plugin in Claude.
 It all runs on your own computer; a meeting sends the project's goal, open tracks, earlier decisions and LaneConductor files to
