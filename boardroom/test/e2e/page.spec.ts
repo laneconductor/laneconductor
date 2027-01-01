@@ -967,3 +967,15 @@ test('TC-28: the board on a phone and in the dark', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1600);
 });
+
+test('TC-30: a track of each new type stands in its room, with its type on the note', async ({ page }) => {
+  const rooms = [['product', 'Product'], ['strategy', 'Strategy'], ['partnerships', 'Partnerships'], ['finance', 'Money and legal'], ['legal', 'Money and legal'], ['people', 'People']] as const;
+  for (const [at, [type]] of rooms.entries()) await addTrack(40 + at, { Type: type, Lane: 'plan', 'Lane Status': 'queue' });
+  await page.goto(address);
+  for (const [at, [type, room]] of rooms.entries()) {
+    await enter(page, room);
+    const note = page.getByRole('region', { name: `Tracks in ${room}` }).locator(`[data-note="${40 + at}"]`);
+    await expect(note).toContainText(type);
+    await back(page);
+  }
+});
