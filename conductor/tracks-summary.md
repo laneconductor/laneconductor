@@ -293,5 +293,5 @@ Generated: 2027-01-01T22:52:50Z
 | AM-10174 | Boardroom: For LaneConductor: dates and more boardroom commands | plan | waiting | 0% | New | 10173 | af542d170486 |
 | AM-10175 | Boardroom: The board's list leads what to do next | review | queue | 100% | App side built | - | 49c1d4e6d78c |
 | AM-10176 | Boardroom online 1: read a project from GitHub, with a public demo | plan | success | 0% | Planned: the browser reads GitHub, the conversation is in Claude | - | f0985c57862b |
-| AM-10177 | Boardroom online 2: sign in with GitHub and deploy to a laneconductor.com subdomain | plan | queue | 0% | New | 10176 | 9da580144ff4 |
+| AM-10177 | Boardroom online 2: sign in with GitHub and deploy to a laneconductor.com subdomain | plan | success | 0% | Planned: GitHub App, one function for the token, waiting changes | 10176 | 99acfe16e2e7 |
 | AM-10178 | Text in project files never widens what Claude may do | plan | queue | 0% | New | - | 0fcba9dafdc9 |

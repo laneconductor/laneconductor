@@ -1,9 +1,9 @@
 # Track AM-10177: Boardroom online 2: sign in with GitHub and deploy to a laneconductor.com subdomain
 
 **Lane**: plan
-**Lane Status**: queue
+**Lane Status**: success
 **Progress**: 0%
-**Phase**: New
+**Phase**: Planned: GitHub App, one function for the token, waiting changes
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct

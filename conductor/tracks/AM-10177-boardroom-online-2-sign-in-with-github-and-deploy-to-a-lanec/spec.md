@@ -1,33 +1,67 @@
-# Spec: Boardroom online 2: sign in with GitHub and deploy to a laneconductor.com subdomain
+# Spec: Boardroom online 2: sign in with GitHub and read private repositories
 
 ## Problem Statement
 
-The owner wants to open the Boardroom from anywhere, also from a phone: a website on a subdomain of laneconductor.com, signing in with GitHub and reading the owner's own repositories, private ones too (asked 2027-01-01).
+The owner wants to open the Boardroom from anywhere, also from a phone, and see their own repositories, private ones too
+(asked 2027-01-01). Builds on AM-10176: the hosted page that reads GitHub in the browser and hands conversations to
+Claude.
 
-Direction: a GitHub App with read-only contents on chosen repositories, not a classic OAuth app, whose private-repository scope also allows writing. A small server is needed for the sign-in. The old cloud API of this project was switched off because automated traffic ran up costs, so nothing costly may run before a sign-in.
+## Decisions (2027-01-01)
 
-To settle in planning: which subdomain; hosting (the site is on Firebase); who may sign in; how one person's data is kept from another's; what is stored; what it costs. The owner registers the GitHub App, sets up the domain, keeps the secrets and approves every deploy.
+- **A GitHub App**, not a classic OAuth app, whose private-repository scope also allows writing. Permissions: Contents
+  read and Metadata read, nothing else. Google sign-in through Firebase is not enough: it gives no access to
+  repositories.
+- **The only server code is the token exchange.** GitHub requires the client secret for it. The browser then reads
+  GitHub itself, so no repository content passes through us and there is nothing to separate between people.
+- **Nothing is stored on a server.** The access token (8 hours) stays in the browser tab. The refresh token is dropped:
+  it works only once, so two devices would knock each other out. After 8 hours the person signs in again.
+- **Waiting changes are found from branches**, which needs no more permissions than Contents read.
 
-Related: AM-10121 (a connector that lets chat and the phone app write tracks through GitHub) shares the GitHub access and the sign-in. It is not needed for this.
+## Requirements
 
-Moved here from REQ-6 of AM-10164.
+- REQ-1: "Sign in with GitHub" and "Sign out". After signing in, the person chooses among the repositories the app was
+  installed on.
+- REQ-2: One function at the exact path `/api/token` exchanges the code, with `state` and PKCE. It returns the access
+  token only and logs neither code nor token. The client secret is in Secret Manager, never in the repository.
+- REQ-3: Only listed GitHub accounts may sign in (at first the owner's). The function checks this and revokes the token
+  of anyone else.
+- REQ-4: Private files are read in batches from the browser. Sign-out removes the token and every cached file.
+- REQ-5: A room, and the front page, show changes waiting to be merged: branches whose `conductor/` files differ from
+  the default branch, with a link to GitHub's compare page. At most 20 branches are checked, and the page says when
+  there are more.
+- REQ-6: Nothing costly runs before a sign-in: no database, no rewrite of other paths to the function, few instances,
+  none kept warm. Visiting or crawling the site wakes no function. (The old cloud API was switched off because
+  automated traffic ran up costs.)
+- REQ-7: The content security policy lets the page talk only to itself, `api.github.com` and
+  `raw.githubusercontent.com`.
+- REQ-8: Its own functions codebase and a deploy scoped to this site and function. It deploys neither the old cloud API
+  nor the other sites. The owner approves every deploy.
 
-## The need
+## The owner's steps
 
-(To be filled in.)
+Register the GitHub App, put its client secret in Secret Manager, set a budget alert, install the app on the chosen
+repositories, approve each deploy. Claude does not handle the secret.
 
-## Who it is for
+## Open, for the owner
 
-(To be filled in.)
-
-## Wanted outcome
-
-(To be filled in.)
-
-## Acceptance criteria
-
-(To be filled in.)
+- **Who may sign in.** A private GitHub App can be installed only on the account that owns it, so it would reach one
+  account's repositories. Recommended: a public app, with the sign-in list holding only the owner at first.
 
 ## Out of scope
 
-(To be filled in.)
+Writing to repositories from the app. Meetings inside the online app. Teams and shared settings. AM-10121 (writing tracks
+from the normal chat through GitHub) shares this sign-in but is not needed here.
+
+## Risks
+
+- The token is in the browser, so a script injected into the page could read it: read-only, chosen repositories only,
+  gone after 8 hours; no HTML from repositories and a strict policy (REQ-7).
+- A merged branch whose files changed again later on the default branch can still show as waiting.
+- This adds a function after the cloud API was decommissioned: `conductor/deployment-stack.md` has to say so.
+
+## Acceptance criteria
+
+- [ ] From a phone, the owner signs in and sees a private repository's rooms and boards
+- [ ] An account that is not listed cannot sign in
+- [ ] Work done in a Claude session shows as waiting to be merged, and on the board after merging
+- [ ] Signing out leaves no repository content in the browser
