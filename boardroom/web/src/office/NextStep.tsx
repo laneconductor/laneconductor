@@ -33,7 +33,7 @@ function Ready({ title, text, note }: ReadyText) {
       <h3 className="font-bold" dir="auto">{title}</h3>
       {text !== null && <p className="max-h-60 w-full overflow-y-auto whitespace-pre-wrap break-words" tabIndex={0} role="region" aria-label={title} dir="auto">{text}</p>}
       {note && <p className="text-ink/80" dir="auto">{note}</p>}
-      {text !== null && <Copy text={text} label="Copy this text" done="Copied" name={`Copy the text ${title}`} />}
+      {text !== null && <Copy isShown asIs text={text} label="Copy this text" done="Copied" name={`Copy the text ${title}`} />}
     </li>
   );
 }

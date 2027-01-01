@@ -285,6 +285,18 @@ describe('the start command', () => {
     await stop(app);
   });
 
+  it.runIf(process.platform === 'linux')('without a private folder of the system, the lock is beside the settings', async () => {
+    const dir = path.join(tmp, 'own');
+    await fs.mkdir(dir, { recursive: true });
+    const env = { ...await config('own/config'), XDG_RUNTIME_DIR: '' };
+    const one = await start(['--no-open'], env);
+    await one.until(ADDRESS);
+    expect((await fs.readdir(dir)).filter((name) => name.endsWith('.sock'))).toHaveLength(1);
+    const two = await start(['--no-open'], env);
+    await two.until(/already running/);
+    await stop(one);
+  });
+
   it('does not run twice on one settings file, and starts again after a crash', async () => {
     const env = await config('only');
     const one = await start(['--no-open'], env);

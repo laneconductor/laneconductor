@@ -10,7 +10,9 @@ import { ConfigError } from './config.ts';
 export async function beTheOnlyOne(settings: string): Promise<void> {
   const id = `lc-boardroom-${createHash('sha256').update(path.resolve(settings)).digest('hex').slice(0, 16)}`;
   const isWindows = process.platform === 'win32';
-  const name = isWindows ? `\\\\.\\pipe\\${id}` : path.join(process.env.XDG_RUNTIME_DIR || os.tmpdir(), `${id}.sock`);
+  // A folder that others of the computer cannot write into. On a Mac the temporary folder is one; elsewhere it is shared.
+  const own = process.env.XDG_RUNTIME_DIR || (process.platform === 'darwin' ? os.tmpdir() : path.dirname(settings));
+  const name = isWindows ? `\\\\.\\pipe\\${id}` : path.join(own, `${id}.sock`);
   const hold = () => new Promise<boolean>((resolve, reject) => {
     const lock = net.createServer((socket) => socket.destroy());
     lock.once('error', (e: NodeJS.ErrnoException) => { if (e.code === 'EADDRINUSE') resolve(false); else reject(e); });
