@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { agreedList, FINISH, markOf, replacedIn, stillWritten, type Decision, type DeskAnswer, type FilesAnswer, type ProjectsAnswer, type StampAnswer } from '../shared/api.ts';
 import { loadConfig } from '../server/config.ts';
 import type { Meeting } from '../shared/api.ts';
@@ -40,6 +40,11 @@ beforeEach(async () => {
   // One that must never reach Claude.
   process.env.PLANTED_API_KEY = 'x';
 });
+// The folder a meeting runs in is made once and removed when the app ends, which a test worker never does.
+const realRuntime = process.env.XDG_RUNTIME_DIR;
+const runtime = await fs.mkdtemp(path.join(os.tmpdir(), 'boardroom-runtime-'));
+process.env.XDG_RUNTIME_DIR = runtime;
+afterAll(async () => { process.env.XDG_RUNTIME_DIR = realRuntime; await fs.rm(runtime, { recursive: true, force: true }); });
 afterEach(async () => { process.env.HOME = realHome; delete process.env.PLANTED_API_KEY; vi.restoreAllMocks(); await fs.rm(tmp, { recursive: true, force: true }); });
 
 async function open(ask: AskClaude = claudeCommand({ command: fakeClaude })) {

@@ -37,7 +37,7 @@ describe('what is copied for Claude', () => {
   });
 
   it.each([
-    ['see @~/notes', 'see ＠~/notes'], ['@dir/notes', '＠dir/notes'], ['(@.notes)', '(＠.notes)'], ['"@my.txt"', '"＠my.txt"'], ["@'two words'", "＠'two words'"],
+    ['see @~/notes', 'see ＠~/notes'], ['@dir/notes', '＠dir/notes'], ['in @dir/ now', 'in ＠dir/ now'], ['(@.notes)', '(＠.notes)'], ['"@my.txt"', '"＠my.txt"'], ["@'two words'", "＠'two words'"],
   ])('goes as plain text: %s', (given, plain) => expect(forPasting(given)).toBe(plain));
 
   it.each(['reply to @sam.', 'ann@example.com', 'a +ann@mail.example.co', '**Dates**: 2026-12-31 @ noon'])('a name or an address stays: %s', (text) => expect(forPasting(text)).toBe(text));

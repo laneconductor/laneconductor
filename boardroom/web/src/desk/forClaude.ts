@@ -41,7 +41,7 @@ export const onOneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 export const quoted = (text: string) => onOneLine(text).replaceAll('"', "'");
 
 /** Copied text goes to Claude as plain text, as a meeting's does. A name like @sam and a mail address stay as they are. */
-export const forPasting = (text: string) => text.replace(/(?<![\p{L}\p{N}_.+-])@(?=["'`~./\\]|[^\s"'`]*[/\\.][\p{L}\p{N}_])/gu, '＠');
+export const forPasting = (text: string) => text.replace(/(?<![\p{L}\p{N}_.+-])@(?=["'`~./\\]|[^\s"'`]*(?:[/\\]|\.[\p{L}\p{N}_]))/gu, '＠');
 
 /** At the start of a line. */
 export const at = (place: Place) => place.file ? `conductor/${place.file}` : `Track ${place.track}`;
