@@ -48,9 +48,11 @@
 ## Phase 5: Put it online, without sign-in
 
 **Problem**: The demo is public only once it is hosted.
-**Solution**: Static files on their own hosting site. No function, so nothing can run up costs.
+**Solution**: Static files on the existing `laneconductor-app` site, which `app.laneconductor.com` already points to. No
+function, so nothing can run up costs.
 
-- [ ] The owner chooses the subdomain and adds the DNS record
-- [ ] Own Firebase Hosting site with a strict content security policy and `https` only
-- [ ] A deploy command scoped to this site; deploy after the owner's yes
+- [ ] Point the `app` hosting target at the Boardroom: its folder, a strict content security policy, none of the old
+      rewrites to a function
+- [ ] Remove the old dashboard's deploy step from `scripts/deploy.sh`
+- [ ] A deploy command scoped to this site; deploy after the owner's yes; check the custom domain answers
 - [ ] Update `conductor/deployment-stack.md` and `boardroom/README.md`

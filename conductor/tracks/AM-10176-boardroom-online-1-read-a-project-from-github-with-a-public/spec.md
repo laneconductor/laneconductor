@@ -13,6 +13,9 @@ a public demo. No login. Sign-in and private repositories are AM-10177.
 - **The conversation happens in Claude** (owner). The online app has the screens and buttons. It has no chat and no API
   key. A button opens Claude with a ready message; the person reads it and sends it. The local app keeps its own
   meetings.
+- **The address is `app.laneconductor.com`** (owner: whatever is easiest to set up). Its CNAME already points to the
+  Firebase site `laneconductor-app`, which serves nothing today ("Site Not Found", observed 2027-01-01). The Boardroom
+  takes that site over from the old dashboard.
 - **The browser reads GitHub itself.** No server takes part, so a visit costs nothing and no repository content passes
   through us. Observed by request on 2027-01-01, not documented by GitHub: `api.github.com` (also with an
   `Authorization` header) and `raw.githubusercontent.com` allow requests from other pages.
@@ -48,23 +51,23 @@ every project and goes stale).
 Sign-in, private repositories, the list of changes waiting to be merged (AM-10177). Writing to a repository from the app.
 The local app's desk: meetings, decisions to approve, the owner's profile, adding and removing projects.
 
-## Open, for the owner
+## Open
 
-1. **Subdomain** (needed in Phase 5). `app.laneconductor.com` already serves the old dashboard. Recommended:
-   `boardroom.laneconductor.com` (no record exists for it today).
-2. **Claude link** (Phase 0). Not documented: whether the plugin's commands work in a cloud session, whether the link
-   sends or only fills the message, how long it may be, and which branch changes land on. Anthropic's docs say a plugin
-   added on claude.ai is available in cloud sessions, and plugins installed on a computer are not.
+**Claude link** (Phase 0). Not documented: whether the plugin's commands work in a cloud session, whether the link sends
+or only fills the message, how long it may be, and which branch changes land on. Anthropic's docs say a plugin added on
+claude.ai is available in cloud sessions, and plugins installed on a computer are not.
 
 ## Risks
 
 - A stranger's public repository is data we did not write: it is shown as text only, never as HTML or as a live link of
   another scheme than `https`.
 - A large project means many small file downloads on the first visit (this repository has over 300 tracks).
+- `scripts/deploy.sh prod` deploys the old dashboard to the same site, so it would replace the Boardroom until that step
+  is removed.
 
 ## Acceptance criteria
 
-- [ ] On a phone, the public site shows the demo office, its rooms and a board
+- [ ] On a phone, `app.laneconductor.com` shows the demo office, its rooms and a board
 - [ ] Typing a public repository shows its tracks in the same rooms and lanes as the local app
 - [ ] A room's button opens Claude with the repository chosen and the message ready to send
 - [ ] The local app is unchanged
