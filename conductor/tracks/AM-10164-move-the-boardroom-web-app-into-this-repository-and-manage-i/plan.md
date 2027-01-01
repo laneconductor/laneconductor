@@ -9,7 +9,7 @@
 - [x] Copy the app into `boardroom/`, on a branch (REQ-1)
 - [x] Carry its tracks into this project (REQ-3)
 - [x] Run it from here with the owner's settings
-- [ ] Merge to main and push
+- [x] Merge to main and push
 
 ## Phase 3: Retire the old repository
 - [ ] Point the owner's settings at this repository only

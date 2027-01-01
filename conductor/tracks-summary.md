@@ -280,7 +280,7 @@ Generated: 2027-01-01T21:38:05Z
 | AM-10161 | Boardroom in the plugin: a meeting command the Boardroom app builds on, and files for the business … | done | success | 100% | Merged to main and released | - | ea7214ce364b |
 | AM-10162 | Boardroom follow-ups: ignore all six area files, shorter chat turns, a steadier live check | backlog | queue | 0% | New | - | cd35684777fc |
 | AM-10163 | Boardroom file, track dates, and boardroom init, write and practice; comment moves a track on | done | success | 100% | Merged to main without a separate review, at the owner's request | - | 48865a238aee |
-| AM-10164 | Move the Boardroom web app into this repository and manage it here | implement | waiting | 70% | Moved and checked on a branch; not merged | - | efa543714352 |
+| AM-10164 | Move the Boardroom web app into this repository and manage it here | implement | waiting | 85% | The app is on main; retiring the old repository is left | - | 27b7adbbb444 |
 | AM-10165 | Boardroom: Walking skeleton | review | queue | 100% | Review findings fixed; to be reviewed again | - | 9ee0f9e6cd43 |
 | AM-10166 | Boardroom: Agree the format of the weekly numbers file | implement | queue | 55% | Score built | - | 82c775e81357 |
 | AM-10167 | Boardroom: Rooms with real numbers | implement | waiting | 75% | Phase 3, the living office, is built on branch track-10167 and not merged; Phas… | - | 2ce032a53053 |
