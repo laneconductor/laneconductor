@@ -2,10 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light dark; --ink: 30 43 58; --ground: 237 240 243; --card: 255 255 255; }
+:root { color-scheme: light dark; --ink: 30 43 58; --ground: 237 240 243; --card: 255 255 255; --cork: 198 156 109; --wood: 122 86 54; --paper: 255 250 236; }
 @media (prefers-color-scheme: dark) {
-  :root { --ink: 232 237 242; --ground: 15 23 32; --card: 30 43 58; }
+  :root { --ink: 232 237 242; --ground: 15 23 32; --card: 30 43 58; --cork: 78 59 42; --wood: 48 34 22; --paper: 43 53 68; }
 }
+
+/* The board on a room's wall: cork in a wooden frame, with a track on each pinned note. */
+.wall { background-color: rgb(var(--cork)); background-image: radial-gradient(rgb(0 0 0 / .1) 1px, transparent 1.6px), radial-gradient(rgb(255 255 255 / .12) 1px, transparent 1.6px); background-size: 11px 11px, 17px 17px; border: 10px solid rgb(var(--wood)); border-radius: 20px; }
+.wall-part { border: 2px dashed transparent; }
+.wall-part + .wall-part { border-left-color: rgb(0 0 0 / .14); }
+.wall-part[data-takes] { border-color: #FFB81C; background-color: rgb(255 184 28 / .22); }
+.note, .note-label { background-color: rgb(var(--paper)); color: rgb(var(--ink)); box-shadow: 0 2px 5px rgb(0 0 0 / .3); }
+.note { rotate: -.5deg; }
+.note:nth-child(even) { rotate: .6deg; }
+.note-waiting { background-color: #FFB81C; color: #1E2B3A; }
+.note-lifted { scale: 1.04; box-shadow: 0 14px 24px rgb(0 0 0 / .4); }
+.pin { position: absolute; top: -5px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #C63D33; box-shadow: 0 2px 2px rgb(0 0 0 / .45); }
 
 @media (prefers-reduced-motion: no-preference) {
   .next-arrow { animation: next-arrow 1.1s ease-in-out infinite alternate; }

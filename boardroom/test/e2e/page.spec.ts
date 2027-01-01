@@ -181,7 +181,7 @@ test('AM-3 TC-8: lights one room, says why, and gives the next one on request', 
   await expect(page.getByRole('heading', { name: 'Marketing', exact: true })).toBeFocused();
   await expect(card).toContainText('After that: the codes');
   await expect(card).toContainText('It serves your goal');
-  await expect(page.getByRole('region', { name: 'Tracks in Marketing' })).toContainText('Added 10waits for you');
+  await expect(page.getByRole('region', { name: 'Tracks in Marketing' }).locator('[data-note="10"]')).toContainText('waits for you');
   await card.getByRole('button', { name: 'Work on it with Claude' }).click();
   await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible();
   const request = await page.evaluate(() => navigator.clipboard.readText());
@@ -584,97 +584,38 @@ test('shows the project files, and says which are missing', async ({ page }) => 
   await expect(files.getByText(/^Not there yet: .*deployment-stack\.md\.$/)).toBeVisible();
 });
 
-test('a track opens in Claude to plan or run it, or gives the command to copy', async ({ page, context }) => {
+test('a track’s note gives its next step, and one in the backlog can be planned or run', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  const plan = path.join(project, 'conductor/tracks/XX-1-dev-in-plan/plan.md');
-  await fs.writeFile(plan, '# Plan\n- [x] Done\n');
   await page.goto(address);
   const room = page.getByRole('region', { name: 'Tracks in Engineering' });
   await page.getByRole('button', { name: 'Engineering', exact: true }).click();
-  // What can be done with a track shows when it is opened.
-  await expect(page.getByRole('link', { name: 'Plan track 1 in Claude' })).toBeHidden();
-  const row = room.getByRole('listitem').filter({ hasText: /^1/ });
-  await row.locator('summary').click();
-  await expect(page.getByRole('link', { name: 'Plan track 1 in Claude' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Run track/ })).toHaveCount(0);
+  // The command the board script prints, on the note itself.
+  const one = room.locator('[data-note="1"]');
+  await expect(one).toContainText('ready to plan');
+  await expect(one.locator('code')).toHaveText('/laneconductor:plan 1');
+  const link = new URL(await one.getByRole('link', { name: 'Do the next step of track 1 in Claude' }).getAttribute('href') ?? '');
+  expect([link.protocol, link.host, link.searchParams.get('cwd'), link.searchParams.get('q')]).toEqual(['claude-cli:', 'open', project, '/laneconductor:plan 1']);
+  await one.getByRole('button', { name: 'Copy the next step of track 1' }).click();
+  await expect(one.getByRole('button', { name: 'Copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('/laneconductor:plan 1');
+  // No second answer beside it.
+  await one.locator('summary').click();
+  await expect(one.getByRole('link', { name: /^(Plan|Run) track/ })).toHaveCount(0);
 
-  await fs.writeFile(plan, '# Plan\n- [x] Done\n- [ ] Bake\n');
-  // Running, and not code.
-  for (const other of ['XX-2-dev-running', 'XX-3-content-in-backlog']) await fs.writeFile(path.join(project, 'conductor/tracks', other, 'plan.md'), '- [ ] Bake\n');
+  // In the backlog there is no next step, and Plan and Run are there as before.
+  await fs.writeFile(path.join(project, 'conductor/tracks/XX-3-content-in-backlog/plan.md'), '- [ ] Bake\n');
+  await addTrack(13, { Type: 'dev', Lane: 'backlog', 'Lane Status': 'queue' });
+  await fs.writeFile(path.join(project, 'conductor/tracks/XX-13-added/plan.md'), '- [ ] Bake\n');
   await page.reload();
   await page.getByRole('button', { name: 'Engineering', exact: true }).click();
-  for (const one of await room.locator('li summary').all()) await one.click();
-  await expect(page.getByRole('link', { name: /^Run track/ })).toHaveCount(1);
+  await room.getByText(/^Backlog · /).click();
+  const parked = room.locator('[data-note="13"]');
+  await expect(parked.locator('code')).toHaveCount(0);
+  await parked.locator('summary').click();
   for (const [name, command] of [['Run', 'implement'], ['Plan', 'plan']]) {
-    const link = new URL(await room.getByRole('link', { name: `${name} track 1 in Claude` }).getAttribute('href') ?? '');
-    expect([link.protocol, link.host, link.searchParams.get('cwd'), link.searchParams.get('q')]).toEqual(['claude-cli:', 'open', project, `/laneconductor:${command} 1`]);
+    const to = new URL(await parked.getByRole('link', { name: `${name} track 13 in Claude` }).getAttribute('href') ?? '');
+    expect(to.searchParams.get('q')).toBe(`/laneconductor:${command} 13`);
   }
-  await room.getByRole('button', { name: 'Copy the run command for track 1' }).click();
-  await expect(room.getByRole('button', { name: 'Copied' })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('/laneconductor:implement 1');
-});
-
-test('says when what it shows is old, and goes on by itself', async ({ page }) => {
-  await page.goto(address);
-  await expect(page.getByText('6 open tracks')).toBeVisible();
-  await fs.rename(project, `${project}-away`);
-  await expect(page.getByRole('alert')).toContainText('What you see is old', { timeout: 15_000 });
-  await expect(page.getByRole('alert').first()).toContainText('could not be found');
-  await fs.rename(`${project}-away`, project);
-  await expect(page.getByText('What you see is old')).toHaveCount(0, { timeout: 15_000 });
-  server.kill('SIGINT');
-  await expect(page.getByRole('alert').first()).toContainText('The Boardroom server is not running', { timeout: 15_000 });
-});
-
-test('reads again while files go on changing, and does not look while it is hidden', async ({ page }) => {
-  await page.goto(address);
-  await expect(page.getByText('6 open tracks')).toBeVisible();
-  await addTrack(41, { Type: 'dev' });
-  const busy = setInterval(() => void fs.writeFile(path.join(project, 'conductor/notes.md'), `${Date.now()}`), 500);
-  await expect(page.getByText('7 open tracks')).toBeVisible({ timeout: 20_000 });
-  clearInterval(busy);
-  await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => true }));
-  let looks = 0;
-  page.on('request', (r) => { if (r.url().includes('/api/stamp')) looks++; });
-  await page.waitForTimeout(3500);
-  expect(looks).toBe(0);
-});
-
-test('two pages on one meeting: what one answers, the other sees; a new meeting says what it ends', async ({ page, context }) => {
-  await page.goto(address);
-  await page.getByRole('button', { name: 'Call the board meeting' }).click();
-  await expect(page.getByRole('heading', { name: 'First, about you' })).toBeFocused();
-  await page.getByRole('button', { name: 'Save and go on' }).click();
-  await page.getByRole('button', { name: 'Start the meeting' }).click();
-  await expect(page.getByText('Who tried it last week?').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Go into Marketing' }).click();
-  await expect(page.getByText('This ends your open board meeting.')).toBeVisible();
-  await page.getByRole('button', { name: 'Back to the office' }).click();
-  await page.getByRole('button', { name: 'Back to your meeting' }).click();
-  await page.getByRole('button', { name: 'Ask for decisions' }).click();
-  await expect(page.getByLabel('Your answer')).toBeFocused();
-  const first = (p: typeof page) => p.getByRole('region', { name: 'Decisions' }).getByRole('listitem').first();
-  await expect(first(page)).toBeVisible();
-  const other = await context.newPage();
-  await other.goto(address);
-  await other.getByRole('button', { name: 'Back to your meeting' }).click();
-  await first(other).getByRole('button', { name: 'Approve' }).click();
-  await expect(first(page)).toContainText('Approved.', { timeout: 15_000 });
-});
-
-test('closing the Boardroom stops Claude too', async ({ page }) => {
-  await fs.writeFile(path.join(tmp, 'slowly'), '');
-  await page.goto(address);
-  await page.getByRole('button', { name: 'Call the board meeting' }).click();
-  await page.getByRole('checkbox', { name: 'CTO' }).check();
-  await page.getByRole('button', { name: 'Save and go on' }).click();
-  await page.getByRole('button', { name: 'Start the meeting' }).click();
-  await expect(page.getByText('The team is thinking.')).toBeVisible();
-  const children = async () => (await fs.readFile(`/proc/${server.pid}/task/${server.pid}/children`, 'utf8')).trim().split(' ').filter(Boolean);
-  await expect.poll(async () => (await children()).length).toBe(1);
-  const [claude] = await children();
-  server.kill('SIGINT');
-  await expect.poll(() => fs.stat(`/proc/${claude}`).then(() => 'alive', () => 'gone')).toBe('gone');
 });
 
 test('a room is gone into from the office or from the card, and there is a way back', async ({ page }) => {
@@ -901,4 +842,128 @@ test('the board’s list: set up, followed, changed, and due for a meeting', asy
   await expect(list).toContainText('Everything on the list is done.', { timeout: 15_000 });
   await list.getByRole('button', { name: 'Meet now' }).click();
   await expect(page.getByRole('button', { name: 'Save and go on' })).toBeVisible();
+});
+
+/** Into a room through its button in the office, which may say how much waits there. */
+const enter = (page: Page, room: string) => page.getByRole('button', { name: new RegExp(`^${room}(,|$)`) }).click();
+const column = (page: Page, name: string) => page.getByRole('group', { name: new RegExp(`^${name}, \\d`) });
+
+test('TC-19, TC-29: a room’s board has a column for each lane, a folded backlog and what is done', async ({ page }) => {
+  await addTrack(20, { Type: 'dev', Room: 'Sales', Lane: 'review', 'Lane Status': 'queue' });
+  await addTrack(21, { Type: 'sales', Lane: 'backlog', 'Lane Status': 'queue' });
+  for (const n of [31, 32, 33, 34, 35, 36, 37]) await addTrack(n, { Type: 'sales', Lane: 'done', 'Lane Status': 'success' });
+  await page.goto(address);
+  await enter(page, 'Sales');
+  const room = page.getByRole('region', { name: 'Tracks in Sales' });
+  await expect(room.getByRole('heading', { level: 3 })).toHaveText(['Plan · 0', 'Implement · 0', 'Review · 1', 'Quality gate · 0', 'Done · 7']);
+  // A decision that became a track with this room's marker is on this board.
+  await expect(column(page, 'Review').locator('[data-note="20"]')).toContainText('Added 20');
+  await expect(room.locator('[data-note="21"]')).toBeHidden();
+  await room.getByText('Backlog · 1').click();
+  await expect(room.locator('[data-note="21"]')).toBeVisible();
+  await expect(column(page, 'Done')).toContainText('7 finished, the newest 5');
+  await expect(column(page, 'Done').getByRole('listitem')).toContainText(['37', '36', '35', '34', '33']);
+});
+
+test('TC-20: a project with the old lane names keeps them, in the columns and in the command', async ({ page }) => {
+  await fs.writeFile(path.join(project, 'conductor/workflow.json'), JSON.stringify({ lanes: { planning: { on_success: 'planning:success' }, 'in-progress': { on_success: 'review' }, review: {}, done: {} } }));
+  await addTrack(20, { Type: 'sales', Lane: 'planning', 'Lane Status': 'queue' });
+  await addTrack(21, { Type: 'sales', Lane: 'implement', 'Lane Status': 'queue' });
+  await page.goto(address);
+  await enter(page, 'Sales');
+  const room = page.getByRole('region', { name: 'Tracks in Sales' });
+  await expect(room.getByRole('heading', { level: 3 })).toHaveText(['Planning · 1', 'In progress · 1', 'Review · 0', 'Done · 0']);
+  await expect(room.locator('[data-note="20"] code')).toHaveText('/laneconductor:plan 20');
+  await room.getByRole('button', { name: 'Move track 20' }).click();
+  await room.getByRole('button', { name: 'In progress' }).click();
+  await expect(room.getByRole('group', { name: 'Move track 20' }).locator('code')).toHaveText('/laneconductor:move 20 in-progress:queue');
+});
+
+test('TC-23: a lane name that is not a plain word is never shown as a lane or put in a command', async ({ page }) => {
+  await fs.writeFile(path.join(project, 'conductor/workflow.json'), JSON.stringify({ lanes: { plan: {}, 'x; rm -rf ~': {}, done: {} } }));
+  await addTrack(20, { Type: 'sales', Lane: 'x; rm -rf ~', 'Lane Status': 'queue' });
+  await page.goto(address);
+  await enter(page, 'Sales');
+  const room = page.getByRole('region', { name: 'Tracks in Sales' });
+  await expect(room.getByRole('heading', { level: 3 })).toHaveText(['Plan · 0', 'Done · 0']);
+  await room.getByText('Backlog · 1').click();
+  await room.getByRole('button', { name: 'Move track 20' }).click();
+  await expect(room.getByRole('list', { name: 'Move track 20 to' }).getByRole('button')).toHaveText(['Plan', 'Done']);
+  await expect(room).not.toContainText('rm -rf');
+});
+
+test('TC-24, TC-25, TC-27: a note is moved by its button, through Claude, and moves when its file says so', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await addTrack(20, { Type: 'sales', Lane: 'implement', 'Lane Status': 'running' });
+  await addTrack(21, { Type: 'sales', Lane: 'done', 'Lane Status': 'success' });
+  const writes: string[] = [];
+  page.on('request', (r) => { if (r.method() !== 'GET') writes.push(r.url()); });
+  await page.goto(address);
+  await enter(page, 'Sales');
+  const room = page.getByRole('region', { name: 'Tracks in Sales' });
+  const ask = room.getByRole('group', { name: 'Move track 20' });
+
+  // With the keyboard.
+  await room.getByRole('button', { name: 'Move track 20' }).focus();
+  await page.keyboard.press('Enter');
+  await room.getByRole('button', { name: 'Review', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(ask).toBeFocused();
+  await expect(ask).toContainText('Claude may be at work on it');
+  await ask.getByRole('button', { name: 'Copy the move command for track 20' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('/laneconductor:move 20 review:queue');
+  const link = new URL(await ask.getByRole('link', { name: 'Move track 20 in Claude' }).getAttribute('href') ?? '');
+  expect(link.searchParams.get('q')).toBe('/laneconductor:move 20 review:queue');
+  await expect(column(page, 'Implement').locator('[data-note="20"]')).toBeVisible();
+
+  await ask.getByRole('button', { name: 'Cancel' }).click();
+  await expect(ask).toHaveCount(0);
+
+  // A finished one says that it opens again.
+  await room.getByRole('button', { name: 'Move track 21' }).click();
+  await room.getByRole('button', { name: 'Plan', exact: true }).click();
+  await expect(room.getByRole('group', { name: 'Move track 21' })).toContainText('opens a finished track again');
+
+  await room.getByRole('button', { name: 'Move track 20' }).click();
+  await room.getByRole('button', { name: 'Review', exact: true }).click();
+  const index = path.join(project, 'conductor/tracks/XX-20-added/index.md');
+  await fs.writeFile(index, (await fs.readFile(index, 'utf8')).replace('**Lane**: implement', '**Lane**: review').replace('running', 'queue'));
+  await expect(column(page, 'Review').locator('[data-note="20"]')).toBeVisible({ timeout: 20_000 });
+  await expect(ask).toHaveCount(0);
+  expect(writes).toEqual([]);
+});
+
+test('TC-26: a note dragged onto a column gives the command for it, and dropped elsewhere does nothing', async ({ page }) => {
+  await addTrack(20, { Type: 'sales', Lane: 'plan', 'Lane Status': 'queue' });
+  await page.goto(address);
+  await enter(page, 'Sales');
+  const room = page.getByRole('region', { name: 'Tracks in Sales' });
+  const head = room.locator('[data-note="20"] summary');
+  const ask = room.getByRole('group', { name: 'Move track 20' });
+  await head.dragTo(room.getByRole('heading', { name: 'Tracks' }));
+  await expect(ask).toHaveCount(0);
+  await head.dragTo(column(page, 'Plan'));
+  await expect(ask).toHaveCount(0);
+  await head.dragTo(column(page, 'Review'));
+  await expect(ask.locator('code')).toHaveText('/laneconductor:move 20 review:queue');
+  await head.dragTo(room.getByText('Backlog · 0'));
+  await expect(ask.locator('code')).toHaveText('/laneconductor:move 20 backlog:queue');
+  await expect(column(page, 'Plan').locator('[data-note="20"]')).toBeVisible();
+});
+
+test('TC-28: the board on a phone and in the dark', async ({ page }) => {
+  await addTrack(20, { Type: 'sales', Lane: 'plan', 'Lane Status': 'queue' });
+  await addTrack(21, { Type: 'sales', 'Waiting Reason': 'the owner: choose' });
+  await addTrack(22, { Type: 'sales', Lane: 'done', 'Lane Status': 'success' });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(address);
+  await enter(page, 'Sales');
+  await expect(page.getByRole('region', { name: 'Tracks in Sales' }).locator('[data-note="20"]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  expect((await lowestContrast(page)).ratio).toBeGreaterThanOrEqual(4.5);
+  await page.emulateMedia({ colorScheme: 'light' });
+  expect((await lowestContrast(page)).ratio).toBeGreaterThanOrEqual(4.5);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1600);
 });

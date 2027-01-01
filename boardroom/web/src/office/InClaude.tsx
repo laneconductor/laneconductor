@@ -3,7 +3,7 @@ import { Copy, SideLink } from '../parts.tsx';
 const COMMAND = { Plan: 'plan', Run: 'implement' };
 
 /** Opens a terminal with Claude in the project and the command typed in. Claude starts only when the owner presses Enter there. */
-const claudeLink = (folder: string, command: string) => `claude-cli://open?cwd=${encodeURIComponent(folder)}&q=${encodeURIComponent(command)}`;
+export const claudeLink = (folder: string, command: string) => `claude-cli://open?cwd=${encodeURIComponent(folder)}&q=${encodeURIComponent(command)}`;
 
 /** The owner plans or builds a track in Claude itself, with LaneConductor's command, and sees and answers everything there. */
 export function InClaude({ what, track, folder }: { what: keyof typeof COMMAND; track: number; folder: string }) {

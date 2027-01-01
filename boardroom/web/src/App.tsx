@@ -13,7 +13,7 @@ import { FollowUp } from './office/FollowUp.tsx';
 import { NextLine, NextStep } from './office/NextStep.tsx';
 import { NotWritten, unwrittenCount } from './office/NotWritten.tsx';
 import { Office, RoomPicture } from './office/Office.tsx';
-import { RoomTracks } from './office/RoomTracks.tsx';
+import { RoomWall } from './office/RoomWall.tsx';
 import { notes, Things, THINGS, type Thing } from './office/Things.tsx';
 import { day, Fold, MainButton, Problem, SideButton, ViewTitle } from './parts.tsx';
 
@@ -102,7 +102,7 @@ type Place = { at: 'office' } | { at: 'room'; room: Room } | { at: Thing } | { a
 const keyOf = ({ id, todo }: Step) => `${id}\n${todo}`;
 
 function Project({ answer, boardroomKey, version }: { answer: ProjectAnswer; boardroomKey: string; /** Of what the Boardroom keeps. */ version: number }) {
-  const { project, folder, stamp, kpis, goal, open, inBacklog, byType, readAt, steps, tracks, waitingWithoutReason, progress, dates, list } = answer;
+  const { project, folder, stamp, kpis, goal, open, inBacklog, byType, readAt, steps, tracks, waitingWithoutReason, progress, dates, list, wall } = answer;
   /** The step the owner picked; when it is done or says something else, the first one counts again. */
   const [picked, setPicked] = useState<string | null>(null);
   const [place, setPlace] = useState<Place>({ at: 'office' });
@@ -173,7 +173,7 @@ function Project({ answer, boardroomKey, version }: { answer: ProjectAnswer; boa
         </div>
         <Problem>{problem}</Problem>
         {todo && <NextStep key={keyOf(todo)} where={{ project, folder }} list={list} isNext={todo === step && next === room} steps={steps} step={todo} onStay={() => setPicked(keyOf(todo))} hasGoal={goal !== null} withoutReason={waitingWithoutReason} />}
-        <RoomTracks room={room} tracks={tracks} progress={progress} where={{ project, folder }} />
+        <RoomWall key={room} room={room} tracks={tracks} wall={wall} progress={progress} where={{ project, folder }} />
       </div>
     );
   }
