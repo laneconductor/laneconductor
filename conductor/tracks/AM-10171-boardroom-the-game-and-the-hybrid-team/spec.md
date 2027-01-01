@@ -2,6 +2,13 @@
 
 Notes from the design talk (2026-12-30). Not planned yet. This is too large for one track: split it when it is planned.
 
+## The owner's wish (2027-01-01)
+- The main screen should be the game, not long lists of text: the office first, and each list inside the room it belongs to.
+  This moves what AM-10173 and AM-10175 put at the top of the page.
+- In a room: hold a meeting, leave something for the team, see what needs doing.
+- More of a game than a plain floor plan: characters and people who talk are wanted. How far (a living picture, a talking
+  person, full 3D) is not decided.
+
 ## The game
 - REQ-1: The rooms become a 3D office in the browser. Blender makes the rooms and characters; three.js shows them live.
 - REQ-2: Only real events move the game: a payment, a tester who joins, an offer that was sent, an agreement that was signed.
