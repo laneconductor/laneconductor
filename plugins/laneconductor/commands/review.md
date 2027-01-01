@@ -93,6 +93,7 @@ Find the folder as "Finding a track" in the index says. Lane definitions and
 transitions are in `conductor/workflow.json`; what each lane means is in `lanes/`: read the lane
 file for the lane you are about to run. Keep `**Lane**`, `**Lane Status**`, `**Progress**` and
 `**Phase**` in the track's `index.md` true as you go.
+A step only the person can do: `waiting`, with `**Owner Action**`.
 
 #### Lessons (each came from a real incident - use judgment)
 - Code work happens in a worktree `.worktrees/N` on branch `track-N`, not the primary checkout.

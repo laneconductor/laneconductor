@@ -52,6 +52,8 @@ export function rowOf(folder, idx) {
     ...('Owner Action Due' in v ? { owner_action_due: v['Owner Action Due'] } : {}),
     ...(clip200(v['Result']) ? { result: clip200(v['Result']) } : {}),
     ...('KPI Check After' in v ? { kpi_check_after: v['KPI Check After'] } : {}),
+    // Track AM-10163: the track's other days, as written.
+    ...((v['Dates'] ?? '').trim() ? { dates: v['Dates'].replace(/\s+/g, ' ').trim().slice(0, 400) } : {}),
     // Track AM-10152: the KPIs this track serves (ids or metric names), present only when named.
     ...(servesList(v['Serves']).length ? { serves: servesList(v['Serves']) } : {}),
   };

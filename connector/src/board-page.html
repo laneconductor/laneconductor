@@ -659,13 +659,20 @@ td .act { border-top: 0; padding-top: 0; }
     return { kind: 'ok', text: d === TODAY ? 'due today (' + d + ' UTC)' : 'due ' + d + ' UTC' };
   }
   function ownBadge(t) { var w = ownDue(t); return el('span', 'ownb' + (w.kind === 'over' ? ' over' : w.kind === 'bad' ? ' bad' : ''), w.text); }
+  // `da` is the **Dates** marker as written. A card shows the first day that has not passed; the drawer shows all of them.
+  function daysOf(t, full) {
+    if (typeof t.da !== 'string') return '';
+    if (full) return t.da;
+    return t.da.split(/;\s*(?=\d{4}-\d{2}-\d{2})/).filter(function (d) { return d.slice(0, 10) >= TODAY; }).sort()[0] || '';
+  }
   // The block on a card and in the drawer header: the action, its due date, and a window that is ready to measure. Null when the track has none of them.
   function ownBlock(t, full) {
-    var f = ownFlags(t), has = Boolean(t.oa), ready = f.ready !== undefined;
-    if (!has && !ready && !(full && t.rs)) return null;
+    var f = ownFlags(t), has = Boolean(t.oa), ready = f.ready !== undefined, days = daysOf(t, full);
+    if (!has && !ready && !days && !(full && t.rs)) return null;
     var b = el('div', 'own' + (f.overdue ? ' late' : ''));
     if (has) { b.appendChild(el('div', 'ownl', 'Owner action')); b.appendChild(el('div', 'ownt', t.oa)); b.appendChild(ownBadge(t)); }
     if (ready) b.appendChild(el('span', 'ownb ready', 'Ready to measure: the run window ended (KPI Check After ' + f.ready + ')'));
+    if (days) b.appendChild(el('div', 'ownr', (full ? 'Dates: ' : 'Next: ') + days));
     if (full && t.rs) b.appendChild(el('div', 'ownr', 'Result: ' + t.rs));
     return b;
   }
