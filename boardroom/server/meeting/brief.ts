@@ -5,10 +5,11 @@ import type { Project } from '../config.ts';
 import { localDay } from '../files.ts';
 import type { Desk } from '../store.ts';
 import { ClaudeError } from './claude.ts';
-import { readFiles } from '../projects/docs.ts';
-import { goalOf, readKpis } from '../projects/kpis.ts';
-import { readList } from '../projects/list.ts';
-import { rankSteps, roomOf, type OpenTrack } from '../projects/steps.ts';
+import { readerOf } from '../projects/local.ts';
+import { readFiles } from '../../shared/read/docs.ts';
+import { goalOf, readKpis } from '../../shared/read/kpis.ts';
+import { readList } from '../../shared/read/list.ts';
+import { rankSteps, roomOf, type OpenTrack } from '../../shared/read/steps.ts';
 
 export const SCHEMA = {
   type: 'object',
@@ -76,7 +77,7 @@ const HOW_ITEM = { done: 'done', owner: 'waits for the owner', claude: 'Claude i
 /** The board's list as it stands, so that a meeting starts from it. */
 async function boardList(project: Project, open: OpenTrack[], progress: ProgressByTrack): Promise<string> {
   const { steps } = rankSteps(open, { goalId: null, rooms: project.rooms ?? {} });
-  const list = await readList(project.path, open, progress, steps);
+  const list = await readList(readerOf(project.path), open, progress, steps);
   if (!list) return 'there is none yet';
   const later = list.notNow.length > 0 ? `\nPut off on purpose: ${list.notNow.map((l) => l.what).join('; ')}` : '';
   return `agreed on ${list.agreedOn ?? 'an unknown day'}\n${list.items.map((i) => `${i.at}. ${i.what} (${[HOW_ITEM[i.state] + (i.why ? `: ${i.why}` : ''), i.kpi && `KPI: ${i.kpi}`, i.day && `by ${i.day}`, i.track !== null && `track ${i.track}`].filter(Boolean).join('; ')})`).join('\n') || 'nothing is on it'}${later}`;
@@ -138,7 +139,7 @@ export async function commandFor({ room }: Meeting, plugin: string): Promise<str
 }
 /** Everything Claude gets to know, in the form that LaneConductor's track 10161 describes: who is there, the owner, the project, and the talk so far. */
 export async function textFor(meeting: Meeting, project: Project, { open, progress }: { open: OpenTrack[]; progress: ProgressByTrack }, desk: Desk, owner: Owner | null, now: Date): Promise<string> {
-  const [files, kpis] = await Promise.all([readFiles(project.path), readKpis(project.path, project.goal?.id)]);
+  const [files, kpis] = await Promise.all([readFiles(readerOf(project.path)), readKpis(readerOf(project.path), project.goal?.id)]);
   const most = roomForEach(files);
   const replaced = replacedIn(desk.meetings);
   const proposed = meeting.decisions.map((d) => `- [${shortId(d)}] ${d.title} (${{ open: 'not answered yet', approved: replaced.has(d.id) ? `approved, then replaced by "${replaced.get(d.id)!.title}"` : 'approved', not_now: pushedBack(d) }[d.state]})`).join('\n');

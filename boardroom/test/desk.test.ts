@@ -9,9 +9,10 @@ import { roomForEach } from '../server/meeting/brief.ts';
 import type { AskClaude } from '../server/meeting/claude.ts';
 import { keep, parseTurn } from '../server/meeting/meetings.ts';
 import { claudeCommand, ClaudeError } from '../server/meeting/claude.ts';
-import { readHowTo } from '../server/projects/howto.ts';
-import { countedIn, goalIn, goalOf, parseKpis } from '../server/projects/kpis.ts';
-import { progressOf } from '../server/projects/steps.ts';
+import { readerOf } from '../server/projects/local.ts';
+import { readHowTo } from '../shared/read/howto.ts';
+import { countedIn, goalIn, goalOf, parseKpis } from '../shared/read/kpis.ts';
+import { progressOf } from '../shared/read/steps.ts';
 import { placeAmong } from '../server/projects/watch.ts';
 import { createRoutes } from '../server/routes.ts';
 import { Store } from '../server/store.ts';
@@ -156,7 +157,7 @@ describe('how to do a step', () => {
   const draft = async (spec: string, more: Record<string, string> = {}) => {
     const dir = path.join(project, 'conductor/tracks/XX-1-dev-in-plan');
     for (const [name, text] of Object.entries({ 'spec.md': spec, ...more })) await fs.writeFile(path.join(dir, name), text);
-    return readHowTo(project, 'XX-1-dev-in-plan');
+    return readHowTo(readerOf(project), 'XX-1-dev-in-plan');
   };
 
   it('takes the steps, and the texts of the files that the draft names', async () => {

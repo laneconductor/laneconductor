@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Place } from '../../shared/api.ts';
-import { isProjectFile } from './docs.ts';
+import { isProjectFile } from '../../shared/read/docs.ts';
 import { readStart } from './text.ts';
 
 type File = { folder: string | null; file: string; changed: number; size: number };

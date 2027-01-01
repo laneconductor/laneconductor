@@ -2,15 +2,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOMS, type Room } from '../shared/api.ts';
+import type { ProjectSettings } from '../shared/read/source.ts';
 
-export type Project = {
-  name: string;
-  path: string;
-  /** What the project is about now. A track serves it when its goal line starts with the id. */
-  goal?: { id: string; text: string };
-  /** The room of a track, by number, where its type does not tell. */
-  rooms?: Record<string, Room>;
-};
+export type Project = ProjectSettings & { path: string };
 export type Config = {
   projects: Project[];
   /** Taken off the list in the page; kept so that adding one again brings its settings back. */

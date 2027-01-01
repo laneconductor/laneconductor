@@ -1,11 +1,11 @@
-import { clean as visible } from '../projects/text.ts';
-import { dayOf } from '../projects/dates.ts';
+import { clean as visible } from '../../shared/read/text.ts';
+import { dayOf } from '../../shared/read/dates.ts';
 import { randomUUID } from 'node:crypto';
 import { nameOfPlace, replacedIn, ROLE, ROOMS, stillWritten, TRACK_TYPES, type Decision, type DeskAnswer, type Line, type Meeting, type Place, type Room, type TrackType, type Turn } from '../../shared/api.ts';
 import type { Config, Project } from '../config.ts';
 import { AppError } from '../http.ts';
-import { ReadError } from '../projects/board.ts';
-import { readOpenTracks } from '../projects/summary.ts';
+import { ReadError } from '../../shared/read/text.ts';
+import { readOpenTracks } from '../projects/local.ts';
 import { findMarks, placeAmong, stampOf } from '../projects/watch.ts';
 import type { Desk, Store } from '../store.ts';
 import { commandFor, SCHEMA, shortId, textFor } from './brief.ts';

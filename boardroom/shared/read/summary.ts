@@ -1,12 +1,11 @@
-import type { DatedThing, ProgressByTrack, ProjectAnswer, Room, Track, Wall } from '../../shared/api.ts';
-import type { Project } from '../config.ts';
-import { readBoard, type BoardTrack } from './board.ts';
+import type { DatedThing, ProgressByTrack, ProjectAnswer, Room, Track, Wall } from '../api.ts';
+import type { BoardTrack } from './board.ts';
 import { datesOf } from './dates.ts';
 import { datesOfList, followList, readList } from './list.ts';
 import { readMarkers, typeOf } from './markers.ts';
 import { readHowTo } from './howto.ts';
 import { goalOf, readKpis } from './kpis.ts';
-import { stampOf } from './watch.ts';
+import type { ProjectSettings, Read, Source } from './source.ts';
 import { columnOf } from './wall.ts';
 import { canPlan, canRun, isWaiting, progressOf, rankSteps, roomOf, type OpenTrack } from './steps.ts';
 
@@ -18,11 +17,11 @@ const STATUSES = ['queue', 'running', 'success', 'failure', 'waiting'];
 const NEWEST = 5;
 
 /** How many tracks of each room are done, and the newest of them. A track with no room of its own counts in Strategy. */
-async function finishedByRoom(path: string, tracks: BoardTrack[], rooms: Record<number, Room>): Promise<Wall['finished']> {
+async function finishedByRoom(read: Read, tracks: BoardTrack[], rooms: Record<number, Room>): Promise<Wall['finished']> {
   const done = tracks.filter((t) => !t.archived && isFinished(t)).sort((a, b) => b.number - a.number);
   const inRooms = await Promise.all(done.map(async (t) => {
     // A finished track whose file cannot be read is still counted, and stops nothing.
-    const markers = await readMarkers(path, t.folder).catch(() => new Map<string, string>());
+    const markers = await readMarkers(read, t.folder).catch(() => new Map<string, string>());
     return { number: t.number, title: t.title, room: roomOf({ number: t.number, markers }, rooms) ?? 'Strategy' };
   }));
   const finished: Wall['finished'] = {};
@@ -34,12 +33,10 @@ async function finishedByRoom(path: string, tracks: BoardTrack[], rooms: Record<
   return finished;
 }
 
-type Options = { timeoutMs?: number };
-
 /** The open tracks with what their files say, and how far every track is. */
-export async function readOpenTracks({ path }: Project, boardScript: string, { timeoutMs }: Options = {}): Promise<{ readAt: string; lanes: string[]; all: BoardTrack[]; open: OpenTrack[]; progress: ProgressByTrack }> {
-  const board = await readBoard(path, boardScript, timeoutMs);
-  const open = await Promise.all(board.tracks.filter(isOpen).map(async (t) => ({ ...t, markers: await readMarkers(path, t.folder) })));
+export async function openTracks(source: Source): Promise<{ readAt: string; lanes: string[]; all: BoardTrack[]; open: OpenTrack[]; progress: ProgressByTrack }> {
+  const board = await source.board();
+  const open = await Promise.all(board.tracks.filter(isOpen).map(async (t) => ({ ...t, markers: await readMarkers(source.read, t.folder) })));
   const markers = new Map(open.map((t) => [t.folder, t.markers]));
   const progress = Object.fromEntries(board.tracks.filter((t) => !t.archived).map((t) => [t.number, progressOf(t, markers.get(t.folder))]));
   return { readAt: board.readAt, lanes: board.lanes, all: board.tracks, open, progress };
@@ -59,13 +56,14 @@ function onWall(t: OpenTrack, lanes: string[]): Pick<Track, 'lane' | 'status' | 
   };
 }
 
-export async function readProject(project: Project, boardScript: string, options?: Options): Promise<ProjectAnswer> {
+export async function summarize(project: ProjectSettings, source: Source): Promise<ProjectAnswer> {
   const { name, rooms = {} } = project;
+  const { read, folder } = source;
   // Taken first, so a change during the reading is seen as one.
-  const stamp = await stampOf(project.path);
-  const { readAt, lanes, all, open, progress } = await readOpenTracks(project, boardScript, options);
+  const stamp = await source.stamp();
+  const { readAt, lanes, all, open, progress } = await openTracks(source);
 
-  const kpis = await readKpis(project.path, project.goal?.id);
+  const kpis = await readKpis(read, project.goal?.id);
   const goal = goalOf(project, kpis);
 
   const counts = new Map<string | null, number>();
@@ -74,14 +72,14 @@ export async function readProject(project: Project, boardScript: string, options
   const { steps, waitingWithoutReason } = rankSteps(open, { goalId: goal?.id ?? null, rooms });
   const forOwner = new Set(steps.map((s) => s.id));
 
-  const list = await readList(project.path, open, progress, steps);
+  const list = await readList(read, open, progress, steps);
   const ordered = followList(list, steps, open, { goalId: goal?.id ?? null, rooms });
   const dates = open.flatMap((t) => datesOf(t.markers, { isWaiting: isWaiting(t) }).map((d): DatedThing => ({ id: t.folder, number: t.number, title: t.title, room: roomOf(t, rooms), ...d })));
 
   return {
     kpis,
     project: name,
-    folder: project.path,
+    folder,
     stamp,
     readAt,
     open: open.length,
@@ -92,7 +90,7 @@ export async function readProject(project: Project, boardScript: string, options
       .sort((a, b) => b.count - a.count || (a.type === null ? 1 : b.type === null ? -1 : a.type.localeCompare(b.type))),
     goal: goal?.text ?? null,
     list,
-    steps: await Promise.all(ordered.map(async (s) => ({ ...s, ...(s.forClaude ? { howTo: [], texts: [] } : await readHowTo(project.path, s.id)) }))),
+    steps: await Promise.all(ordered.map(async (s) => ({ ...s, ...(s.forClaude ? { howTo: [], texts: [] } : await readHowTo(read, s.id)) }))),
     waitingWithoutReason,
     dates: [...dates, ...datesOfList(list, open, dates, rooms)]
       .sort((a, b) => a.day.localeCompare(b.day) || a.number - b.number),
@@ -103,9 +101,9 @@ export async function readProject(project: Project, boardScript: string, options
       room: roomOf(t, rooms),
       state: t.lane === 'backlog' ? 'backlog' : forOwner.has(t.folder) ? 'waiting' : 'started',
       canPlan: canPlan(t),
-      canRun: await canRun(project.path, t),
+      canRun: await canRun(read, t),
       ...onWall(t, lanes),
     }))),
-    wall: { lanes, finished: await finishedByRoom(project.path, all, rooms) },
+    wall: { lanes, finished: await finishedByRoom(read, all, rooms) },
   };
 }

@@ -5,9 +5,9 @@ import { createQueue, replaceFile } from './files.ts';
 import { AppError, type Routes } from './http.ts';
 import type { AskClaude } from './meeting/claude.ts';
 import { isRoom, Meetings } from './meeting/meetings.ts';
-import { readFiles } from './projects/docs.ts';
+import { readFiles } from '../shared/read/docs.ts';
 import { findProjects } from './projects/found.ts';
-import { readProject } from './projects/summary.ts';
+import { readerOf, readProject } from './projects/local.ts';
 import { stampOf } from './projects/watch.ts';
 import type { Store } from './store.ts';
 
@@ -69,7 +69,7 @@ export function createRoutes({ config, configFile, store, ask }: { config: Confi
     'GET /api/projects': list,
     'GET /api/project': async (input) => readProject(project(input), config.boardScript),
     'GET /api/stamp': async (input): Promise<StampAnswer> => ({ stamp: await stampOf(project(input).path), desk: store.changes }),
-    'GET /api/files': async (input): Promise<FilesAnswer> => ({ files: await readFiles(project(input).path) }),
+    'GET /api/files': async (input): Promise<FilesAnswer> => ({ files: await readFiles(readerOf(project(input).path)) }),
     'GET /api/desk': atDesk(() => {}),
 
     'POST /api/projects/add': (input) => changeList(async (lists) => {

@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ConfigError, loadConfig } from '../server/config.ts';
-import { readProject } from '../server/projects/summary.ts';
-import { parseMarkers, typeOf } from '../server/projects/markers.ts';
+import { readProject } from '../server/projects/local.ts';
+import { parseMarkers, typeOf } from '../shared/read/markers.ts';
 
 const fixtures = path.join(import.meta.dirname, 'fixtures');
 const sample = path.join(fixtures, 'sample-project');

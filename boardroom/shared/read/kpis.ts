@@ -1,6 +1,5 @@
-import type { Amount, Counted, Kpis } from '../../shared/api.ts';
-import type { Project } from '../config.ts';
-import { readText } from './text.ts';
+import type { Amount, Counted, Kpis } from '../api.ts';
+import type { ProjectSettings, Read } from './source.ts';
 
 /** No cell or heading is longer than this; without an end, looking for numbers in one could take very long. */
 const plain = (cell: string) => cell.slice(0, 2000).replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
@@ -86,13 +85,13 @@ export function parseKpis(text: string, goalId?: string): Kpis | null {
   return tables.find(isGoal) ?? tables[0] ?? fromHeadings(text);
 }
 
-export async function readKpis(project: string, goalId?: string): Promise<Kpis | null> {
-  const text = await readText(project, 'conductor', 'kpis.md');
+export async function readKpis(read: Read, goalId?: string): Promise<Kpis | null> {
+  const text = await read('conductor', 'kpis.md');
   return text === null ? null : parseKpis(text, goalId);
 }
 
 /** What the project is about now: from the settings, or else the first metric of kpis.md that has a target. Without an id, a track serves it by its name. */
-export function goalOf({ goal }: Project, kpis: Kpis | null): { id: string; text: string } | null {
+export function goalOf({ goal }: Partial<ProjectSettings> & { path?: string }, kpis: Kpis | null): { id: string; text: string } | null {
   if (goal) return goal;
   const first = kpis?.items.find((k) => k.target !== null);
   return first ? { id: first.id ?? first.metric, text: `${first.metric}: ${first.target}` } : null;

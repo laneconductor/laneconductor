@@ -1,4 +1,4 @@
-import { readText } from './text.ts';
+import type { Read } from './source.ts';
 
 /** The `**Name**: value` lines of a track, by lower-case name. */
 export type Markers = Map<string, string>;
@@ -18,5 +18,5 @@ export function parseMarkers(index: string): Markers {
 /** The type as written, in lower case. The board script reports most types as `dev`, so it is read from the track itself. */
 export const typeOf = (markers: Markers): string | null => markers.get('type')?.toLowerCase() ?? null;
 
-export const readMarkers = async (project: string, folder: string): Promise<Markers> =>
-  parseMarkers(await readText(project, 'conductor', 'tracks', folder, 'index.md') ?? '');
+export const readMarkers = async (read: Read, folder: string): Promise<Markers> =>
+  parseMarkers(await read('conductor', 'tracks', folder, 'index.md') ?? '');

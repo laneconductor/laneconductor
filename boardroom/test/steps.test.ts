@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { meetingDue, TRACK_TYPES, type BoardList } from '../shared/api.ts';
 import { lineOf, listChanged, setUp, workOn } from '../web/src/desk/forClaude.ts';
-import type { BoardTrack } from '../server/projects/board.ts';
-import { datesOf } from '../server/projects/dates.ts';
-import { datesOfList, followList, parseList, stateOf } from '../server/projects/list.ts';
-import { parseMarkers } from '../server/projects/markers.ts';
-import { progressOf, rankSteps, roomOf, servesGoal, todoForOwner, type OpenTrack } from '../server/projects/steps.ts';
+import type { BoardTrack } from '../shared/read/board.ts';
+import { datesOf } from '../shared/read/dates.ts';
+import { datesOfList, followList, parseList, stateOf } from '../shared/read/list.ts';
+import { parseMarkers } from '../shared/read/markers.ts';
+import { progressOf, rankSteps, roomOf, servesGoal, todoForOwner, type OpenTrack } from '../shared/read/steps.ts';
 
 const track = (number: number, markers: Record<string, string> = {}, more: Partial<BoardTrack> = {}): OpenTrack => ({
   folder: `XX-${number}-t`, number, title: `T${number}`, lane: 'implement', lane_status: 'waiting', archived: false, depends_on: [], ...more,

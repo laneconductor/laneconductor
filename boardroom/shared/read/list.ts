@@ -1,7 +1,7 @@
-import type { BoardItem, BoardList, DatedThing, Later, ProgressByTrack } from '../../shared/api.ts';
+import type { BoardItem, BoardList, DatedThing, Later, ProgressByTrack } from '../api.ts';
 import { dayOf } from './dates.ts';
 import { oldRun, roomOf, servesGoal, type OpenTrack, type RankedStep, type RoomSettings } from './steps.ts';
-import { readText } from './text.ts';
+import type { Read } from './source.ts';
 
 type Written = Omit<BoardItem, 'state' | 'why'>;
 
@@ -51,8 +51,8 @@ export function stateOf({ track }: Pick<Written, 'track'>, open: OpenTrack[], pr
   return how.state === 'stuck' ? { state: 'stuck', why: how.why } : { state: 'to_start', why: null };
 }
 
-export async function readList(project: string, open: OpenTrack[], progress: ProgressByTrack, steps: RankedStep[]): Promise<BoardList | null> {
-  const list = parseList(await readText(project, 'conductor', 'boardroom.md') ?? '');
+export async function readList(read: Read, open: OpenTrack[], progress: ProgressByTrack, steps: RankedStep[]): Promise<BoardList | null> {
+  const list = parseList(await read('conductor', 'boardroom.md') ?? '');
   return list && { ...list, items: list.items.map((item) => ({ ...item, ...stateOf(item, open, progress, steps) })) };
 }
 

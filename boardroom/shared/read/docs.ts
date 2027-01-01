@@ -1,5 +1,5 @@
-import type { ProjectFile } from '../../shared/api.ts';
-import { readText } from './text.ts';
+import type { ProjectFile } from '../api.ts';
+import type { Read } from './source.ts';
 
 /** LaneConductor's standard files, with the names and the order its own board has. Meetings get these and nothing else of a project's folder. */
 const FILES: [name: string, title: string][] = [
@@ -23,5 +23,5 @@ const FILES: [name: string, title: string][] = [
 export const isProjectFile = (name: string) => FILES.some(([n]) => n === name);
 
 /** `text` is null when the file is not there. */
-export const readFiles = (project: string): Promise<ProjectFile[]> =>
-  Promise.all(FILES.map(async ([name, title]) => ({ name, title, text: await readText(project, 'conductor', name) })));
+export const readFiles = (read: Read): Promise<ProjectFile[]> =>
+  Promise.all(FILES.map(async ([name, title]) => ({ name, title, text: await read('conductor', name) })));

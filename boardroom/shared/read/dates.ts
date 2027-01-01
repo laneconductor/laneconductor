@@ -1,4 +1,4 @@
-import { ownDate, type DatedThing } from '../../shared/api.ts';
+import { ownDate, type DatedThing } from '../api.ts';
 import type { Markers } from './markers.ts';
 
 /** A real day, written as 2027-01-12, or null. */

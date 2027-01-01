@@ -1,4 +1,4 @@
-import type { NextCommand } from '../../shared/api.ts';
+import type { NextCommand } from '../api.ts';
 import { clean } from './text.ts';
 
 /** What a room's board takes from the board script. A project's files decide what it says, so only known shapes pass. */

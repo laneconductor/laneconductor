@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import type { ErrorAnswer, ReadErrorCode } from '../shared/api.ts';
 import { refuse } from './guard.ts';
-import { ReadError } from './projects/board.ts';
+import { ReadError } from '../shared/read/text.ts';
 
 const HEADERS = {
   'Cache-Control': 'no-store',

@@ -1,5 +1,5 @@
-import type { ReadyText, Step } from '../../shared/api.ts';
-import { readText } from './text.ts';
+import type { ReadyText, Step } from '../api.ts';
+import type { Read } from './source.ts';
 
 /** `fence` is null outside a code block; `edge` is the line that opens or closes one. */
 type Line = { text: string; fence: 'edge' | 'inside' | null };
@@ -148,10 +148,10 @@ const namedIn = (text: string) => [...new Set(text.split(/[^\w./-]+/).filter((n)
   .filter((n) => /^[\w-][\w.-]*\.md$/.test(n) && !OWN.includes(n)).slice(0, 10);
 
 /** The `## Draft` of a track: how to publish it, and the texts to send, also from the files in the track's folder that it names. */
-export async function readHowTo(project: string, folder: string): Promise<Pick<Step, 'howTo' | 'texts'>> {
+export async function readHowTo(readFile: Read, folder: string): Promise<Pick<Step, 'howTo' | 'texts'>> {
   // One file that cannot be read must not hide the project.
   const problems: ReadyText[] = [];
-  const read = (name: string) => readText(project, 'conductor', 'tracks', folder, name).catch((error: Error) => {
+  const read = (name: string) => readFile('conductor', 'tracks', folder, name).catch((error: Error) => {
     problems.push({ title: name, text: null, note: error.message });
     return null;
   });
