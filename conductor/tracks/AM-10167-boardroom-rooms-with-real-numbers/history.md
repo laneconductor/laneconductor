@@ -11,3 +11,4 @@
 - 2026-12-30 22:12Z ✅ Owner: pushing Marketing did nothing. The room was already open below the picture; a push now goes to it, and the next-step card has a button too.
 - 2026-12-30 22:48Z ✅ Owner asked for dark mode: the page follows the computer's setting; a test checks the contrast of all text in both.
 - 2026-12-31 09:17Z ✅ The to-do card, folded sections and a goal from kpis.md are built, reviewed with AM-10165, and the findings fixed.
+- 2027-01-01 21:38Z ✅ Merged track-10167 (Phase 3, the living office) to main.
