@@ -12,5 +12,6 @@
 - [x] Merge to main and push
 
 ## Phase 3: Retire the old repository
-- [ ] Point the owner's settings at this repository only
-- [ ] Archive the old repository (delete only if the owner says so)
+- [x] Point the owner's settings at this repository only
+- [x] Move the old folder on the owner's computer to the trash
+- [ ] Delete or archive the old repository on GitHub (only if the owner says so)
