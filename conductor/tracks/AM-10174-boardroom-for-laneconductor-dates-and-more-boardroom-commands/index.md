@@ -2,7 +2,7 @@
 
 **Lane**: plan
 **Lane Status**: waiting
-**Waiting Reason**: Owner: give the spec of this track to the LaneConductor agent
+**Waiting Reason**: built as AM-10163; close this when that is merged
 **Progress**: 0%
 **Phase**: New
 **Track Kind**: feature
