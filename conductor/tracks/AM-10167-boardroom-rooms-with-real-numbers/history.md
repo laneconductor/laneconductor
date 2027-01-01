@@ -15,3 +15,4 @@
 - 2027-01-01 22:05Z ✅ Planned the board in each room (Phase 4) and proposed more track types (Phase 5).
 - 2027-01-01 22:10Z ✅ The owner confirmed the list of new track types (Phase 5).
 - 2027-01-01 22:35Z Phase 4 and Phase 5 built on branch track-10167 (c25e8975..2befc267), not merged or pushed. Checks: app 253 unit and 31 browser tests, connector 1181 tests with one load-sensitive board-page test failing once and passing alone (73/73). Open: the next-step card stays above the wall (REQ-21 task not ticked), TC-31 and TC-32 checked by text only, release waits for the owner.
+- 2027-01-01 22:41Z The owner said to merge and push: merged as bbe5d22e and pushed; released base and parallel 1.13.0 and board 1.14.0. On main: app 253 unit and 31 browser tests. The next-step card stays above the wall as built; whether it should go (REQ-21 task) is not decided.
