@@ -1,9 +1,9 @@
 # Track AM-10176: Boardroom online 1: read a project from GitHub, with a public demo
 
-**Lane**: plan
-**Lane Status**: success
+**Lane**: implement
+**Lane Status**: running
 **Progress**: 0%
-**Phase**: Planned: the browser reads GitHub, the conversation is in Claude
+**Phase**: Phase 1: one source of files under the readers
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
@@ -20,3 +20,5 @@ Limits to show honestly: only what was pushed is seen, and in a public repositor
 Moved here from REQ-4 and REQ-5 of AM-10164.
 **Summary**: The Boardroom reads project folders on one computer, so it cannot be used from a phone or by somebody who has not installed it. Wanted (owner, 2027-01-01): the app can read a project from its GitHub r
 **Waiting for reply**: no
+**Run Started**: 2027-01-01T23:03:01.995Z
+**Run By**: unknown c_782d6db049c5
