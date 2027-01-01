@@ -2,8 +2,8 @@
 
 **Lane**: plan
 **Lane Status**: success
-**Progress**: 48%
-**Phase**: Phase 4, a board in each room, is planned; Phase 5, more track types, waits for the owner's yes to the list; Phase 2, numbers, is not planned
+**Progress**: 52%
+**Phase**: Phase 4, a board in each room, and Phase 5, more track types, are planned; Phase 2, numbers, is not planned
 **Type**: dev
 **Merge Mode**: direct
 **Auto Run**: no
