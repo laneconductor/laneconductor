@@ -10,11 +10,12 @@ import { Start } from './meeting/Start.tsx';
 import { BoardList } from './office/BoardList.tsx';
 import { ComingUp } from './office/ComingUp.tsx';
 import { FollowUp } from './office/FollowUp.tsx';
-import { NextStep } from './office/NextStep.tsx';
-import { NotWritten } from './office/NotWritten.tsx';
-import { Office } from './office/Office.tsx';
+import { NextLine, NextStep } from './office/NextStep.tsx';
+import { NotWritten, unwrittenCount } from './office/NotWritten.tsx';
+import { Office, RoomPicture } from './office/Office.tsx';
 import { RoomTracks } from './office/RoomTracks.tsx';
-import { day, Fold, MainButton, Problem, SideButton } from './parts.tsx';
+import { notes, Things, THINGS, type Thing } from './office/Things.tsx';
+import { day, Fold, MainButton, Problem, SideButton, ViewTitle } from './parts.tsx';
 
 const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -96,7 +97,7 @@ function useChanges(key: string | null, project: string | null, stamp: string | 
 }
 
 /** Where the owner is: in the office, before a meeting in a room, or in a meeting. */
-type Place = { at: 'office' } | { at: 'start'; room: Room } | { at: 'meeting'; /** null is the newest one. */ id: string | null };
+type Place = { at: 'office' } | { at: 'room'; room: Room } | { at: Thing } | { at: 'start'; room: Room } | { at: 'meeting'; /** null is the newest one. */ id: string | null };
 
 const keyOf = ({ id, todo }: Step) => `${id}\n${todo}`;
 
@@ -104,14 +105,14 @@ function Project({ answer, boardroomKey, version }: { answer: ProjectAnswer; boa
   const { project, folder, stamp, kpis, goal, open, inBacklog, byType, readAt, steps, tracks, waitingWithoutReason, progress, dates, list } = answer;
   /** The step the owner picked; when it is done or says something else, the first one counts again. */
   const [picked, setPicked] = useState<string | null>(null);
-  const [chosen, setChosen] = useState<Room | null>(null);
   const [place, setPlace] = useState<Place>({ at: 'office' });
   const { desk, problem, act } = useDesk(boardroomKey, project, `${stamp} ${version}`);
   const at = Math.max(0, steps.findIndex((s) => keyOf(s) === picked));
   const step = steps[at];
   const isQuiet = list !== null && step !== undefined && !step.listed && keyOf(step) !== picked;
   const next = step && !isQuiet ? step.room ?? 'Strategy' : null;
-  const shown = chosen ?? next ?? 'Strategy';
+  const needs: Partial<Record<Room, number>> = {};
+  for (const s of steps) needs[s.room ?? 'Strategy'] = (needs[s.room ?? 'Strategy'] ?? 0) + 1;
 
   const office = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -122,13 +123,6 @@ function Project({ answer, boardroomKey, version }: { answer: ProjectAnswer; boa
     if (place.at !== 'office') isBack.current = true;
     else if (isBack.current) office.current?.focus({ preventScroll: true });
   }, [place]);
-  const roomSection = useRef<HTMLDivElement>(null);
-  // The room is further down the page, so pushing it goes there, also when it was already open.
-  const enter = (room: Room) => {
-    setChosen(room);
-    roomSection.current?.scrollIntoView({ block: 'start' });
-    roomSection.current?.focus({ preventScroll: true });
-  };
   const toOffice = () => go({ at: 'office' });
   const meeting = place.at === 'meeting' && desk?.meetings.find((m, i) => place.id === m.id || (place.id === null && i === 0));
   const running = desk?.meetings.find((m) => !m.endedAt);
@@ -141,7 +135,7 @@ function Project({ answer, boardroomKey, version }: { answer: ProjectAnswer; boa
   const header = (
     <header>
       <h1 className="break-words text-4xl font-extrabold">{project}</h1>
-      {goal && <p className="mt-1 text-xl">Goal: {goal}</p>}
+      <p className="mt-1 text-xl">{goal ? `Goal: ${goal}` : 'This project has no goal yet, so the advice is weaker.'}</p>
     </header>
   );
 
@@ -159,62 +153,92 @@ function Project({ answer, boardroomKey, version }: { answer: ProjectAnswer; boa
       </div>
     );
   }
+  const back = <div><SideButton onClick={toOffice}>← Back to the office</SideButton></div>;
+  if (place.at === 'room') {
+    const { room } = place;
+    const here = steps.filter((s) => (s.room ?? 'Strategy') === room);
+    // The one the owner picked or is asked for next; else the first one of this room.
+    const todo = here.find((s) => keyOf(s) === picked) ?? here.find((s) => s === step) ?? here[0];
+    return (
+      <div className="flex flex-col gap-6">
+        {back}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-8">
+          <RoomPicture room={room} moves={here.length > 0} />
+          <div className="flex flex-col items-start gap-3">
+            <ViewTitle key={room}>{room}</ViewTitle>
+            <p>{here.length === 0 ? 'Nothing here needs you now.' : here.length === 1 ? 'One thing here needs you.' : `${here.length} things here need you.`}</p>
+            {desk && (running ? <MainButton onClick={() => go({ at: 'meeting', id: running.id })}>Back to your meeting</MainButton>
+              : <MainButton onClick={() => go({ at: 'start', room })}>{room === 'Strategy' ? 'Call the board meeting' : `Meet in ${room}`}</MainButton>)}
+          </div>
+        </div>
+        <Problem>{problem}</Problem>
+        {todo && <NextStep key={keyOf(todo)} where={{ project, folder }} list={list} isNext={todo === step && next === room} steps={steps} step={todo} onStay={() => setPicked(keyOf(todo))} hasGoal={goal !== null} withoutReason={waitingWithoutReason} />}
+        <RoomTracks room={room} tracks={tracks} progress={progress} where={{ project, folder }} />
+      </div>
+    );
+  }
+  if (place.at !== 'office' && place.at !== 'start' && place.at !== 'meeting') {
+    return (
+      <div className="flex flex-col gap-6">
+        {back}
+        <ViewTitle key={place.at}>{THINGS[place.at]}</ViewTitle>
+        <Problem>{problem}</Problem>
+        {place.at === 'board' && <BoardList where={{ project, folder }} goal={goal} list={list} kpis={kpis} tracks={tracks} meetings={desk?.meetings ?? null} onMeet={running ? null : () => go({ at: 'start', room: 'Strategy' })} />}
+        {place.at === 'calendar' && <ComingUp where={{ project, folder }} dates={dates} />}
+        {place.at === 'score' && <ScoreBoard kpis={kpis} where={{ project, folder }} goal={goal} />}
+        {place.at === 'files' && <ProjectFiles boardroomKey={boardroomKey} project={project} stamp={stamp} />}
+        {place.at === 'meetings' && desk && (
+          <>
+            {desk.meetings.length === 0 && <p>No meetings yet.</p>}
+            <NotWritten where={{ project, folder }} meetings={desk.meetings} list={list} onOpen={(id) => go({ at: 'meeting', id })} />
+            <FollowUp where={{ project, folder }} meetings={desk.meetings} progress={progress} />
+            {past.length > 0 && (
+              <section aria-label="Past meetings">
+                <h3 className="text-2xl font-extrabold">Past meetings</h3>
+                {past.length >= 25 && <p className="mt-1">The Boardroom keeps the last 30, and older ones with a decision that is not written down yet.</p>}
+                <ul className="mt-3 flex flex-wrap gap-3">
+                  {past.map((m) => (
+                    <li key={m.id}><SideButton onClick={() => go({ at: 'meeting', id: m.id })}>{m.room === 'Strategy' ? 'Board' : m.room}, {day(m.startedAt)}</SideButton></li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
   return (
-    <div ref={office} tabIndex={-1} className="flex flex-col gap-6 outline-none">
+    <div ref={office} tabIndex={-1} className="flex flex-col gap-4 outline-none">
       {header}
       <Problem>{problem}</Problem>
       <div ref={card} tabIndex={-1} aria-label="The next step" role="group" className="outline-none">
-      <NextStep
-        key={step && keyOf(step)}
-        onStay={() => setPicked(keyOf(step!))}
-        where={{ project, folder }}
-        onGo={() => enter(next ?? 'Strategy')}
-        list={list}
-        isQuiet={isQuiet}
-        steps={steps}
-        at={at}
-        onSkip={() => { setPicked(keyOf(steps[(at + 1) % steps.length]!)); setChosen(null); card.current?.focus(); }}
-        hasGoal={goal !== null}
-        withoutReason={waitingWithoutReason}
-      />
+        <NextLine
+          onStay={() => setPicked(keyOf(step!))}
+          onGo={() => go({ at: 'room', room: next ?? 'Strategy' })}
+          list={list}
+          isQuiet={isQuiet}
+          steps={steps}
+          at={at}
+          onSkip={() => { setPicked(keyOf(steps[(at + 1) % steps.length]!)); card.current?.focus(); }}
+          withoutReason={waitingWithoutReason}
+        />
       </div>
-      <BoardList where={{ project, folder }} goal={goal} list={list} kpis={kpis} tracks={tracks} meetings={desk?.meetings ?? null} onMeet={running ? null : () => go({ at: 'start', room: 'Strategy' })} />
-      <ComingUp where={{ project, folder }} dates={dates} />
-      {desk && <NotWritten where={{ project, folder }} meetings={desk.meetings} list={list} onOpen={(id) => go({ at: 'meeting', id })} />}
-      <Office next={next} open={shown} onOpen={enter} />
-      {desk && (
-        <div>
-          {running ? <MainButton onClick={() => go({ at: 'meeting', id: running.id })}>Back to your meeting</MainButton>
-            : <MainButton onClick={() => go({ at: 'start', room: 'Strategy' })}>Call the board meeting</MainButton>}
-        </div>
-      )}
-      <div ref={roomSection} tabIndex={-1} className="scroll-mt-4 outline-none">
-        <RoomTracks room={shown} tracks={tracks} progress={progress} where={{ project, folder }} />
-        <div className="mt-4 flex flex-wrap gap-3">
-          {desk && !running && shown !== 'Strategy' && <MainButton onClick={() => go({ at: 'start', room: shown })}>Meet in {shown}</MainButton>}
-          <SideButton onClick={() => window.scrollTo(0, 0)}>Back to the top</SideButton>
-        </div>
+      {/* No taller than what is left of the window, so that the things under it are in sight too. */}
+      <div className="lg:mx-auto lg:w-full lg:max-w-[max(44rem,calc((100dvh-28rem)*16/9))]">
+        <Office next={next} needs={needs} onOpen={(room) => go({ at: 'room', room })} />
       </div>
-      <ScoreBoard kpis={kpis} where={{ project, folder }} goal={goal} />
-      {desk && <FollowUp where={{ project, folder }} meetings={desk.meetings} progress={progress} />}
-      {past.length > 0 && (
-        <section aria-label="Past meetings">
-          <h2 className="text-2xl font-extrabold">Past meetings</h2>
-          {past.length >= 25 && <p className="mt-1">The Boardroom keeps the last 30, and older ones with a decision that is not written down yet.</p>}
-          <ul className="mt-3 flex flex-wrap gap-3">
-            {past.map((m) => (
-              <li key={m.id}><SideButton onClick={() => go({ at: 'meeting', id: m.id })}>{m.room === 'Strategy' ? 'Board' : m.room}, {day(m.startedAt)}</SideButton></li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <nav aria-label="In the office" className="flex flex-wrap gap-3 lg:justify-center">
+        {desk && (running ? <MainButton onClick={() => go({ at: 'meeting', id: running.id })}>Back to your meeting</MainButton>
+          : <MainButton onClick={() => go({ at: 'start', room: 'Strategy' })}>Call the board meeting</MainButton>)}
+        <Things said={notes(list, dates, desk ? unwrittenCount(desk.meetings) : 0)} onOpen={(at) => go({ at })} />
+      </nav>
       <section aria-label="All open tracks" className="mt-4">
         <Fold title={`All rooms: ${open} open ${open === 1 ? 'track' : 'tracks'}, ${inBacklog} of them in the backlog`}>
           {byType.length > 0 && <Types byType={byType} />}
         </Fold>
       </section>
-      <ProjectFiles boardroomKey={boardroomKey} project={project} stamp={stamp} />
-      <p>
+      <p className="text-ink/80">
         Read on <time dateTime={readAt}>{when.format(new Date(readAt))}</time>. It reads again by itself when the project’s files change.
       </p>
     </div>

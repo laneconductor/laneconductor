@@ -2,10 +2,12 @@
 
 See how a business is doing, and decide what happens next. LaneConductor track files are the engine underneath.
 
-Today it is one page with a switch between your projects. An office shows the one room to go to next, what to do there and why.
-A click on a room lists its tracks. The score board shows the metrics and
+Today it is one page with a switch between your projects. Its front is an office: above it the one thing to do next, on each
+room how much there needs you, and the people in those rooms move. Push a room to go in: a meeting, what to do there and why,
+and its tracks. Under the office are the whiteboard (the board's list), the calendar, the score, the meetings and the files.
+The score board shows the metrics and
 targets of the current goal from the project's `conductor/kpis.md` (a table, or a heading for each metric), and where they stand, from a "Now" column
-(`27% on 2026-12-31, before 20% on 2026-12-12`) or a line `**Now**: ...`. You type in new numbers, copy a text for Claude, and Claude writes them there. The office also shows
+(`27% on 2026-12-31, before 20% on 2026-12-12`) or a line `**Now**: ...`. You type in new numbers, copy a text for Claude, and Claude writes them there. Under Meetings is
 what became of the decisions you approved, from the lanes of their tracks. Each metric with a number to
 reach has three stars to win, one for each third of the way; a number nobody has counted starts at 0 and says so. Without that file the
 page helps you start one with a single number. You can call a board

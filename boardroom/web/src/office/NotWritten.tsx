@@ -3,6 +3,12 @@ import type { Where } from '../desk/forClaude.ts';
 import { agreedText, isWaiting } from '../meeting/agreed.ts';
 import { Copy, day, Fold, QuietButton } from '../parts.tsx';
 
+/** How many approved decisions Claude has not written down yet. */
+export function unwrittenCount(meetings: Meeting[]): number {
+  const replaced = replacedIn(meetings);
+  return meetings.reduce((sum, m) => sum + m.decisions.filter((d) => isWaiting(d, replaced)).length, 0);
+}
+
 /** What the owner approved and Claude has not written down, from every meeting. Nobody works on it, and no date of it shows. */
 export function NotWritten({ where, meetings, list: board, onOpen }: { where: Where; meetings: Meeting[]; list: BoardList | null; onOpen: (meeting: string) => void }) {
   const replaced = replacedIn(meetings);

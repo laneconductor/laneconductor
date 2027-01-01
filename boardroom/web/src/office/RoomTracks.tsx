@@ -44,7 +44,7 @@ export function RoomTracks({ room, tracks, ...rest }: Props & { room: Room }) {
   const current = [...here.filter((t) => t.state === 'waiting'), ...here.filter((t) => t.state === 'started')];
   return (
     <section aria-label={`Tracks in ${room}`}>
-      <h2 className="text-2xl font-extrabold">{room}</h2>
+      <h2 className="text-2xl font-extrabold">Tracks</h2>
       {here.length === 0 && <p className="mt-1">No open tracks in this room.</p>}
       {current.length > 0 && <List tracks={current} {...rest} />}
       {backlog.length > 0 && (
