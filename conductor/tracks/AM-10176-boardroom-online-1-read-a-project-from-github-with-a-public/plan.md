@@ -54,5 +54,5 @@ function, so nothing can run up costs.
 - [x] Point the `app` hosting target at the Boardroom: its folder, a strict content security policy, none of the old
       rewrites to a function
 - [x] Remove the old dashboard's deploy step from `scripts/deploy.sh`
-- [ ] A deploy command scoped to this site; deploy after the owner's yes; check the custom domain answers
+- [x] A deploy command scoped to this site; deploy after the owner's yes; check the custom domain answers
 - [x] Update `conductor/deployment-stack.md` and `boardroom/README.md`

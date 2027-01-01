@@ -29,6 +29,6 @@ The tests use a fake GitHub (an injected `fetch` or intercepted requests), never
 - [x] TC-13: The demo - expected: rooms, a next step and boards; no request leaves the page; buttons open nothing
 
 ### Phase 5
-- [ ] TC-14: The hosted page in a real browser, phone and desktop - expected: the demo and one public repository load
+- [x] TC-14: The hosted page in a real browser, phone and desktop - expected: the demo and one public repository load
 - [x] TC-15: The deploy command - expected: it names only this hosting site
 - [x] TC-16: The local app - expected: all earlier unit and browser tests pass
