@@ -13,37 +13,29 @@ const HIGHEST = 30_000;
 const newKey = () => randomBytes(32).toString('base64url');
 const isTaken = (error: unknown) => ['EADDRINUSE', 'EACCES'].includes((error as NodeJS.ErrnoException).code ?? '');
 
-/** The address of the last start, or null when there is none that can be used. */
-async function readAddress(file: string): Promise<Address | null> {
+/** The port of the last start, or null when there is none that can be used. */
+async function readPort(file: string): Promise<number | null> {
   try {
-    const { port, key } = JSON.parse(await fs.readFile(file, 'utf8'));
-    return Number.isInteger(port) && port >= 1024 && port <= 65_535 && typeof key === 'string' && /^[\w-]{43}$/.test(key) ? { port, key } : null;
+    const { port } = JSON.parse(await fs.readFile(file, 'utf8'));
+    return Number.isInteger(port) && port >= 1024 && port <= 65_535 ? port : null;
   } catch {
     return null;
   }
 }
 
 /**
- * Starts the server at the same address as the last time, so that a bookmark goes on working. When another program has the port,
- * a bookmark may have given the kept key to that program. So this start gets another port and a new key, and the kept key is never
- * used again: the usual port gets the new one.
+ * Starts the server at the same port as the last time, with a key of its own. The same port keeps the page at one place in the
+ * browser, so a bookmark works once the new key has been given to that browser. A key is never written down and never used twice:
+ * one that another program got hold of while the server was off opens nothing at the next start.
  */
-export async function listenAtSameAddress(file: string, create: (key: string) => http.Server): Promise<Address & { isUsual: boolean }> {
-  const kept = await readAddress(file);
-  if (kept) {
-    try {
-      await listen(create(kept.key), kept.port);
-      return { ...kept, isUsual: true };
-    } catch (error) {
-      if (!isTaken(error)) throw error;
-    }
-  }
+export async function listenAtSamePort(file: string, create: (key: string) => http.Server): Promise<Address & { isUsual: boolean }> {
+  const usual = await readPort(file);
   const key = newKey();
-  for (let tries = 1; ; tries++) {
+  for (let tries = usual ? 0 : 1; ; tries++) {
     try {
-      const port = await listen(create(key), randomInt(LOWEST, HIGHEST));
-      await replaceFile(file, { port: kept?.port ?? port, key });
-      return { port, key, isUsual: !kept };
+      const port = await listen(create(key), tries === 0 ? usual! : randomInt(LOWEST, HIGHEST));
+      await replaceFile(file, { port: usual ?? port });
+      return { port, key, isUsual: !usual || port === usual };
     } catch (error) {
       if (!isTaken(error) || tries === 20) throw error;
     }
