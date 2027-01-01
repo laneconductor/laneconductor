@@ -197,7 +197,8 @@ export function agreedList(meetings: Meeting[], list: BoardList | null): { meeti
 }
 /** Claude writes this beside the decision, so the Boardroom can see where it stands. */
 export const markOf = ({ id }: Pick<Decision, 'id'>) => `Boardroom decision ${id.slice(0, 8)}`;
-export const TRACK_TYPES = ['dev', 'marketing', 'sales', 'support', 'other'] as const;
+/** What a track can be, as LaneConductor has it. Only `dev` has code. */
+export const TRACK_TYPES = ['dev', 'product', 'strategy', 'marketing', 'sales', 'partnerships', 'support', 'finance', 'legal', 'people', 'other'] as const;
 export type TrackType = (typeof TRACK_TYPES)[number];
 
 /** A meeting in Strategy is the board meeting. */
