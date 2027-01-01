@@ -10,10 +10,10 @@ export const LONGEST_READ = 256 * 1024;
 
 /**
  * Text of a project as it may be used: without unseen characters, and without runs of spaces or empty lines so long that
- * reading them would hold the server up. Hebrew, emoji and indented text stay as they are.
+ * reading them would hold the server up, and with one kind of line ending. Hebrew, emoji and indented text stay as they are.
  */
 export const clean = (text: string): string =>
-  text.replace(UNSEEN, '').replace(/[^\S\r\n]{100,}/g, ' ').replace(/(?:\r?\n[^\S\r\n]*){20,}(?=\r?\n)/g, '\n');
+  text.replace(UNSEEN, '').replace(/\r\n?/g, '\n').replace(/[^\S\n]{100,}/g, ' ').replace(/(?:\n[^\S\n]*){20,}(?=\n)/g, '\n');
 
 /** The start of an ordinary file. Anything else, such as a pipe that nobody writes into, would never end. */
 export async function readStart(file: string): Promise<string> {
