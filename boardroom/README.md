@@ -39,7 +39,7 @@ You need Node 22.18 or later, Claude's command line (`claude`, signed in) for th
 }
 ```
 
-`plugin` is the folder of LaneConductor's plugin, version 1.11.0 or later. Meetings go by its `/laneconductor:boardroom` command; without this
+`plugin` is the folder of LaneConductor's plugin, version 1.12.0 or later. Meetings and the copied texts go by its `/laneconductor:boardroom` command; without this
 line everything but the meetings works.
 
 This is for the whole app, and you can leave it out:
