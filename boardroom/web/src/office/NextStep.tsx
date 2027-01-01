@@ -1,0 +1,134 @@
+import { useRef, useState } from 'react';
+import { daysUntil, isSoon, type BoardList, type ReadyText, type Step } from '../../../shared/api.ts';
+import { ClaudeForm } from '../desk/ClaudeForm.tsx';
+import { doneWith, today, type Where } from '../desk/forClaude.ts';
+import { Write } from '../Write.tsx';
+import { dayName, inWords } from './ComingUp.tsx';
+import { ToClaude } from './ToClaude.tsx';
+import { Copy, Fold, MainButton, QuietButton, runsTooLong, SideButton } from '../parts.tsx';
+
+const soonBy = (s: Step) => isSoon(s, today()) ? s.due : null;
+const sameRank = (a: Step, b: Step) => soonBy(a) === soonBy(b) && a.servesGoal === b.servesGoal && a.blocked === b.blocked && a.behind === b.behind;
+const others = (n: number, one: string, many: string) => `${n} other ${n === 1 ? `track ${one}` : `tracks ${many}`}`;
+
+/** The rule's reason, in the order the rule looks at things. */
+export function whyThis(step: Step, steps: Step[]): string {
+  if (step.listed) return `It is number ${step.listed.at} on the board’s list${step.listed.kpi ? `, for ${step.listed.kpi}` : ''}.`;
+  const reasons = [
+    soonBy(step) && (daysUntil(step.due!, today()) < 0 ? 'Its day has passed.' : 'Its day is close.'),
+    step.servesGoal && 'It serves your goal, and it waits for you.',
+    step.behind > 0 && `${others(step.behind, 'waits', 'wait')} for it.`,
+    step.blocked && 'Another open track has to come first.',
+  ].filter(Boolean);
+  if (reasons.length === 0) reasons.push('It waits for you, and nothing blocks it.');
+  const ties = steps.filter((s) => s !== step && sameRank(s, step)).length;
+  if (ties > 0) reasons.push(`${others(ties, 'is', 'are')} just as important; the newest comes first.`);
+  return reasons.join(' ');
+}
+
+/** What to send, with its own copy button, so that no note goes out by accident. */
+function Ready({ title, text, note }: ReadyText) {
+  return (
+    <li className="flex min-w-0 flex-col items-start gap-3 break-words rounded-xl bg-ground p-4 [&>*]:max-w-full">
+      <h3 className="font-bold" dir="auto">{title}</h3>
+      {text !== null && <p className="max-h-60 w-full overflow-y-auto whitespace-pre-wrap break-words" tabIndex={0} role="region" aria-label={title} dir="auto">{text}</p>}
+      {note && <p className="text-ink/80" dir="auto">{note}</p>}
+      {text !== null && <Copy text={text} label="Copy this text" done="Copied" name={`Copy the text ${title}`} />}
+    </li>
+  );
+}
+
+/** The items of the list that nobody waits for the owner with, so that it is clear why the card is not about them. */
+function Under({ list }: { list: BoardList }) {
+  const others = list.items.filter((i) => i.state === 'claude' || i.state === 'stuck');
+  return others.length > 0 && (
+    <ul className="mt-3 space-y-1 text-ink/80">
+      {others.map((i) => <li key={i.at} dir="auto">{i.state === 'claude' ? `Claude is at work on number ${i.at}` : `Number ${i.at} waits for somebody else`}: {i.what}</li>)}
+    </ul>
+  );
+}
+
+type Props = { where: Where; list: BoardList | null; /** Nothing on the list needs the owner, and they have not picked anything else. */ isQuiet: boolean; steps: Step[]; at: number; onGo: () => void; /** The owner works on this one, so it stays here. */ onStay: () => void; onSkip: () => void; hasGoal: boolean; withoutReason: number };
+
+/** The one thing the owner has to do now: how, with what, and a way to say that it is done. */
+export function NextStep({ where, list, isQuiet, steps, at, onGo, onStay, onSkip, hasGoal, withoutReason }: Props) {
+  const [saying, setSaying] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  const close = () => { setSaying(false); card.current?.focus(); };
+  const step = steps[at];
+  const silent = withoutReason > 0 && `${withoutReason} more ${withoutReason === 1 ? 'track waits' : 'tracks wait'} without saying for what.`;
+  if (!step) {
+    return (
+      <section aria-label="Next step" className="rounded-2xl bg-card p-6 sm:px-8">
+        <h2 className="text-3xl font-extrabold">Nothing waits for you</h2>
+        <p className="mt-2">No started track names something you have to do. {silent}</p>
+      </section>
+    );
+  }
+  if (list && isQuiet) {
+    return (
+      <section aria-label="Next step" className="rounded-2xl bg-card p-6 sm:px-8">
+        <h2 className="text-3xl font-extrabold">Nothing on the board’s list needs you now</h2>
+        <Under list={list} />
+        <p className="mt-3 max-w-prose">{steps.length === 1 ? 'One other track waits' : `${steps.length} other tracks wait`} for you. The board did not put {steps.length === 1 ? 'it' : 'them'} on the list.</p>
+        <div className="mt-4"><SideButton onClick={onStay}>Look at {steps.length === 1 ? 'it' : 'them'}</SideButton></div>
+      </section>
+    );
+  }
+  const { room, todo, howTo, texts, due, number, forClaude, listed, runningSince } = step;
+  const isQuestion = todo.trimEnd().endsWith('?');
+  const [first, ...rest] = todo.split('; ');
+  const ready = texts.filter((t) => t.text !== null).length;
+  return (
+    <section ref={card} tabIndex={-1} aria-label="Next step" className="rounded-2xl bg-card p-6 outline-none sm:px-8">
+      <div className="flex flex-col gap-5 lg:flex-row lg:gap-10">
+        <div className="min-w-0 grow break-words">
+          <h2 className="text-3xl font-extrabold">Do this next, in {room ?? 'Strategy'}</h2>
+          {due && <p className="mt-2 text-lg font-bold">By {dayName(due)}, {inWords(daysUntil(due, today()))}</p>}
+          {howTo.length > 0 ? (
+            <>
+              <ol aria-label="How to do it" className="mt-3 list-decimal space-y-1 pl-6 text-lg">{howTo.map((h, i) => <li key={i} dir="auto">{h}</li>)}</ol>
+              <p className="mt-3" dir="auto">The track waits for this: {todo}</p>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 text-xl" dir="auto">{first}</p>
+              {rest.length > 0 && <p className="mt-1" dir="auto">After that: {rest.join('; ').replace(/^then /, '')}</p>}
+            </>
+          )}
+          {runningSince && <p className="mt-3 font-semibold">{runsTooLong(runningSince)}</p>}
+          <p className="mt-3 text-ink/80">
+            Why: {whyThis(step, steps)}
+            {!room && number !== null && ' No room is set for this track.'}
+            {!hasGoal && ' This project has no goal, so this advice is weaker. Set the score below, and that is the goal.'}
+          </p>
+          <p className="mt-1 text-ink/80" dir="auto">
+            {number === null ? 'It has no track yet. Claude makes one when you give it to Claude.' : `This comes from track ${number}, ${step.title}. When Claude writes into the track, this card changes by itself.`}
+            {list && !listed && ' It is not on the board’s list.'}
+          </p>
+          {list && <Under list={list} />}
+          {silent && <p className="mt-1 text-ink/80">{silent}</p>}
+        </div>
+        <div className="flex shrink-0 flex-col items-start gap-3 lg:w-72 lg:items-stretch">
+          {!saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'I’ve done it'}</MainButton>}
+          <ToClaude where={where} track={step} main={forClaude} />
+          {!saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>I’ve done it</SideButton>}
+          {steps.length > 1 && <SideButton onClick={onSkip}>Not this one ({at + 1} of {steps.length})</SideButton>}
+          <QuietButton onClick={onGo}>See all in {room ?? 'Strategy'}</QuietButton>
+        </div>
+      </div>
+      {saying && (
+        <ClaudeForm then="When Claude has written it into the track, the next step shows here by itself." onClose={close} textFrom={(data) => doneWith(where, step, String(data.get('words')))}>
+          <Write label={isQuestion ? 'Your answer. One line is enough.' : 'What happened? One line is enough, and you can leave it empty.'} name="words" maxLength={2000} autoFocus />
+        </ClaudeForm>
+      )}
+      {texts.length > 0 && (
+        <div className="mt-6">
+          <Fold title={ready === 0 ? 'Texts to send: look at them in the track' : `Ready to send: ${ready} ${ready === 1 ? 'text' : 'texts'}`}>
+            <ul className="mt-3 grid gap-4 lg:grid-cols-2">{texts.map((t, i) => <Ready key={i} {...t} />)}</ul>
+          </Fold>
+        </div>
+      )}
+    </section>
+  );
+}
