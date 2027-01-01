@@ -18,7 +18,8 @@ Reading projects from GitHub and an online version are their own tracks: AM-1017
 - 2027-01-01: the files were copied without their git history, which names the owner's businesses.
 - 2027-01-01: the app's own project documents and the design mock-ups of the old track 3 were not copied, for the same reason. They are kept, with the history, in a private local backup that is never tracked.
 - 2027-01-01: the owner said yes to the app's protection against injected text being part of the public code.
-- 2027-01-01: after the security check, the app cleans the project text it reads and limits how much of it it reads, with tests. Its key is never a program's argument. One choice about when the key changes is still open for the owner; details are kept privately.
+- 2027-01-01: after the security check, the app cleans the project text it reads and limits how much of it it reads, with tests. Its key is never a program's argument.
+- 2027-01-01: the owner chose a new key at every start. The app keeps only the port, so the page stays at the same place and a bookmark works in a browser that the app has opened.
 
 ## Risks
 - Publishing cannot be taken back.
