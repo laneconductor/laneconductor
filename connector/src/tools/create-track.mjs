@@ -7,6 +7,8 @@ import { blobSha } from '../blob.mjs';
 import { nearestLane } from '../vocabulary.mjs';
 
 const REF_TIP_CAP = 100;
+// Track AM-10167 (REQ-28): what these tracks hold may not be meant for everyone who gets the code, so a committed one says where it goes.
+const GOES_WITH_THE_CODE = new Set(['finance', 'legal', 'people', 'partnerships']);
 
 /** A branch whose tip is older than this is old work (a leftover), not a number in flight. */
 export const RECENT_BRANCH_DAYS = 60;
@@ -48,7 +50,7 @@ const input = z.object({
   project: projectField,
   title: z.string().min(1).max(120).describe('Short single-line title.'),
   problem: z.string().min(1).describe('The problem or request in plain markdown (no "## " headings and no "**Name**:" lines).'),
-  type: z.enum(['dev', 'marketing', 'sales', 'support', 'other']).optional().describe('Track type (default dev).'),
+  type: z.enum(['dev', 'marketing', 'sales', 'support', 'product', 'strategy', 'partnerships', 'finance', 'legal', 'people', 'other']).optional().describe('Default dev.'),
   track_kind: z.enum(['bug', 'feature']).optional().describe('Writes the bug or feature form into spec.md.'),
   author_initials: z.string().regex(/^[A-Za-z]{1,6}$/).optional().describe('Folder prefix, e.g. AM (default: the most common here).'),
   auto_run: z.enum(['yes', 'no']).optional().describe('Default no.'),
@@ -59,7 +61,7 @@ const input = z.object({
 export const createTrack = {
   name: 'create_track',
   title: 'Create a track',
-  description: 'Create a new track folder (index.md, spec.md, plan.md, test.md, conversation.md) in the plan lane, queued, and commit it. Allocates the next number. Search with list_tracks first and update a fitting track instead (default yes). Returns `similar_tracks` and a `base` usable directly with update_track.\nExample: "flag a bug: export fails" -> create_track {title: "Export fails", problem: "...", track_kind: "bug"}',
+  description: 'Create a new track folder in the plan lane, queued, and commit it. Allocates the next number. Search with list_tracks first and update a fitting track instead (default yes). Returns `similar_tracks` and a `base` usable directly with update_track.\nExample: "flag a bug: export fails" -> create_track {title: "Export fails", problem: "...", track_kind: "bug"}',
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   input,
   async run({ store, ctx, args }) {
@@ -106,6 +108,7 @@ export const createTrack = {
       const warnings = [];
       if (res.r.commitError) warnings.push(`Files were written but not committed: ${res.r.commitError}`);
       else if (res.r.ignored?.length) warnings.push(`Not committed (gitignored, decision D5): ${res.r.ignored.map((p) => p.split('/').pop()).join(', ')}.`);
+      if (GOES_WITH_THE_CODE.has(args.type) && !res.r.ignored?.includes(trackPath(res.t.folder, 'index'))) warnings.push(`Tracks are committed here: this ${args.type} track goes where the code goes.`);
       if (res.duplicates.length) warnings.push(`Duplicate track numbers: ${res.duplicates.map((d) => `${d.number} (${d.folders.length} folders)`).join(', ')}. Ask the person, then run the repair-duplicates command; it renames the newer folder.`);
       if (res.elsewhere) warnings.push(res.elsewhere);
       if (res.capped) warnings.push(`Track numbers: checked the ${REF_TIP_CAP} newest branch tips only; a number used on an older branch may be handed out again.`);

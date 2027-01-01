@@ -1,4 +1,4 @@
-// The track type on the board: `**Type**` (dev, marketing, sales, support, other; absent means dev) is published in board.json as `y`
+// The track type on the board: `**Type**` (dev, a word for each room, other; absent means dev) is published in board.json as `y`
 // only when it is not dev, and the page shows a label on the card and in the drawer header and a type filter. Fake DOM, no browser
 // (the page was also looked at in a real browser; see the track's notes). The page itself carries no data: it is the same file for every project.
 import { test, after } from 'node:test';
@@ -49,7 +49,7 @@ const hostile = () => stubGlobal('localStorage', { getItem() { throw new Error('
 
 // ---- data ----------------------------------------------------------------------------------------------------------------
 
-test('publishedType: the four non-dev words in any case, nothing for dev, empty, absent or unknown values', () => {
+test('publishedType: the non-dev words in any case, nothing for dev, empty, absent or unknown values', () => {
   assert.equal(publishedType('marketing'), 'marketing');
   assert.equal(publishedType(' Sales '), 'sales');
   assert.equal(publishedType('SUPPORT'), 'support');

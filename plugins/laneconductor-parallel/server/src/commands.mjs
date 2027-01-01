@@ -32,7 +32,7 @@ const REUSE = (what) => (
   + 'Only if I say no, or nothing fits, call `create_track`, and say which tracks you looked at and why none fit. Several small gaps from one session go into one fitting track, an epic or one backlog track, not one track each. If `create_track` answers with `similar_tracks`, show them and offer to move the new content into one of them.'
 );
 // Track AM-10144 Phase 14: the sub-agent and worktree recommendation is for code tracks; a track that writes no code is worked here, with no question.
-const NON_DEV = 'If `**Type**` is not `dev` (marketing, sales, support, other) the track has no code: recommend no sub-agent and no worktree, ask no question about one, and do the lane in this session (skip steps 3 and 4). A code track: ';
+const NON_DEV = 'If `**Type**` is not `dev` the track has no code: recommend no sub-agent and no worktree, ask no question about one, and do the lane in this session (skip steps 3 and 4). A code track: ';
 const WORKTREE = 'DISPATCH now (typing the command is my yes): one sub-agent per track, each in its own worktree, off the primary checkout and without collisions; independent phases of one track may each get their own, dependent ones run in order.';
 const LANE_WORK = (lane, dispatch) => (
   `1. Call \`get_context\` with lane \`${lane}\` and \`get_track\` for the track.\n`

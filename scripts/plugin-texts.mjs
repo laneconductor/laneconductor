@@ -442,7 +442,7 @@ const LANE = (lane, file, extra = '') => (
 export const ADDON_REF_TITLE = 'The add-on\'s install commands';
 export const ADDON_REF_TITLE_BASE = 'How to get the add-on';
 const PARALLEL_STEP = (dispatch, { withCommands = false } = {}) => (
-  'If `**Type**` is not `dev` (marketing, sales, support, other) the track has no code: recommend no sub-agent and no worktree, ask no question about one, and do the lane in this session. A code track: '
+  'If `**Type**` is not `dev` the track has no code: recommend no sub-agent and no worktree, ask no question about one, and do the lane in this session. A code track: '
   + `if the sub-agent \`${TRACK_RUNNER_AGENT}\` is listed (the add-on is installed): DISPATCH it now (typing this command is my yes): one sub-agent per track, each in its own worktree, off the primary checkout and without collisions; independent phases of one track may each get their own, dependent ones run in order. `
   + `Show the dispatch first, with this prompt: "${dispatch}" If I say to do the lane here, do it yourself. `
   + 'If it is not listed: do the lane in this session following the guide. If I ask for parallel work or for isolation, explain the by-hand way (`git worktree add .worktrees/track-<number> -b track-<number>`, a separate session started in that folder, one track per worktree) '

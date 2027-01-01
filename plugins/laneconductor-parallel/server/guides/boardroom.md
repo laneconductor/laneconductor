@@ -19,7 +19,8 @@ no meeting.
 | People | Head of people | What is stuck for lack of time, and who could do it? | `people.md` |
 
 The files are in `conductor/`. A track's room is its `**Room**` marker; without one, by `**Type**`: dev is Engineering,
-marketing is Marketing, sales is Sales, support is Customers.
+marketing is Marketing, sales is Sales, support is Customers, product is Product, strategy is Strategy, partnerships is
+Partnerships, finance and legal are Money and legal, people is People.
 
 ## The meeting
 
@@ -161,7 +162,7 @@ The first line is the room and `data`. The request holds everything: use only it
 - `lines`: one for each role that speaks, `room` spelled as in the table, present rooms only.
 - `question`: the one question, or null; not repeated in `lines`.
 - `go`: the room to go into next and why, or null (a room meeting sets it only when the matter belongs elsewhere).
-- `decisions`: at most 5. `type` is `dev`, `marketing`, `sales`, `support` or `other`; `room` the area the work belongs to,
+- `decisions`: at most 5. `type` is `dev`, `marketing`, `sales`, `support`, `product`, `strategy`, `partnerships`, `finance`, `legal`, `people` or `other`; `room` the area the work belongs to,
   which may differ from the meeting's; `track` an open track that covers it, or null; `against` the ids of earlier decisions it
   cannot hold with. An `[id]` never appears in `lines`. `kpi` is the metric of `kpis.md` it moves, or null; `day` is
   `YYYY-MM-DD` or null (the request says what day today is). `decisions` come most important first.
