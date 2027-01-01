@@ -1,9 +1,9 @@
 # Track AM-10163: Boardroom file, track dates, and boardroom init, write and practice; comment moves a track on
 
-**Lane**: review
-**Lane Status**: queue
+**Lane**: done
+**Lane Status**: success
 **Progress**: 100%
-**Phase**: Built, waiting for review
+**Phase**: Merged to main without a separate review, at the owner's request
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
