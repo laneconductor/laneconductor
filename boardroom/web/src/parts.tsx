@@ -16,7 +16,7 @@ export function SideButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} className={`${side} enabled:hover:bg-ground`} />;
 }
 
-function SmallButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+export function SmallButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} className={small} />;
 }
 
@@ -25,8 +25,8 @@ export function QuietButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} className={`rounded underline underline-offset-4 ${focus}`} />;
 }
 
-export function SideLink({ small: isSmall = false, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { small?: boolean }) {
-  return <a {...props} className={isSmall ? small : `${side} hover:bg-ground`} />;
+export function SideLink({ small: isSmall = false, main = false, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { small?: boolean; /** The next thing to do here. */ main?: boolean }) {
+  return <a {...props} className={main ? `rounded-xl bg-lamp text-night px-6 py-3 text-lg font-bold hover:brightness-95 ${focus}` : isSmall ? small : `${side} hover:bg-ground`} />;
 }
 
 /**

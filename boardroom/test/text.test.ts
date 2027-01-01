@@ -3,11 +3,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { datesOf } from '../server/projects/dates.ts';
-import { readHowTo } from '../server/projects/howto.ts';
-import { parseKpis } from '../server/projects/kpis.ts';
-import { parseList } from '../server/projects/list.ts';
-import { clean, LONGEST_READ, readText } from '../server/projects/text.ts';
+import { datesOf } from '../shared/read/dates.ts';
+import { readerOf } from '../server/projects/local.ts';
+import { readHowTo } from '../shared/read/howto.ts';
+import { parseKpis } from '../shared/read/kpis.ts';
+import { parseList } from '../shared/read/list.ts';
+import { readText } from '../server/projects/text.ts';
+import { clean, LONGEST_READ } from '../shared/read/text.ts';
 
 let tmp: string;
 beforeAll(async () => { tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'boardroom-text-')); });
@@ -48,7 +50,7 @@ describe('the text of a project', () => {
     parseList(`## Now${' '.repeat(99)}x\n${long('a\n')}`);
     parseList(`## Now\n1. a | Track: ${'1'.repeat(LONGEST_READ)}x`);
     /^[ \t]*- \[ \] /m.test(long('\n \n \nx'));
-    await readHowTo(tmp, 'T');
+    await readHowTo(readerOf(tmp), 'T');
     expect(performance.now() - start).toBeLessThan(5000);
   }, 20_000);
 });

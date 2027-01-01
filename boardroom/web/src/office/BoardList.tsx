@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { agreedList, meetingDue, replacedIn, type BoardItem, type BoardList as List, type Kpis, type Later, type Meeting, type Track } from '../../../shared/api.ts';
+import { useAway } from '../away.ts';
 import { ClaudeForm } from '../desk/ClaudeForm.tsx';
+import { AskClaude, Trust } from '../online/AskClaude.tsx';
+import { meetingMessage } from '../online/messages.ts';
 import { listChanged, setUp, today, type Listed, type Where } from '../desk/forClaude.ts';
 import { agreedText, isWaiting } from '../meeting/agreed.ts';
 import { Copy, day, input, runsTooLong, QuietButton, SideButton } from '../parts.tsx';
@@ -103,6 +106,7 @@ function Change({ where, list, kpis, tracks, onClose }: Pick<Props, 'where' | 'k
 /** What matters most now, in order, from conductor/boardroom.md. How far each item is comes from its track. */
 export function BoardList({ where, goal, list, kpis, tracks, meetings, onMeet }: Props) {
   const [changes, setChanges] = useState(false);
+  const away = useAway();
   const due = list && meetingDue(list, today());
   const agreed = meetings && agreedList(meetings, list);
   // While some are not written down at all, "Agreed, not written down yet" has the same text.
@@ -113,7 +117,8 @@ export function BoardList({ where, goal, list, kpis, tracks, meetings, onMeet }:
         <h2 className="text-2xl font-extrabold">The board’s list</h2>
         {list?.agreedOn && <p className="text-ink/80">Agreed on {day(list.agreedOn)}</p>}
       </div>
-      {!list && (
+      {!list && away && <p className="mt-2 max-w-prose">This repository has no conductor/boardroom.md, so what comes next is a guess from all tracks.</p>}
+      {!list && !away && (
         <>
           <p className="mt-2 max-w-prose">This project has none yet, so what comes next is a guess from all tracks. The list holds the three to five things that matter most now, and “Do this next” follows it.</p>
           <p className="mt-2 max-w-prose">Copy this and paste it in Claude. Claude looks at your goal, your numbers and your tracks, proposes the list, and writes it after your yes. A board meeting makes one too.</p>
@@ -125,7 +130,8 @@ export function BoardList({ where, goal, list, kpis, tracks, meetings, onMeet }:
         <>
           {list.items.length === 0 ? <p className="mt-2">Nothing is on it.</p> : <ol className="mt-2 divide-y-2 divide-ground">{list.items.map((item) => <Item key={item.at} item={item} where={where} />)}</ol>}
           {list.notNow.length > 0 && <p className="mt-2 text-ink/80" dir="auto">Not now: {list.notNow.map((l) => l.what).join('; ')}</p>}
-          <div className="mt-3"><QuietButton onClick={() => setChanges(true)}>Change the list</QuietButton></div>
+          {!away && <div className="mt-3"><QuietButton onClick={() => setChanges(true)}>Change the list</QuietButton></div>}
+          {away && <div className="mt-3"><Trust /></div>}
         </>
       )}
       {missing && (
@@ -138,6 +144,7 @@ export function BoardList({ where, goal, list, kpis, tracks, meetings, onMeet }:
         <div className="mt-4 flex flex-col items-start gap-3">
           <p className="max-w-prose text-lg"><strong>It is time for a board meeting.</strong> {due === 'done' ? 'Everything on the list is done.' : 'The list is a week old.'}</p>
           {onMeet && <SideButton onClick={onMeet}>Meet now</SideButton>}
+          {away && <div className="flex flex-wrap gap-3"><AskClaude message={meetingMessage('Strategy')} label="Meet now" /></div>}
         </div>
       )}
     </section>

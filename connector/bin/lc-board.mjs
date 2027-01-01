@@ -28,14 +28,12 @@
 // <dir> may not be inside the repo's conductor/ folder.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { buildBoard, boardPageData, workflowFlow, BOARD_PAGE_PATH, DEFAULT_LANES, sameBoard } from '../src/board.mjs';
+import { boardPageData, workflowFlow, BOARD_PAGE_PATH, DEFAULT_LANES, sameBoard } from '../src/board.mjs';
+import { boardFromFiles } from '../src/board-input.mjs';
 import { blobSha } from '../src/blob.mjs';
 import { buildDoc, buildProjectDocs, selectDocTracks, githubBase, githubFolderUrl, DOC_FIELDS, CONVERSATION_FIELD, EXPLAIN_FIELD, PROJECT_TABS, markUnrecordedStatistics, MAX_DOCS, selectDoneTracks, packShards, MAX_DONE_SHARDS } from '../src/board-docs.mjs';
 import { scanText } from '../src/scan.mjs';
 import { deploysForBoard } from '../src/deploys.mjs';
-import { parseMarkers } from '../src/markers.mjs';
-import { outcomeCandidate } from '../src/owner-steps.mjs';
-import { parseKpis } from '../src/kpis.mjs';
 import { gatherFacts, classifyFacts, nextCard } from '../src/next.mjs';
 import { rankFromExplains } from '../src/explain-rank.mjs';
 import { resolveStateBranch } from '../src/state-branch.mjs';
@@ -54,22 +52,17 @@ if (Number.isNaN(Date.parse(now))) die(`--now is not a date: ${now}`);
 const readText = (p) => fs.readFile(p, 'utf8').catch(() => null);
 const readJson = async (p) => { try { return JSON.parse(await readText(p)); } catch { return null; } };
 
-const wf = await readJson(path.join(repo, 'conductor/workflow.json'));
-const lanes = Object.keys(wf?.lanes ?? {});
 const cfg = await readJson(path.join(repo, '.laneconductor.json'));
 const project = typeof cfg?.project?.name === 'string' && cfg.project.name.trim() ? cfg.project.name.trim() : path.basename(repo);
 
 const tracksDir = path.join(repo, 'conductor/tracks');
 const dirs = (await fs.readdir(tracksDir, { withFileTypes: true }).catch(() => [])).filter((d) => d.isDirectory());
-const entries = await Promise.all(dirs.map(async (d) => {
-  const content = await readText(path.join(tracksDir, d.name, 'index.md'));
-  // Track AM-10147: `outcome_missing` needs to know whether spec.md has a `## KPI` block, but only a marketing or sales track at done:success with no outcome can be flagged, so only those spec.md files are read.
-  const spec = content !== null && outcomeCandidate(parseMarkers(content).values) ? await readText(path.join(tracksDir, d.name, 'spec.md')) : null;
-  return { folder: d.name, index: content === null ? null : { content, sha: blobSha(content) }, ...(spec === null ? {} : { spec: { content: spec, sha: blobSha(spec) } }) };
-}));
-
-const kpis = parseKpis(await readText(path.join(repo, 'conductor/kpis.md')));
-const board = buildBoard(entries, { lanes: lanes.length ? lanes : DEFAULT_LANES, generatedAt: now, project, workflow: wf, kpis });
+const { board, workflow: wf, lanes } = await boardFromFiles({
+  read: async (file) => { const content = await readText(path.join(repo, file)); return content === null ? null : { content, sha: blobSha(content) }; },
+  folders: dirs.map((d) => d.name),
+  generatedAt: now,
+  project,
+});
 
 const checkFile = opt('--check');
 const siteDir = opt('--site');

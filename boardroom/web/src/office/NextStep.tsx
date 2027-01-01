@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { daysUntil, isSoon, type BoardList, type ReadyText, type Step } from '../../../shared/api.ts';
+import { useAway } from '../away.ts';
 import { ClaudeForm } from '../desk/ClaudeForm.tsx';
+import { Trust } from '../online/AskClaude.tsx';
 import { doneWith, today, type Where } from '../desk/forClaude.ts';
 import { Write } from '../Write.tsx';
 import { dayName, inWords } from './ComingUp.tsx';
@@ -95,6 +97,7 @@ type Props = { where: Where; list: BoardList | null; /** It is the one the offic
 /** In a room: what the owner has to do there, how, with what, and a way to say that it is done. */
 export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, withoutReason }: Props) {
   const [saying, setSaying] = useState(false);
+  const away = useAway();
   const card = useRef<HTMLElement>(null);
   const close = () => { setSaying(false); card.current?.focus(); };
   const silent = silentOf(withoutReason);
@@ -126,18 +129,19 @@ export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, wi
             {!hasGoal && ' This project has no goal, so this advice is weaker. Set a target under Score in the office, and that is the goal.'}
           </p>
           <p className="mt-1 text-ink/80" dir="auto">
-            {number === null ? 'It has no track yet. Claude makes one when you give it to Claude.' : `This comes from track ${number}, ${step.title}. When Claude writes into the track, this card changes by itself.`}
+            {number === null ? 'It has no track yet. Claude makes one when you give it to Claude.' : `This comes from track ${number}, ${step.title}.${away ? '' : ' When Claude writes into the track, this card changes by itself.'}`}
             {list && !listed && ' It is not on the board’s list.'}
           </p>
           {list && <Under list={list} />}
           {silent && <p className="mt-1 text-ink/80">{silent}</p>}
         </div>
         <div className="flex shrink-0 flex-col items-start gap-3 lg:w-72 lg:items-stretch">
-          {!saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'I’ve done it'}</MainButton>}
-          <ToClaude where={where} track={step} main={forClaude} />
-          {!saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>I’ve done it</SideButton>}
+          {!away && !saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'I’ve done it'}</MainButton>}
+          <ToClaude where={where} track={step} main={forClaude || away !== null} />
+          {!away && !saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>I’ve done it</SideButton>}
         </div>
       </div>
+      {away && <div className="mt-4"><Trust /></div>}
       {saying && (
         <ClaudeForm then="When Claude has written it into the track, the next step shows here by itself." onClose={close} textFrom={(data) => doneWith(where, step, String(data.get('words')))}>
           <Write label={isQuestion ? 'Your answer. One line is enough.' : 'What happened? One line is enough, and you can leave it empty.'} name="words" maxLength={2000} autoFocus />

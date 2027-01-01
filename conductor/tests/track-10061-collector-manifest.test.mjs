@@ -162,7 +162,8 @@ describe('TC-10: firebase.json wires the vendor generator as a predeploy hook', 
 describe('TC-11: /health stays covered by both hosting targets\' rewrite tables', () => {
   it('firebase.json rewrites /health and /health/** for both targets', () => {
     const firebaseJson = JSON.parse(readFileSync(join(repoRoot, 'firebase.json'), 'utf8'));
-    for (const site of firebaseJson.hosting) {
+    // Track 10176: the app site is static files only, so the API's paths are asked of the other site.
+    for (const site of firebaseJson.hosting.filter((s) => s.target !== 'app')) {
       const sources = site.rewrites.map((r) => r.source);
       assert.ok(sources.includes('/health'), `${site.target}: missing "/health" rewrite`);
       assert.ok(sources.includes('/health/**'), `${site.target}: missing "/health/**" rewrite`);

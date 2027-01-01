@@ -283,4 +283,4 @@ export function boardPageData(board, { docFolders = [], doneShards = null, docsD
 }
 
 /** Where the static page lives; it is shipped byte for byte and never carries data. */
-export const BOARD_PAGE_PATH = new URL('./board-page.html', import.meta.url);
+export const BOARD_PAGE_PATH = new URL(/* @vite-ignore */ './board-page.html', import.meta.url);

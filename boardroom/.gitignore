@@ -3,6 +3,7 @@ conductor/tracks/**/conversation.json
 .worktrees/
 node_modules/
 dist/
+dist-online/
 .env
 conductor/tracks/
 conductor/tracks-summary.md

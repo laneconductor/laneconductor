@@ -1,5 +1,6 @@
 import { daysUntil, type DatedThing } from '../../../shared/api.ts';
 import { today, updateDates, type Where } from '../desk/forClaude.ts';
+import { useAway } from '../away.ts';
 import { Copy, Fold } from '../parts.tsx';
 
 const SHOWN = 5;
@@ -33,13 +34,14 @@ function One({ thing: { day, what, kind, number, title, room } }: { thing: Dated
 /** Everything in the open tracks that has a day, from every room, the soonest first. */
 export function ComingUp({ where, dates }: { where: Where; dates: DatedThing[] }) {
   const list = (some: DatedThing[]) => <ul className="mt-2 divide-y-2 divide-ground">{some.map((d, i) => <One key={`${d.id} ${d.day} ${i}`} thing={d} />)}</ul>;
+  const away = useAway();
   return (
     <section aria-label="Coming up" className="rounded-2xl bg-card p-6 sm:px-8">
       <h2 className="text-2xl font-extrabold">Coming up</h2>
-      {dates.length === 0 && <p className="mt-2 max-w-prose">No open track has a date where the Boardroom looks for it. Paste this in Claude, and it collects the days you have already agreed on.</p>}
+      {dates.length === 0 && <p className="mt-2 max-w-prose">No open track has a date where the Boardroom looks for it.{!away && ' Paste this in Claude, and it collects the days you have already agreed on.'}</p>}
       {dates.length > 0 && list(dates.slice(0, SHOWN))}
       {dates.length > SHOWN && <div className="mt-2"><Fold title={`Later: ${dates.length - SHOWN}`}>{list(dates.slice(SHOWN))}</Fold></div>}
-      <div className="mt-4"><Copy text={updateDates(where)} label={dates.length === 0 ? 'Collect the dates with Claude' : 'Update the dates with Claude'} /></div>
+      {!away && <div className="mt-4"><Copy text={updateDates(where)} label={dates.length === 0 ? 'Collect the dates with Claude' : 'Update the dates with Claude'} /></div>}
     </section>
   );
 }

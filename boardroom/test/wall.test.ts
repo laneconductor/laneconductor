@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { readProject } from '../server/projects/summary.ts';
-import { columnOf, lanesOf, nextOf } from '../server/projects/wall.ts';
+import { readProject } from '../server/projects/local.ts';
+import { columnOf, lanesOf, nextOf } from '../shared/read/wall.ts';
 
 const fixtures = path.join(import.meta.dirname, 'fixtures');
 const script = (name: string) => path.join(fixtures, 'scripts', `${name}.mjs`);

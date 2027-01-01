@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import type { ErrorAnswer, ReadErrorCode } from '../shared/api.ts';
 import { refuse } from './guard.ts';
-import { ReadError } from './projects/board.ts';
+import { ReadError } from '../shared/read/text.ts';
 
 const HEADERS = {
   'Cache-Control': 'no-store',
@@ -13,7 +13,7 @@ const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 };
 
-const STATUS: Record<ReadErrorCode, number> = { project_missing: 503, script_missing: 503, script_failed: 502, file_unreadable: 503 };
+const STATUS: Record<ReadErrorCode, number> = { project_missing: 503, script_missing: 503, script_failed: 502, file_unreadable: 503, github_failed: 502, github_limit: 429 };
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',

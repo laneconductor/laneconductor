@@ -1,8 +1,8 @@
-import { isSoon, ownDate, ROOMS, type Progress, type Room, type Step } from '../../shared/api.ts';
+import { isSoon, ownDate, ROOMS, type Progress, type Room, type Step } from '../api.ts';
 import type { BoardTrack } from './board.ts';
 import { dayOf } from './dates.ts';
 import { typeOf, type Markers } from './markers.ts';
-import { readText } from './text.ts';
+import type { Read } from './source.ts';
 
 export type OpenTrack = BoardTrack & { markers: Markers };
 export type RoomSettings = Record<string, Room>;
@@ -45,10 +45,10 @@ export const canPlan = ({ lane }: BoardTrack) => ['backlog', 'plan', 'planning']
  * Whether it is ready to be built. The lane does not tell by itself, because some projects put a planned track back in the backlog,
  * so an open step in the plan counts too.
  */
-export async function canRun(project: string, { lane, lane_status, folder, markers }: OpenTrack): Promise<boolean> {
+export async function canRun(read: Read, { lane, lane_status, folder, markers }: OpenTrack): Promise<boolean> {
   if (!['backlog', 'plan', 'planning', 'implement', 'in-progress'].includes(lane?.toLowerCase() ?? '')) return false;
   if (typeOf(markers) !== 'dev' || lane_status === 'running' || lane_status === 'waiting' || /^yes\b/i.test(markers.get('waiting for reply') ?? '')) return false;
-  const plan = await readText(project, 'conductor', 'tracks', folder, 'plan.md') ?? '';
+  const plan = await read('conductor', 'tracks', folder, 'plan.md') ?? '';
   return /^[ \t]*- \[ \] /m.test(plan);
 }
 

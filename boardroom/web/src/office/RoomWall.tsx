@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import type { Progress, ProgressByTrack, Room, Track, Wall } from '../../../shared/api.ts';
+import { useAway } from '../away.ts';
 import type { Where } from '../desk/forClaude.ts';
+import { AskClaude, Trust } from '../online/AskClaude.tsx';
+import { moveMessage, nextMessage } from '../online/messages.ts';
 import { Copy, QuietButton, SideButton, SideLink } from '../parts.tsx';
 import { claudeLink, InClaude } from './InClaude.tsx';
 import { ToClaude } from './ToClaude.tsx';
@@ -69,6 +72,7 @@ function Note({ track: t, how, where, moves }: NoteProps) {
   const held: Held = { number: t.number, lane: t.lane, running: t.status === 'running' };
   const waits = t.state === 'waiting';
   const command = t.next?.command ?? null;
+  const away = useAway();
   return (
     <li data-note={t.number} className={`note relative flex flex-col gap-2 rounded-md px-3 pb-3 pt-4 ${waits ? 'note-waiting text-night' : ''} ${moves.dragged?.number === t.number ? 'note-lifted' : ''}`}>
       <span className="pin" aria-hidden="true" />
@@ -84,6 +88,7 @@ function Note({ track: t, how, where, moves }: NoteProps) {
             {t.lane === 'backlog' && t.canRun && <InClaude what="Run" track={t.number} folder={where.folder} />}
             {t.lane === 'backlog' && t.canPlan && <InClaude what="Plan" track={t.number} folder={where.folder} />}
           </div>
+          <Trust />
         </div>
       </details>
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -99,10 +104,14 @@ function Note({ track: t, how, where, moves }: NoteProps) {
           <p className="break-words" dir="auto">{t.next.why}</p>
           {command && (
             <>
-              <code className="text-xs [overflow-wrap:anywhere]">{command}</code>
+              {!away && <code className="text-xs [overflow-wrap:anywhere]">{command}</code>}
               <div className="flex flex-wrap gap-2">
-                <Copy small isShown text={command} label="Copy" name={`Copy the next step of track ${t.number}`} />
-                <SideLink small href={claudeLink(where.folder, command)} aria-label={`Do the next step of track ${t.number} in Claude`}>Open in Claude</SideLink>
+                {away ? <AskClaude small message={nextMessage(t.number, command)} label="Open in Claude" name={`Do the next step of track ${t.number} in Claude`} /> : (
+                  <>
+                    <Copy small isShown text={command} label="Copy" name={`Copy the next step of track ${t.number}`} />
+                    <SideLink small href={claudeLink(where.folder, command)} aria-label={`Do the next step of track ${t.number} in Claude`}>Open in Claude</SideLink>
+                  </>
+                )}
               </div>
             </>
           )}
@@ -143,6 +152,7 @@ function Column({ lane, tracks, finished, progress, where, moves }: { lane: stri
 /** Moving writes nothing here: it gives the command, and the note moves when Claude has changed the track. */
 function MoveAsk({ held, to, where, onCancel }: { held: Held; to: string; where: Where; onCancel: () => void }) {
   const command = `/laneconductor:move ${held.number} ${to}:queue`;
+  const away = useAway();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     panel.current?.focus({ preventScroll: true });
@@ -154,12 +164,17 @@ function MoveAsk({ held, to, where, onCancel }: { held: Held; to: string; where:
       {held.lane === 'done' && <p className="font-semibold">It is done. Moving it out of Done opens a finished track again.</p>}
       {held.running && <p className="font-semibold">It says running: Claude may be at work on it right now.</p>}
       <p>Give this to Claude. The note moves once the track’s file says so.</p>
-      <code className="[overflow-wrap:anywhere]">{command}</code>
+      {!away && <code className="[overflow-wrap:anywhere]">{command}</code>}
       <div className="flex flex-wrap items-center gap-3">
-        <Copy main isShown text={command} label="Copy" name={`Copy the move command for track ${held.number}`} />
-        <SideLink href={claudeLink(where.folder, command)} aria-label={`Move track ${held.number} in Claude`}>Open in Claude</SideLink>
+        {away ? <AskClaude main message={moveMessage(held.number, to)} label="Open in Claude" name={`Move track ${held.number} in Claude`} /> : (
+          <>
+            <Copy main isShown text={command} label="Copy" name={`Copy the move command for track ${held.number}`} />
+            <SideLink href={claudeLink(where.folder, command)} aria-label={`Move track ${held.number} in Claude`}>Open in Claude</SideLink>
+          </>
+        )}
         <SideButton onClick={onCancel}>Cancel</SideButton>
       </div>
+      <Trust />
     </div>
   );
 }

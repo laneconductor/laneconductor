@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Kpis } from '../../../shared/api.ts';
+import { useAway } from '../away.ts';
 import { day, input, SideButton } from '../parts.tsx';
 import { ClaudeForm } from './ClaudeForm.tsx';
 import { Bar, Stars, STARS, starsFor } from './Stars.tsx';
@@ -10,11 +11,12 @@ const numberIn = (data: FormData, name: string) => { const v = String(data.get(n
 /** For a project without metrics in kpis.md: starts one, with the number its goal is about. */
 function NoScore({ where, goal }: { where: Where; goal: string | null }) {
   const [editing, setEditing] = useState(false);
+  const away = useAway();
   return (
     <section aria-label="Score" className="rounded-2xl bg-card p-6 sm:px-8">
       <h2 className="text-2xl font-extrabold">No score yet</h2>
       <p className="mt-1">One real number shows whether the goal comes closer. It belongs in the project’s kpis.md.</p>
-      {!editing ? <div className="mt-4"><SideButton onClick={() => setEditing(true)}>Set the score</SideButton></div> : (
+      {away ? null : !editing ? <div className="mt-4"><SideButton onClick={() => setEditing(true)}>Set the score</SideButton></div> : (
         <ClaudeForm then="The score changes here by itself when Claude has written it into kpis.md." onClose={() => setEditing(false)} textFrom={(data) => firstMetric(where, goal, { label: String(data.get('label')), target: numberIn(data, 'target')!, value: numberIn(data, 'value') })}>
           <p>Pick the one number your goal is about. Count people or money, not features.</p>
           <label className="font-semibold">What it counts
@@ -62,6 +64,7 @@ function Metric({ item }: { item: Item }) {
 
 /** Where the current goal stands: the metrics, targets and numbers of kpis.md. */
 export function ScoreBoard({ kpis, where, goal }: { kpis: Kpis | null; where: Where; goal: string | null }) {
+  const away = useAway();
   const [editing, setEditing] = useState(false);
   const items = kpis?.items ?? [];
   const played = items.filter((item) => item.goal);
@@ -105,7 +108,7 @@ export function ScoreBoard({ kpis, where, goal }: { kpis: Kpis | null; where: Wh
           <ul className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((item) => <Metric key={item.metric} item={item} />)}
           </ul>
-          <div className="mt-6"><SideButton onClick={() => setEditing(true)}>Type in numbers</SideButton></div>
+          {!away && <div className="mt-6"><SideButton onClick={() => setEditing(true)}>Type in numbers</SideButton></div>}
         </>
       )}
     </section>

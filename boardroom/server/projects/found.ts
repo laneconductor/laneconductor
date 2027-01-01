@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Project } from '../config.ts';
-import { clean } from './text.ts';
+import { clean } from '../../shared/read/text.ts';
 
 const hasTracks = async (folder: string) =>
   (await fs.stat(path.join(folder, 'conductor', 'tracks')).catch(() => null))?.isDirectory() ?? false;
