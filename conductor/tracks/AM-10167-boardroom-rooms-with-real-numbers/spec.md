@@ -1,5 +1,22 @@
 # Spec: Rooms with real numbers
 
+## The living office (2027-01-01)
+The owner: "everything should be gamified [...] we can either go into a meeting or see, push a note and see what needs to be
+done [...] and not just a big list of text", and "yes, living office first, then one talking person". Where an older part below
+says something else about the layout, this holds.
+
+- REQ-13: The main screen is the office. Above it: the project, its goal and the next step in a few lines (heading, one line of
+  what to do, its day, "Go to <room>", "Not this one"). No lists.
+- REQ-14: A room with something only the owner can do shows how many. A room with nothing shows no number and stays still.
+- REQ-15: The people in rooms that need the owner move, and the person in the next room says so in a bubble. Nothing moves
+  without a real event (AM-10171), and nothing moves when the system asks for reduced motion.
+- REQ-16: Pushing a room goes into it: its picture, a meeting, the full next step (how, why, "I've done it", texts to send) and
+  its tracks.
+- REQ-17: Under the office, one button for each thing in it, each with its count: Whiteboard (the board's list), Calendar
+  (coming up), Score, Meetings (not written down yet, what became of decisions, past meetings) and Files (project files and all
+  rooms). Each opens alone, with a way back.
+- REQ-18: Everything the page could do before it can still do.
+
 ## What holds now (2026-12-31)
 Where an older part below says something else, this holds. REQ-7 to REQ-12 are built; the numbers in the rooms (REQ-1 to REQ-6) are not.
 - The card "Do this next, in <room>" shows the publish steps from the track's `## Draft`, the texts to send (from spec.md and the files that the draft names), and what the track waits for. Words around a text are shown as "Not copied". Where it is not clear what to send and what is a note, there is no copy button, and the card says to read it in the track.
@@ -62,6 +79,9 @@ goal and nearly all have type `dev`, so the room itself had to be chosen by hand
 - A click on a room lists its started tracks and how many are in its backlog.
 
 ## Decisions
+- 2027-01-01: Living office first; one talking person comes after it (AM-10171). The painted people are part of the picture, so
+  in this step only their heads move. People who walk need the office painted again without them.
+- 2027-01-01: "Leave a note" is not in this step. What a note should do is not decided.
 - 2026-12-30: The old LaneConductor web app is not reused. It is parked, needs its own database and background sync, and its
   server is experimental and currently unmaintained. The Boardroom is for deciding; the board is for following the work.
 - 2026-12-30: The owner asked for business development, People (hiring) and Strategy. Seeing stuck work in front of them is
@@ -74,3 +94,4 @@ goal and nearly all have type `dev`, so the room itself had to be chosen by hand
 - Partners can belong to different projects, and version 1 shows one project. Does the Partnerships room show all
   projects together? It would need the project list from AM-10169.
 - Agreements and what partners say are private. Decide what this room may read before it is planned.
+- What "leave a note" does: kept for the next meeting, or written into the project now.
