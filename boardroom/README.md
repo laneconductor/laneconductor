@@ -1,0 +1,72 @@
+# LC Boardroom
+
+See how a business is doing, and decide what happens next. LaneConductor track files are the engine underneath.
+
+Today it is one page with a switch between your projects. An office shows the one room to go to next, what to do there and why.
+A click on a room lists its tracks. The score board shows the metrics and
+targets of the current goal from the project's `conductor/kpis.md` (a table, or a heading for each metric), and where they stand, from a "Now" column
+(`27% on 2026-12-31, before 20% on 2026-12-12`) or a line `**Now**: ...`. You type in new numbers, copy a text for Claude, and Claude writes them there. The office also shows
+what became of the decisions you approved, from the lanes of their tracks. Each metric with a number to
+reach has three stars to win, one for each third of the way; a number nobody has counted starts at 0 and says so. Without that file the
+page helps you start one with a single number. You can call a board
+meeting, or meet in one room: Claude plays the experts, asks you questions and proposes decisions. The app only reads
+your projects. What you approve in a meeting stays in sight beside the talk, and one button copies it as a request for Claude. Paste it
+in Claude: it writes the decisions into the tracks, with a short mark beside each, and the page finds the marks and shows the track by
+itself. The page looks every 3 seconds whether the project's files changed, and reads them again when they are quiet. "Plan in Claude"
+and "Run in Claude" on a track open a terminal with Claude in the project and LaneConductor's plan or implement command typed in. Press
+Enter to start it, then watch, answer and allow things there; the Boardroom takes no part in it. "Copy" copies the command instead, for
+when the link does nothing (Claude's command line sets it up the first time you use it). All of this needs the `laneconductor` plugin in Claude.
+It all runs on your own computer; a meeting sends the project's goal, open tracks, earlier decisions and LaneConductor files to
+Claude: `product.md`, `tech-stack.md`, `workflow.md`, `quality-gate.md`, `kpis.md`, `product-guidelines.md`, `design-language.md`,
+`user-stories.md`, the files of the business areas (`marketing.md`, `sales.md`, `partnerships.md`, `customers.md`,
+`money-and-legal.md`, `people.md`) and `deployment-stack.md`. So keep passwords and keys out of them. The page shows the same files.
+Its open work is in the tracks of this repository (`conductor/tracks/*-boardroom-*`).
+
+## Set up
+
+You need Node 22.18 or later, Claude's command line (`claude`, signed in) for the meetings, and this repository. Run the commands below in its `boardroom` folder.
+
+1. Run `npm install`.
+2. Create `~/.config/lc-boardroom/config.json` with your own full paths:
+
+```json
+{
+  "projects": [
+    { "name": "My project", "path": "/path/to/a/project/with/conductor/tracks" }
+  ],
+  "boardScript": "/path/to/laneconductor/connector/bin/lc-board.mjs",
+  "plugin": "/path/to/laneconductor/plugins/laneconductor"
+}
+```
+
+`plugin` is the folder of LaneConductor's plugin, version 1.11.0 or later. Meetings go by its `/laneconductor:boardroom` command; without this
+line everything but the meetings works.
+
+This is for the whole app, and you can leave it out:
+
+- `"model": "opus"`: the Claude model for the meetings.
+
+The page can add a project whose folder is beside one you already have, and remove one from the list. Scores and meetings are
+kept in `state.json`, next to the settings file.
+
+A project can also have these two:
+
+- `"goal": { "id": "Goal 0", "text": "Prove people will pay" }`: what the project is about now. Tracks whose `**Serves**`,
+  `**Maps To**` or `**KPI Maps To**` line starts with the id come first.
+  The score board takes the table under the `kpis.md` heading that starts with the id, or else the first table.
+- `"rooms": { "12": "Customers" }`: the room of a track, by its number, when its type does not tell.
+
+A track can be the next step when it waits and its `**Waiting Reason**` starts with the owner, for example "Owner: pick the
+testers", or when it has an `**Owner Action**`.
+
+## Use
+
+`npm start` builds the page, starts the server and opens your browser. Press Ctrl+C to stop it. The address stays the
+same, so you can bookmark the page; it works while the Boardroom runs. The port and the secret key are kept in `address.json`, next to the
+settings file. Delete that file and start again to get a new address and key.
+
+## Work on it
+
+`npm run dev` rebuilds the page when a file in `web/` changes; reload to see it. Restart it after a change in `server/`.
+
+The checks are in [conductor/quality-gate.md](conductor/quality-gate.md).

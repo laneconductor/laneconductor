@@ -1,0 +1,11 @@
+conductor/tracks/**/conversation.md
+conductor/tracks/**/conversation.json
+.worktrees/
+node_modules/
+dist/
+.env
+conductor/tracks/
+conductor/tracks-summary.md
+conductor/advice-log/
+test-results/
+playwright-report/

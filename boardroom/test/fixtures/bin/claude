@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+// Stands in for Claude's command line. It notes how it was started, and answers by what the meeting text says.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const text = fs.readFileSync(0, 'utf8');
+fs.appendFileSync(path.join(process.env.HOME, 'claude-calls.jsonl'), `${JSON.stringify({ args: process.argv.slice(2), env: Object.keys(process.env), cwd: process.cwd(), text })}\n`);
+const say = (answer) => process.stdout.write(JSON.stringify(answer));
+const talk = text.slice(text.indexOf('</information>'));
+
+if (fs.existsSync(path.join(process.env.HOME, 'slowly'))) await new Promise((r) => setTimeout(r, 60_000));
+if (fs.existsSync(path.join(process.env.HOME, 'signed-out'))) {
+  say({ is_error: true, result: 'Login expired · Run /login to sign in again' });
+  process.exitCode = 1;
+} else if (talk.trim().split('\n\n').at(-1).startsWith('Owner pushes back')) {
+  say({ is_error: false, structured_output: { lines: [{ room: 'Strategy', text: 'Fair. We leave it.' }], question: 'What would you do instead?', go: null, decisions: [] } });
+} else if (talk.includes('propose the decisions') && /\[([0-9a-f]{8})\] "Ask ten people/.test(text)) {
+  say({ is_error: false, structured_output: {
+    lines: [{ room: 'Strategy', text: 'Nobody is ready for them.' }], question: null, go: null,
+    decisions: [{ title: 'Ask nobody yet', why: 'It is not ready.', type: 'marketing', track: 2, against: [/\[([0-9a-f]{8})\] "Ask ten people/.exec(text)[1], 'deadbeef'] }],
+  } });
+} else if (talk.includes('propose the decisions')) {
+  say({ is_error: false, structured_output: {
+    lines: [{ room: 'Strategy', text: 'Two things to do.' }], question: null, go: null,
+    decisions: [
+      { title: 'Ask ten people; $(touch hacked)', why: 'Nobody has tried it.', type: 'other', room: 'Partnerships', track: null },
+      { title: 'Finish the running work', why: 'It is close.', type: 'dev', track: 2 },
+      { title: 'Point at nothing', why: 'The track is made up.', type: 'dev', track: 999 },
+    ],
+  } });
+} else {
+  say({ is_error: false, structured_output: {
+    lines: [{ room: 'Marketing', text: 'Nobody knows us yet.' }, { room: 'Strategy', text: 'Start with people.' }],
+    question: 'Who tried it last week?', go: { room: 'Marketing', why: 'it blocks the goal' }, decisions: [],
+  } });
+}
