@@ -83,7 +83,7 @@ A board meeting also ends with the list: on the yes, write it as "The boardroom 
 - A missing file: create it; a business-area file from its template ("Business-area files" of `setup/templates.md`), which
   adds only the approved line. In a public repository, or one with no remote, all six area files and `boardroom.md` go into
   `.gitignore` together, before the first is written.
-- Ask before any commit; never push. Never write the owner's strengths or weaknesses into a project.
+- In a meeting, ask before any commit; never push. Never write the owner's strengths or weaknesses into a project.
 
 ## The boardroom file
 
