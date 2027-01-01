@@ -13,8 +13,8 @@ says something else about the layout, this holds.
 - REQ-16: Pushing a room goes into it: its picture, a meeting, the full next step (how, why, "I've done it", texts to send) and
   its tracks.
 - REQ-17: Under the office, one button for each thing in it, each with its count: Whiteboard (the board's list), Calendar
-  (coming up), Score, Meetings (not written down yet, what became of decisions, past meetings) and Files (project files and all
-  rooms). Each opens alone, with a way back.
+  (coming up), Score, Meetings (not written down yet, what became of decisions, past meetings) and Files (project files). Each
+  opens alone, with a way back. The count of open tracks in all rooms stays as one folded line at the foot.
 - REQ-18: Everything the page could do before it can still do.
 
 ## What holds now (2026-12-31)

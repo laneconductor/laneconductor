@@ -20,9 +20,9 @@ The commands in `conductor/quality-gate.md`. For the Boardroom, in `boardroom/`:
 - [x] TC-12: Both of the owner's projects - expected: the same rooms as in the picture they approved
 
 ### Phase 3: The living office
-- [ ] TC-13: The main screen - expected: the office and the next step in a few lines; no list of tracks, board items or dates
-- [ ] TC-14: Numbers on rooms - expected: each room that needs the owner says how many; the others say nothing
-- [ ] TC-15: Into a room and back, with mouse and keyboard - expected: picture, meeting, full card, tracks; focus follows
-- [ ] TC-16: Each thing under the office - expected: it opens alone and everything that was on the page before works in it
-- [ ] TC-17: Movement - expected: only in rooms that need the owner; none with reduced motion
-- [ ] TC-18: Phone width - expected: no sideways scrolling
+- [x] TC-13: The main screen - expected: the office and the next step in a few lines; no list of tracks, board items or dates
+- [x] TC-14: Numbers on rooms - expected: each room that needs the owner says how many; the others say nothing
+- [x] TC-15: Into a room and back, with mouse and keyboard - expected: picture, meeting, full card, tracks; focus follows
+- [x] TC-16: Each thing under the office - expected: it opens alone and everything that was on the page before works in it
+- [x] TC-17: Movement - expected: only in rooms that need the owner; none with reduced motion
+- [x] TC-18: Phone width - expected: no sideways scrolling

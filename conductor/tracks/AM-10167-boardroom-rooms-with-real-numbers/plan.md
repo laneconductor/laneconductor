@@ -21,9 +21,9 @@
 **Problem**: The page is lists and text, so it does not feel like a game.
 **Solution**: The office is the main screen; lists live in the rooms and the things in the office (REQ-13 to REQ-18).
 
-- [ ] A few lines for the next step above the office; the full card inside the room
-- [ ] A room is its own view: picture, meeting, next step, tracks
-- [ ] Whiteboard, Calendar, Score, Meetings and Files as buttons with counts
-- [ ] A number on each room that needs the owner
-- [ ] Heads that move and a bubble where the owner is needed; still with reduced motion
-- [ ] Change the browser tests to the new layout
+- [x] A few lines for the next step above the office; the full card inside the room
+- [x] A room is its own view: picture, meeting, next step, tracks
+- [x] Whiteboard, Calendar, Score, Meetings and Files as buttons with counts
+- [x] A number on each room that needs the owner
+- [x] Heads that move and a bubble where the owner is needed; still with reduced motion
+- [x] Change the browser tests to the new layout
