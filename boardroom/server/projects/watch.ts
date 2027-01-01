@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Place } from '../../shared/api.ts';
 import { isProjectFile } from './docs.ts';
+import { readStart } from './text.ts';
 
 type File = { folder: string | null; file: string; changed: number; size: number };
 
@@ -59,7 +60,7 @@ export async function findMarks(project: string): Promise<Map<string, Places>> {
     const number = /^(?:[A-Za-z]+-)?(\d+)-/.exec(folder ?? '')?.[1];
     if (folder === null ? !isProjectFile(name) : !number) return;
     const place = number ? Number(number) : name;
-    const text = withoutNotNow(await fs.readFile(file, 'utf8').catch(() => ''));
+    const text = withoutNotNow(await readStart(file).catch(() => ''));
     const kind = !number || ['index.md', 'spec.md', 'plan.md'].includes(name) ? 'work' : 'notes';
     // An editor may have broken the line inside the mark, also in a quoted text.
     for (const [, id] of text.matchAll(/Boardroom[\s>]+decision[\s>]+([0-9a-f]{8})\b/g)) {

@@ -25,7 +25,7 @@ export function parseList(text: string): { agreedOn: string | null; items: Writt
   for (const line of text.replace(/\r/g, '').replace(/\n[ \t]+(?=\S)/g, ' ').split('\n')) {
     const heading = /^#{1,3}\s+(.*?)\s*$/.exec(line)?.[1];
     if (heading !== undefined) part = heading.toLowerCase();
-    else parts.set(part, [...(parts.get(part) ?? []), line]);
+    else (parts.get(part) ?? parts.set(part, []).get(part)!).push(line.slice(0, 2000));
   }
   const linesOf = (name: string, start: RegExp) => (parts.get(name) ?? []).flatMap((line) => {
     const item = start.test(line) ? fieldsOf(line.replace(start, '')) : null;

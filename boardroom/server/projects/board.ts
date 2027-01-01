@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import type { ReadErrorCode } from '../../shared/api.ts';
+import { clean } from './text.ts';
 
 const run = promisify(execFile);
 
@@ -39,7 +40,7 @@ function parseBoard(text: string): Board {
     return {
       number: t.number as number,
       folder: t.folder,
-      title: t.title,
+      title: clean(t.title),
       lane: t.lane,
       lane_status: t.lane_status,
       archived: t.archived === true,

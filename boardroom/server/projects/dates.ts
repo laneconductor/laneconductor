@@ -24,7 +24,7 @@ export function datesOf(markers: Markers, { isWaiting }: { isWaiting: boolean })
   const others = (markers.get('dates') ?? '').split(/;\s*(?=\d{4}-\d{2}-\d{2}(?!\d))/).flatMap((part) => {
     const [, written, what] = /^\s*(\d{4}-\d{2}-\d{2})(?!\d)[\s:,–-]*([\s\S]*)$/.exec(part) ?? [];
     const day = dayOf(written);
-    return day ? [{ day, what: what!.replace(/[\s;]+$/, '').slice(0, 300) || null, kind: 'planned' as const }] : [];
+    return day ? [{ day, what: what!.slice(0, 1000).replace(/[\s;]+$/, '').slice(0, 300) || null, kind: 'planned' as const }] : [];
   });
   return [
     ...(action && due ? [{ day: due, what: action, kind: 'owner' as const }] : []),

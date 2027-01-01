@@ -45,7 +45,7 @@ export async function canRun(project: string, { lane, lane_status, folder, marke
   if (!['backlog', 'plan', 'planning', 'implement', 'in-progress'].includes(lane?.toLowerCase() ?? '')) return false;
   if (typeOf(markers) !== 'dev' || lane_status === 'running' || lane_status === 'waiting' || /^yes\b/i.test(markers.get('waiting for reply') ?? '')) return false;
   const plan = await readText(project, 'conductor', 'tracks', folder, 'plan.md') ?? '';
-  return /^\s*- \[ \] /m.test(plan);
+  return /^[ \t]*- \[ \] /m.test(plan);
 }
 
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

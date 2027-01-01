@@ -1,3 +1,4 @@
+import { clean as visible } from '../projects/text.ts';
 import { dayOf } from '../projects/dates.ts';
 import { randomUUID } from 'node:crypto';
 import { nameOfPlace, replacedIn, ROLE, ROOMS, stillWritten, TRACK_TYPES, type Decision, type DeskAnswer, type Line, type Meeting, type Place, type Room, type TrackType, type Turn } from '../../shared/api.ts';
@@ -22,7 +23,7 @@ const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !=
  * down with these words, it would say that another decision stands there.
  */
 function onOneLine(text: string, most: number): string {
-  let clean = text;
+  let clean = visible(text);
   // Again and again, because what is left around one could be a mark too.
   for (let before = ''; before !== clean;) {
     before = clean;

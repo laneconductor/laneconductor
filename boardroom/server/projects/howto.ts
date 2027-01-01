@@ -33,7 +33,8 @@ function sectionsOf(text: string): Section[] {
     if (heading) sections.push({ level: heading[1]!.length, title: plain(heading[2]!).slice(0, 200), lines: [], isBroken });
     else sections.at(-1)!.lines.push(line);
   }
-  return sections;
+  // No draft has more; without an end, a file of headings only would take very long.
+  return sections.slice(0, 500);
 }
 
 /** The steps of a numbered list. A line that goes on below its number belongs to it. */
