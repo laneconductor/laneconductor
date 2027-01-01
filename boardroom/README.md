@@ -63,7 +63,9 @@ testers", or when it has an `**Owner Action**`.
 
 `npm start` builds the page, starts the server and opens your browser. Press Ctrl+C to stop it. The address stays the
 same, so you can bookmark the page; it works while the Boardroom runs. The port and the secret key are kept in `address.json`, next to the
-settings file. Delete that file and start again to get a new address and key.
+settings file. Delete that file and start again to get a new address and key. When another program has taken the port, the key
+changes for good, so make the bookmark again. The browser is opened through `open.html`, in the same folder; a browser that cannot
+read that folder (some snap installs) shows no page, and then you open the address that the terminal shows.
 
 ## Work on it
 

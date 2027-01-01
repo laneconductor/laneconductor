@@ -4,7 +4,7 @@ import http from 'node:http';
 import net, { type AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createServer, listen, type Routes } from '../server/http.ts';
 import { createRoutes } from '../server/routes.ts';
 import { Store } from '../server/store.ts';
@@ -187,8 +187,12 @@ describe('the start command', () => {
       if (!match) throw new Error(`never said ${pattern}: ${out}`);
       return match;
     };
+    started.push(child);
     return { child, until, out: () => out };
   }
+  const started: ReturnType<typeof spawn>[] = [];
+  // A test that fails must leave no Boardroom running.
+  afterEach(() => { for (const child of started.splice(0)) child.kill(); });
   const config = async (name = 'config') => {
     const file = path.join(tmp, `${name}.json`);
     await fs.writeFile(file, JSON.stringify({ projects: [{ name: 'Sample', path: sample }], boardScript: script('good') }));
@@ -223,14 +227,13 @@ describe('the start command', () => {
     await stop(three);
   });
 
-  it('takes another port and another key for once when a program has the usual port', async () => {
+  it('takes another port when a program has the usual one, and never uses the old key again', async () => {
     const env = await config();
     const file = path.join(tmp, 'address.json');
     await fs.rm(file, { force: true });
     const one = await start(['--no-open'], env);
     const [, port, key] = await one.until(ADDRESS);
     await stop(one);
-    const kept = await fs.readFile(file, 'utf8');
     const other = http.createServer().listen(Number(port), '127.0.0.1');
     await new Promise((resolve) => other.once('listening', resolve));
     const two = await start(['--no-open'], env);
@@ -239,9 +242,35 @@ describe('the start command', () => {
     expect(secondPort).not.toBe(port);
     expect((await ask(Number(secondPort), '/api/project?name=Sample', { 'x-boardroom-key': key! })).status).toBe(401);
     expect((await ask(Number(secondPort), '/api/project?name=Sample', { 'x-boardroom-key': secondKey! })).status).toBe(200);
-    expect(await fs.readFile(file, 'utf8')).toBe(kept);
     await stop(two);
     await new Promise((resolve) => other.close(resolve));
+    // The usual port again, and a key that the other program cannot have.
+    const three = await start(['--no-open'], env);
+    const [, thirdPort, thirdKey] = await three.until(ADDRESS);
+    expect(thirdPort).toBe(port);
+    expect(thirdKey).not.toBe(key);
+    expect((await ask(Number(port), '/api/project?name=Sample', { 'x-boardroom-key': key! })).status).toBe(401);
+    await stop(three);
+  });
+
+  it.skipIf(process.platform === 'win32')('opens the browser without the key in the program’s arguments', async () => {
+    const env = await config('open');
+    const bin = path.join(tmp, 'bin');
+    const seen = path.join(tmp, 'opened');
+    await fs.mkdir(bin, { recursive: true });
+    // Stands for the program that opens the browser, and writes down what it was given.
+    for (const name of ['xdg-open', 'open']) await fs.writeFile(path.join(bin, name), `#!/bin/sh\nprintf '%s' "$*" > "${seen}"\n`, { mode: 0o755 });
+    const app = await start([], { ...env, PATH: `${bin}${path.delimiter}${process.env.PATH}` });
+    const [address, , key] = await app.until(ADDRESS);
+    let given = '';
+    for (let i = 0; i < 100 && !given; i++) {
+      await new Promise((r) => setTimeout(r, 50));
+      given = await fs.readFile(seen, 'utf8').catch(() => '');
+    }
+    expect(given).not.toContain(key);
+    expect((await fs.stat(given)).mode & 0o777).toBe(0o600);
+    expect(await fs.readFile(given, 'utf8')).toContain(address);
+    await stop(app);
   });
 
   it('does not run twice on one settings file, and starts again after a crash', async () => {
