@@ -28,8 +28,8 @@ A non-dev track has no branch, so a pass closes it as `done:success`: nothing to
 0b. **KPI window.** If `**KPI Check After**` in `index.md` is in the future, ask
    "KPI window not reached, Xh remaining. Measuring now may be unreliable. Run anyway? (y/n)" and
    stop on "n". When an automatic run launched you it already checked the time; skip this.
-1. **KPI measurement (before any code check).** Read `**Type**`. If it is non-dev (`marketing`,
-   `sales`, `support`, `other`) or `spec.md` has a `## KPI` block, read
+1. **KPI measurement (before any code check).** Read `**Type**`. If it is not `dev`
+   or `spec.md` has a `## KPI` block, read
    the KPI value by hand from the source the `## KPI` block names (`**Source**` and `**Source Config**`)
    or, when it cannot be read from here, ask the person for the number; compare it with `**Target**`
    and `**Threshold**`, and write `**KPI Actual**: N` and `**KPI Snapshot**: {JSON of what you read}`

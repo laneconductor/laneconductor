@@ -25,7 +25,8 @@ no meeting.
 | People | Head of people | What is stuck for lack of time, and who could do it? | `people.md` |
 
 The files are in `conductor/`. A track's room is its `**Room**` marker; without one, by `**Type**`: dev is Engineering,
-marketing is Marketing, sales is Sales, support is Customers.
+marketing is Marketing, sales is Sales, support is Customers, product is Product, strategy is Strategy, partnerships is
+Partnerships, finance and legal are Money and legal, people is People.
 
 ## The meeting
 
@@ -167,7 +168,7 @@ The first line is the room and `data`. The request holds everything: use only it
 - `lines`: one for each role that speaks, `room` spelled as in the table, present rooms only.
 - `question`: the one question, or null; not repeated in `lines`.
 - `go`: the room to go into next and why, or null (a room meeting sets it only when the matter belongs elsewhere).
-- `decisions`: at most 5. `type` is `dev`, `marketing`, `sales`, `support` or `other`; `room` the area the work belongs to,
+- `decisions`: at most 5. `type` is `dev`, `marketing`, `sales`, `support`, `product`, `strategy`, `partnerships`, `finance`, `legal`, `people` or `other`; `room` the area the work belongs to,
   which may differ from the meeting's; `track` an open track that covers it, or null; `against` the ids of earlier decisions it
   cannot hold with. An `[id]` never appears in `lines`. `kpi` is the metric of `kpis.md` it moves, or null; `day` is
   `YYYY-MM-DD` or null (the request says what day today is). `decisions` come most important first.
@@ -193,15 +194,14 @@ Before any track is created (`newTrack`, `reportaBug`, `featureRequest`, or you 
 
 #### newTrack `[name] [description]`
 
-Do "Search first" above, and continue here only when it ends in "create". With the add-on, call `create_track` (it takes the same fields, including the merge mode and auto run
-markers). By hand, write the files exactly as it would:
+Do "Search first" above, and continue here only when it ends in "create". With the add-on, call `create_track` (same fields, merge mode and auto run included). By hand, write the files exactly as it would:
 
 1. **Number and author initials.** Take initials from `git config user.name` (first letter of each
-   word, at most 3, `XX` if unset: "Asaf Meller" -> `AM`, "John von Neumann" -> `JVN`). Find the
+   word, at most 3, `XX` if unset: "Asaf Meller" -> `AM`). Find the
    highest existing number by scanning every folder name under `conductor/tracks/`, ignoring any prefix (`10022-slug` and
    `AM-10022-slug` both give `10022`). The number is that plus one, never zero-padded (`AM-1`, `AM-10`; `1` for the first track).
    The id is `INITIALS-<n>` without the slug; the folder is `INITIALS-<n>-slug/`.
-2. **Create `conductor/tracks/INITIALS-<n>-slug/index.md` right away**, for fast feedback:
+2. **Create `conductor/tracks/INITIALS-<n>-slug/index.md` right away**:
    ```markdown
    # Track INITIALS-<n>: [name]
 
@@ -209,15 +209,16 @@ markers). By hand, write the files exactly as it would:
    **Lane Status**: queue
    **Progress**: 0%
    **Phase**: New
-   **Type**: [dev|marketing|sales|support|other]
+   **Type**: [dev|marketing|sales|support|product|strategy|partnerships|finance|legal|people|other]
    **Merge Mode**: direct
    **Auto Run**: no
    **Author**: INITIALS
    **Created By**: user@email.com
    **Summary**: [description]
    ```
-   `**Type**` defaults to `dev`; `**Merge Mode**` and `**Auto Run**` to `direct` and `no` (as create_track does). Write `pr` / `yes` only when the
-   user asks for it on this track ("this one needs a PR, auto-run it").
+   `**Type**` defaults to `dev`; `**Merge Mode**` and `**Auto Run**` to `direct` and `no`. Write `pr` / `yes` only when the
+   user asks for it on this track. A committed `finance`, `legal`, `people` or `partnerships`
+   track: say in one line that it goes where the code goes.
 3. **Non-dev types.** For `marketing`, `sales` or `support`, say which of the skills the Type works best with are installed. A skill is
    installed when it is in the session's skills list, in `claude plugin list`, or in `.claude/skills/` or `~/.claude/skills/`; an older
    name counts. For each one installed say "you have `<skill>` installed, use it before writing the content". Offer the missing ones:
