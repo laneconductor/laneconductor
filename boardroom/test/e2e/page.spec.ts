@@ -91,7 +91,12 @@ test('TC-26, TC-27, TC-28, TC-32: shows the open tracks and reads again on reloa
   expect(problems).toEqual([]);
 });
 
-test('a bookmark of the open page works in a new tab', async ({ page, context }) => {
+test('a bookmark of the open page works in a new tab, also after the key changed', async ({ page, context }) => {
+  // What this browser remembers from an earlier start, which the address of this one replaces.
+  await page.goto(`${address.split('#')[0]}#key=${'a'.repeat(43)}`);
+  await expect(page.getByRole('alert')).toContainText('npm start');
+  await page.close();
+  page = await context.newPage();
   await page.goto(address);
   await expect(page.getByText('6 open tracks')).toBeVisible();
   const bookmark = page.url();

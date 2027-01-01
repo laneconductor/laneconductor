@@ -206,28 +206,41 @@ describe('the start command', () => {
     await gone;
   };
 
-  it('TC-23: keeps its address between starts, in a file only the owner can read', async () => {
+  it('TC-23: keeps its port between starts, has a new key each time, and writes no key down', async () => {
     const env = await config();
     const file = path.join(tmp, 'address.json');
+    const saved = async () => JSON.parse(await fs.readFile(file, 'utf8'));
     await fs.rm(file, { force: true });
     const one = await start(['--no-open'], env);
-    const [first, port, key] = await one.until(ADDRESS);
+    const [, port, key] = await one.until(ADDRESS);
     expect((await fs.stat(file)).mode & 0o777).toBe(0o600);
+    expect(await saved()).toEqual({ port: Number(port) });
     await stop(one);
     const two = await start(['--no-open'], env);
-    expect((await two.until(ADDRESS))[0]).toBe(first);
-    expect((await ask(Number(port), '/api/project?name=Sample', { 'x-boardroom-key': key! })).status).toBe(200);
+    const [, samePort, secondKey] = await two.until(ADDRESS);
+    expect(samePort).toBe(port);
+    expect(secondKey).not.toBe(key);
+    expect((await ask(Number(port), '/api/project?name=Sample', { 'x-boardroom-key': key! })).status).toBe(401);
+    expect((await ask(Number(port), '/api/project?name=Sample', { 'x-boardroom-key': secondKey! })).status).toBe(200);
     await stop(two);
-    // One that cannot be used is replaced.
-    await fs.writeFile(file, '{"port":80,"key":"short"}');
+    // A file of an earlier version holds a key too: it is not used, and goes from the file.
+    const kept = 'a'.repeat(43);
+    await fs.writeFile(file, JSON.stringify({ port: Number(port), key: kept }));
     const three = await start(['--no-open'], env);
-    const [, , newKey] = await three.until(ADDRESS);
-    expect(newKey).not.toBe(key);
-    expect(JSON.parse(await fs.readFile(file, 'utf8')).key).toBe(newKey);
+    const [, thirdPort, thirdKey] = await three.until(ADDRESS);
+    expect(thirdPort).toBe(port);
+    expect(thirdKey).not.toBe(kept);
+    expect(await saved()).toEqual({ port: Number(port) });
     await stop(three);
+    // One that cannot be used is replaced.
+    await fs.writeFile(file, '{"port":80}');
+    const four = await start(['--no-open'], env);
+    const [, newPort] = await four.until(ADDRESS);
+    expect(await saved()).toEqual({ port: Number(newPort) });
+    await stop(four);
   });
 
-  it('takes another port when a program has the usual one, and never uses the old key again', async () => {
+  it('takes another port when a program has the usual one, and comes back to it', async () => {
     const env = await config();
     const file = path.join(tmp, 'address.json');
     await fs.rm(file, { force: true });
@@ -244,12 +257,11 @@ describe('the start command', () => {
     expect((await ask(Number(secondPort), '/api/project?name=Sample', { 'x-boardroom-key': secondKey! })).status).toBe(200);
     await stop(two);
     await new Promise((resolve) => other.close(resolve));
-    // The usual port again, and a key that the other program cannot have.
+    // The usual port again.
     const three = await start(['--no-open'], env);
     const [, thirdPort, thirdKey] = await three.until(ADDRESS);
     expect(thirdPort).toBe(port);
-    expect(thirdKey).not.toBe(key);
-    expect((await ask(Number(port), '/api/project?name=Sample', { 'x-boardroom-key': key! })).status).toBe(401);
+    expect([key, secondKey]).not.toContain(thirdKey);
     await stop(three);
   });
 

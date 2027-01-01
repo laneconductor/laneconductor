@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { listenAtSameAddress } from './address.ts';
+import { listenAtSamePort } from './address.ts';
 import { ConfigError, configFile, loadConfig } from './config.ts';
 import { createServer } from './http.ts';
 import { claudeCommand } from './meeting/claude.ts';
@@ -42,11 +42,11 @@ try {
   });
   // Leave in the ordinary way, so that a Claude at work is stopped too.
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(0));
-  const { port, key, isUsual } = await listenAtSameAddress(path.join(path.dirname(file), 'address.json'), (key) => createServer({ key, pageDir, routes }));
+  const { port, key, isUsual } = await listenAtSamePort(path.join(path.dirname(file), 'address.json'), (key) => createServer({ key, pageDir, routes }));
   // The part after # is never sent to a server; the page takes the key from it.
   const address = `http://127.0.0.1:${port}/#key=${key}`;
   console.log(`LC Boardroom is running. Press Ctrl+C to stop it.\n\n${address}\n`);
-  if (!isUsual) console.log('Another program uses the usual port, so this address is for this time only. Stop that program and start the Boardroom again, then make your bookmark again: the key has changed.\n');
+  if (!isUsual) console.log('Another program uses the usual port, so the page is somewhere else this time. To have it at its usual place again, stop that program and start the Boardroom again.\n');
   if (!process.argv.includes('--no-open')) await openBrowser(address, path.join(path.dirname(file), 'open.html'));
 } catch (error) {
   if (!(error instanceof ConfigError)) throw error;
