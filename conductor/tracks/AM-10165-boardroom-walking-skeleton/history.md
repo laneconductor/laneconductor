@@ -1,0 +1,24 @@
+# History: Track AM-10165
+
+- 2026-12-30 20:31Z ℹ️ Created at project setup.
+- 2026-12-30 20:37Z ℹ️ Classified as **Track Kind**: feature - a new app, nothing to fix.
+- 2026-12-30 20:38Z ⚠️ Serves no KPI: KPI-1 in kpis.md is not decided yet.
+- 2026-12-30 20:38Z ✅ Plan complete - track now at plan:success.
+- 2026-12-30 21:06Z ℹ️ Implementation started in the primary checkout, uncommitted: the repository has no commits, so no worktree is possible.
+- 2026-12-30 21:10Z ✅ Phases 1 to 4 built in 96459f0: 39 unit and server tests and 5 browser tests pass with the real board script, none skipped.
+- 2026-12-30 21:10Z ✅ Read the first project; a separate count gave the same per type. Both folders had the same git status before and after.
+- 2026-12-30 21:10Z ✅ Pushed to a private repository on the owner's word.
+- 2026-12-30 21:10Z ⚠️ Not done: TC-33 with the owner's own settings, TC-36 from a phone, TC-37 by hand (the server was stopped with Ctrl+C's signal and left no process).
+- 2026-12-30 21:25Z ✅ Switch between projects added (REQ-7): 45 unit and server tests and 6 browser tests pass, none skipped. The owner's settings file was made on their word with the first product and the second product; both read correctly.
+- 2026-12-30 23:23Z ✅ Checks of quality-gate.md run on 1f96757 on the owner's approval: typecheck, build, 123 unit and server tests and 17 browser tests pass, none skipped.
+- 2026-12-30 23:23Z ✅ Safety checks on a fresh server: 16 requests answered or refused as the rules say, listens on 127.0.0.1 only, closed on this computer's 12 network addresses, gone after the Ctrl+C signal.
+- 2026-12-30 23:23Z ✅ One meeting with the real claude on a throwaway project: no tools, settings, connectors or saved session; the project changed only when a decision was approved (it became a track).
+- 2026-12-30 23:23Z ⚠️ Left for the owner: TC-36 from a phone, and the yes to the safety rules.
+- 2026-12-30 23:24Z ✅ TC-36: the owner's phone on the same network got "refused to connect" (ERR_CONNECTION_REFUSED) while the server was running.
+- 2026-12-31 00:00Z ✅ The owner accepted the safety rules, with the app only reading projects (8da92af). TC-33 counts as seen: the owner has started it with npm start and used it on the first product.
+- 2026-12-31 00:00Z ✅ Implementation complete - moved to review.
+- 2026-12-31 00:11Z ⚠️ REVIEW FAILED: two blocking defects (an open page hides that reading fails; an unreadable tracks folder shows as 0 open tracks). The safety rules held.
+- 2026-12-31 00:28Z ✅ All findings of the review of 1c6d693 fixed, with tests (commit fcdbd0c). Moved to review.
+- 2026-12-31 09:17Z ⚠️ REVIEW FAILED at 2719d14: four blocking defects, all in the new to-do card (wrong text offered to send, a very long line froze the server, an old request stayed, "Not this one" got stuck).
+- 2026-12-31 09:17Z ✅ All findings fixed, with tests (cd0f34c). The fixes have not been reviewed again.
+- 2027-01-01 18:23Z ✅ Owner's wish: the address stays the same between starts (23dc77c), see D6. 182 unit and 26 browser tests pass. Not reviewed, not pushed.

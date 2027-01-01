@@ -1,0 +1,13 @@
+# History: Track AM-10167
+
+- 2026-12-30 20:31Z ℹ️ Created at project setup.
+- 2026-12-30 20:53Z ℹ️ Notes from the design talk written to spec.md.
+- 2026-12-30 20:57Z ℹ️ Rooms agreed in the design talk written to spec.md.
+- 2026-12-30 20:58Z ℹ️ Partnerships became a room of its own.
+- 2026-12-30 21:25Z ℹ️ Next-step rule added from the owner's ask (REQ-7 to REQ-12) and tried on both projects. Moved up: this is the next track to plan.
+- 2026-12-30 21:33Z ℹ️ Phase 1 planned and started on the owner's word ("build the office with the sign into the app").
+- 2026-12-30 21:36Z ✅ Phase 1 built in 2619a80: 76 unit and server tests and 8 browser tests pass, none skipped. Both of the owner's projects give the room from the approved picture. The owner's settings got a goal for the first product and a room for one track of the second product.
+- 2026-12-30 21:36Z ℹ️ Back to plan for Phase 2, not to review: the track is only half done. Phase 1 has had no separate review.
+- 2026-12-30 22:12Z ✅ Owner: pushing Marketing did nothing. The room was already open below the picture; a push now goes to it, and the next-step card has a button too.
+- 2026-12-30 22:48Z ✅ Owner asked for dark mode: the page follows the computer's setting; a test checks the contrast of all text in both.
+- 2026-12-31 09:17Z ✅ The to-do card, folded sections and a goal from kpis.md are built, reviewed with AM-10165, and the findings fixed.
