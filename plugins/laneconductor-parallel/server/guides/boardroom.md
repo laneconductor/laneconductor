@@ -100,7 +100,7 @@ Agreed on 2027-03-02.
 
 `Now`: three to five items (fewer when fewer matter), numbered in order, each starting with a verb, no `|` in its text.
 `KPI`: a metric of `kpis.md` or `none`. `Track`: a number or `none`. A mark only where a decision came with one. `Not now`:
-put off on purpose. `Meetings`: newest first, the last ten.
+put off on purpose, never with a mark. `Meetings`: newest first, the last ten.
 
 ## `boardroom init [goal]`
 
@@ -122,20 +122,29 @@ Blocks, each optional (a missing one changes nothing): `project:` (another folde
 3. `retired:` in a track, say it no longer holds and why, change what it plans, dates too, and remove that mark everywhere
    in the track; in a `conductor/` file take out the whole line.
 4. `now:`, `not now:` replace those sections, `agreed on:` that line. `its track` is the number of the track the decision
-   went into. Standing rules are not listed; putting something off goes to `Not now`, as the thing itself. After a meeting
+   went into. Standing rules are not listed. A decision that puts something off or leaves it out is not one: it goes in its track and
+   under `Not now`, named as the thing itself. After a meeting
    (`agreed on:`), an open item of `Now` that `now:` lacks goes to `Not now`: say which and ask.
-5. A day goes into `By:` and the track's header: `**Owner Action Due**` when the track waits for the owner, else
+5. A day goes into `By:` and the track's header: `**Owner Action Due**` (the day alone) when the track waits for the owner, else
    `**Dates**: <YYYY-MM-DD> <what happens>; ...`, soonest first. A day changed in `now:` replaces the old one in the track
    (not there: add nothing). A new order alone changes no track.
 6. `meetings:` add at the top if missing; keep ten.
-7. Commit only the files you changed, by name (an ignored file that git does not track stays out); never push. Say what you wrote where, and any
+7. Commit the files you changed, by name (an ignored file that git does not track stays out); never push. Say what you wrote where, and any
    decision you could not write, with why. Build nothing.
 
 ## `boardroom practice <folder>`
 
 A made-up project to try this on, only in a new or empty folder (none named: ask). Invent a small business with a goal;
-write `conductor/product.md`, `kpis.md`, the area files and about eight tracks across the rooms, with days close and past
-and one waiting for the owner. End with a `boardroom write` text to paste there, with one decision not in its files yet.
+write `conductor/product.md`, `kpis.md`, the area files and about eight tracks across the rooms, with no script. Headers carry days
+close and past, `**Dates**: <YYYY-MM-DD> <what happens>`, and one waits for the owner: `**Lane Status**: waiting`,
+`**Owner Action**: <what>`, `**Owner Action Due**: <YYYY-MM-DD>` (the day alone). End with this to paste there, about a
+decision not in any file yet:
+
+```
+/laneconductor:boardroom write
+decisions:
+- Track <n>, for <room>, agreed on <YYYY-MM-DD>: <decision>. Why: <why> [Boardroom decision <8 hex letters>]
+```
 
 ## Data mode (an app calls)
 
