@@ -23,13 +23,14 @@ things around", "we can pass to the agents in a copy-paste command", "everything
 "very similar [to the board in Claude], but with a graphical mode". Where an older part below says something else, this holds.
 
 - REQ-19: A room shows its tracks as a board instead of the list. One column for each lane that work passes through (plan,
-  implement, review, quality gate), in the project's order; old lane names stand under their new lane. Backlog is folded.
+  implement, review, quality gate), in the project's own names and order, old names too (`planning`, `in-progress`); a
+  name the project no longer has stands under its new lane. A move command uses the column's name. Backlog is folded.
   Done shows how many and the five newest. No sprints.
 - REQ-20: A card shows the number, the title, how far it is, its status, its type when not `dev`, and "waits for you".
   Opening it gives everything the list line gave.
 - REQ-21: A card's next step is the one the board in Claude shows: the reason and the command from the board script, so the
-  two never differ. A card in the backlog keeps Plan and Run as the list has them today. Without those fields (an older
-  script) the card shows no next step, and says nothing wrong.
+  two never differ. A card in the backlog keeps Plan and Run as the list has them today. Where the script gives no next
+  step (a lane it does not know, or an older script), the card shows none.
 - REQ-22: A card is moved by dragging it to a column, or with its Move button (keyboard, phone). Moving writes nothing: it
   offers `/laneconductor:move <number> <lane>:queue` to copy or open in Claude. The card stays where it is until the
   track's file says otherwise; then the page moves it by itself. Moving out of done, or a running track, says so first.
@@ -63,8 +64,10 @@ business." A type says how a track is worked and, without a `**Room**` marker, w
   or sub-agent is made. `other` stays.
 - REQ-28: Tracks are files in the project's repository. Creating a money, legal, people or partnerships track in a project
   whose tracks are committed says in one line that the track goes where the code goes.
-- REQ-29: The types ship with the LaneConductor plugin. A project with older plugin parts keeps working: an unknown type is
-  still treated as a type without code. The board of a room does not wait for the new types (the `**Room**` marker works now).
+- REQ-29: The types ship with the LaneConductor plugin. With older plugin parts a new type is only half known: the lane
+  guides already work any type that is not `dev` without code, but the board in Claude shows it as `dev` and creating a
+  track with it is refused. The new version shows and accepts it. The board of a room does not wait for the new types
+  (the `**Room**` marker works now).
 
 ## What holds now (2026-12-31)
 Where an older part below says something else, this holds. REQ-7 to REQ-12 are built; the numbers in the rooms (REQ-1 to REQ-6) are not.
