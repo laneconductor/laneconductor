@@ -74,6 +74,18 @@ the whole address that the terminal shows. The port is kept in `address.json`, n
 opened through `open.html`, in the same folder; a browser that cannot read that folder (some snap installs) shows no
 page, and then you open the address that the terminal shows.
 
+## Online
+
+The same office is a web page at [app.laneconductor.com](https://app.laneconductor.com). It reads a public GitHub
+repository that has LaneConductor tracks, straight from your browser: nothing passes through a server of ours, and nothing
+is written. It shows only what is in the default branch, and none of what is kept on your computer (meetings, the goal and
+rooms from the settings). The talking happens in Claude: a button opens Claude on the web with the repository and a fixed
+message, and offers the same message to copy. A demo with a made-up bakery needs no repository.
+
+`npm run dev:online` runs that page here, `npm run build:online` builds it into `dist-online/`, and
+`npm run deploy:online` puts it online. Its hosting, with the rules for what the page may load and talk to, is the `app`
+target of [../firebase.json](../firebase.json).
+
 ## Work on it
 
 `npm run dev` rebuilds the page when a file in `web/` changes; reload to see it. Restart it after a change in `server/`.

@@ -1,7 +1,6 @@
-import { boardFromFiles } from '../../../connector/src/board-input.mjs';
-import { parseBoard } from './board.ts';
 import type { Source } from './source.ts';
-import { clean, LONGEST_READ, ReadError } from './text.ts';
+import { LONGEST_READ, ReadError } from './text.ts';
+import { treeSource } from './tree.ts';
 
 /**
  * A project read from its public repository on GitHub, by the browser itself: three small requests to its API, which allows
@@ -116,13 +115,14 @@ export async function githubSource(repo: Repo, { fetch, kept, now = Date.now }: 
   const entries = await tree(conductor.sha, true);
   if (!entries.some((e) => e.path === 'tracks' && e.type === 'tree')) throw missing();
 
-  const files = new Map(entries.filter((e) => e.type === 'blob').map((e) => [`conductor/${e.path}`, e]));
+  // A mode of 120000 is a link.
+  const files = new Map(entries.filter((e) => e.type === 'blob').map((e) => [`conductor/${e.path}`, { sha: e.sha, isLink: e.mode === '120000' }]));
   const folders = entries.flatMap((e) => (e.type === 'tree' ? /^tracks\/([^/]+)$/.exec(e.path)?.[1] ?? [] : []));
 
   const inTurn = inTurns(AT_ONCE);
   const asked = new Map<string, Promise<string>>();
   /** The text of one file at the commit that was read. */
-  function text(path: string, { sha }: Entry): Promise<string> {
+  function textOf(path: string, { sha }: { sha: string }): Promise<string> {
     let pending = asked.get(sha);
     if (!pending) {
       pending = (async () => {
@@ -140,36 +140,14 @@ export async function githubSource(repo: Repo, { fetch, kept, now = Date.now }: 
     }
     return pending;
   }
-  /** A link is a file that says where another one is. */
-  const isLink = (e: Entry) => e.mode === '120000';
-
-  return {
+  return treeSource({
     folder,
-    read: async (...parts) => {
-      const path = parts.join('/');
-      const entry = files.get(path);
-      if (!entry) return null;
-      if (isLink(entry)) throw new ReadError('file_unreadable', `${path} of this project is a link to another place, so the Boardroom does not read it. Put the file itself there.`);
-      return clean(await text(path, entry));
-    },
-    board: async () => {
-      try {
-        const { board } = await boardFromFiles({
-          read: async (path) => {
-            const entry = files.get(path);
-            return entry && !isLink(entry) ? { content: await text(path, entry), sha: entry.sha } : null;
-          },
-          folders,
-          generatedAt: new Date(now()).toISOString(),
-          project: repo.name,
-        });
-        return parseBoard(JSON.stringify(board));
-      } catch (cause) {
-        if (cause instanceof ReadError) throw cause;
-        throw new ReadError('script_failed', 'The tracks of this repository could not be made into a board.', cause);
-      }
-    },
+    project: repo.name,
+    files,
+    folders,
+    textOf,
     // And once an hour: a run gets too old without any change in a file.
     stamp: async () => `${commit}.${Math.floor(now() / HOUR)}`,
-  };
+    now,
+  });
 }

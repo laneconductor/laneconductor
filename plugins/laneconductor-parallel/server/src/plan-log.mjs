@@ -34,7 +34,7 @@ const bare = (h) => h.replace(/^[^\p{L}\p{N}]+/u, '');
 export function planLogFindings(content) {
   const text = typeof content === 'string' ? content : '';
   const headings = headingsOf(text).map(bare).filter((h) => DATED.test(h) || LOGWORD.test(h)).length;
-  const bytes = Buffer.byteLength(text);
+  const bytes = new TextEncoder().encode(text).length;
   const oversized = bytes > PLAN_LOG_BYTES;
   return { headings, bytes, oversized, flagged: headings >= PLAN_LOG_HEADINGS || oversized };
 }

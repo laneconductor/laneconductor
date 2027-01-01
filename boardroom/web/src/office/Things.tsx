@@ -20,8 +20,8 @@ export function notes(list: BoardList | null, dates: DatedThing[], unwritten: nu
 }
 
 /** The things in the office, to open one at a time. */
-export function Things({ said, onOpen }: { said: Partial<Record<Thing, string>>; onOpen: (thing: Thing) => void }) {
-  return (Object.keys(THINGS) as Thing[]).map((thing) => (
+export function Things({ said, onOpen, without }: { said: Partial<Record<Thing, string>>; onOpen: (thing: Thing) => void; /** What there is none of here. */ without?: Thing }) {
+  return (Object.keys(THINGS) as Thing[]).filter((thing) => thing !== without).map((thing) => (
     <SideButton key={thing} onClick={() => onOpen(thing)}>
       {THINGS[thing]}
       {/* The space is for a screen reader, which would run the words together. */}

@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
-import type { ProjectFile } from '../../../shared/api.ts';
-import { messageOf, readProjectFiles } from '../api.ts';
+import type { FilesAnswer, ProjectFile } from '../../../shared/api.ts';
+import { messageOf, type Result } from '../api.ts';
 import { FileList, Fold, Problem } from '../parts.tsx';
 
 /** LaneConductor's files about the project: what every expert knows in a meeting. */
-export function ProjectFiles({ boardroomKey, project, stamp }: { boardroomKey: string; project: string; stamp: string }) {
+export function ProjectFiles({ read, project, stamp }: { read: () => Promise<Result<FilesAnswer>>; project: string; stamp: string }) {
   const [files, setFiles] = useState<ProjectFile[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   useEffect(() => {
     let current = true;
-    void readProjectFiles(boardroomKey, project).then((r) => {
+    void read().then((r) => {
       if (!current) return;
       if (r.state === 'ready') setFiles(r.answer.files);
       setProblem(messageOf(r));
     });
     return () => { current = false; };
-  }, [boardroomKey, project, stamp]);
+  }, [read, stamp]);
 
   const missing = files.filter((f) => f.text === null).map((f) => f.name);
   return (
