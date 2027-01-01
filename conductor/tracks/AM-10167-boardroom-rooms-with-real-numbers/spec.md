@@ -17,6 +17,18 @@ says something else about the layout, this holds.
   opens alone, with a way back. The count of open tracks in all rooms stays as one folded line at the foot.
 - REQ-18: Everything the page could do before it can still do.
 
+## A board in each room (asked 2027-01-01, not planned yet)
+The owner: "manage each one of the 8 rooms by a track type [...] a board which is agile, not Scrum, so we can move
+things around", "we can pass to the agents in a copy-paste command", "everything should work together as one system".
+
+- REQ-19: Each room shows its tracks as a board, one column for each lane; the backlog stays folded. No sprints.
+- REQ-20: Moving a card writes nothing. It offers the command for Claude, to copy or open (plan, implement, review,
+  move), as decisions do. The card stands in its new column when the track file says so.
+- REQ-21: One system: what a meeting decides becomes a track in its room, and shows on that room's board.
+- REQ-22: A track's room is its `**Room**` marker, else its type (as built today).
+- Proposed, for the owner to confirm: no new track types. The type says how a track is worked (code or not), and the
+  room says where it belongs, so that the plugin keeps working for projects without the Boardroom.
+
 ## What holds now (2026-12-31)
 Where an older part below says something else, this holds. REQ-7 to REQ-12 are built; the numbers in the rooms (REQ-1 to REQ-6) are not.
 - The card "Do this next, in <room>" shows the publish steps from the track's `## Draft`, the texts to send (from spec.md and the files that the draft names), and what the track waits for. Words around a text are shown as "Not copied". Where it is not clear what to send and what is a note, there is no copy button, and the card says to read it in the track.
