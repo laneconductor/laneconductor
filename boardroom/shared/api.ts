@@ -7,7 +7,27 @@ export type TypeCount = { type: string | null; count: number };
 export type ProjectsAnswer = { projects: string[]; found: string[] };
 
 /** An open track. `waiting` means it waits for the owner. */
-export type Track = { number: number; title: string; room: Room | null; state: 'backlog' | 'waiting' | 'started'; /** It is not past planning yet. */ canPlan: boolean; /** Code, with a plan that has open steps, and nobody is at work on it or waited for. */ canRun: boolean };
+export type Track = {
+  number: number; title: string; room: Room | null; state: 'backlog' | 'waiting' | 'started'; /** It is not past planning yet. */ canPlan: boolean; /** Code, with a plan that has open steps, and nobody is at work on it or waited for. */ canRun: boolean;
+  /** The column it stands in on its room's board. */
+  lane: string;
+  status: string | null;
+  type: string | null;
+  /** In percent. */
+  progress: number | null;
+  next: NextCommand | null;
+};
+
+/** A track's next step, as the board in Claude shows it. `command` is null when there is nothing to run, or nothing the Boardroom knows. */
+export type NextCommand = { why: string; command: string | null };
+
+/** What a room's board needs besides its tracks. */
+export type Wall = {
+  /** The project's lanes in its order, with the backlog and done. */
+  lanes: string[];
+  /** The tracks that are done, by room: how many, and those with the highest numbers. */
+  finished: Partial<Record<Room, { count: number; newest: { number: number; title: string }[] }>>;
+};
 
 /** Something only the owner can do now, and what the rule saw in it. */
 export type Step = {
@@ -71,6 +91,7 @@ export type ProjectAnswer = {
   byType: TypeCount[];
   /** From the settings, or else the first metric of kpis.md with its target. */
   goal: string | null;
+  wall: Wall;
   /** null when there is no conductor/boardroom.md. */
   list: BoardList | null;
   /** The board's list first, in its order, then the best first. */
