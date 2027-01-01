@@ -28,21 +28,21 @@ The commands in `conductor/quality-gate.md`. For the Boardroom, in `boardroom/`:
 - [x] TC-18: Phone width - expected: no sideways scrolling
 
 ### Phase 4: A board in each room
-- [ ] TC-19: A room with tracks in several lanes - expected: one column for each lane in the project's order; backlog folded; done with its count and five newest
-- [ ] TC-20: A project whose workflow uses the old lane names (`planning`, `in-progress`) - expected: columns with those names,
+- [x] TC-19: A room with tracks in several lanes - expected: one column for each lane in the project's order; backlog folded; done with its count and five newest
+- [x] TC-20: A project whose workflow uses the old lane names (`planning`, `in-progress`) - expected: columns with those names,
       the next step the script prints (plan, implement), and the move command with the old name
-- [ ] TC-21: A note's next step, for each lane and status - expected: the same reason and command as the board script prints; none in the backlog but Plan and Run as before
-- [ ] TC-22: A board script without lanes or next steps - expected: the room still shows its tracks, with no next step and no error
-- [ ] TC-23: A lane name or command that is not plain, in `workflow.json` or the script's answer - expected: never shown as a lane and never copied or opened
-- [ ] TC-24: Move by button, mouse and keyboard - expected: `/laneconductor:move N lane:queue` to copy or open; the note stays; no request that writes
-- [ ] TC-25: The track's file changes lane - expected: the note moves by itself
-- [ ] TC-26: Dragging a note onto a column, and onto nothing - expected: the command for that column; nothing happens
-- [ ] TC-27: Moving out of done, and a running track - expected: a warning before the command
-- [ ] TC-28: Phone width, dark mode, reduced motion - expected: columns under each other, no sideways scrolling, readable, nothing moves
-- [ ] TC-29: A meeting decision that became a track - expected: it is on that room's board
+- [x] TC-21: A note's next step, for each lane and status - expected: the same reason and command as the board script prints; none in the backlog but Plan and Run as before
+- [x] TC-22: A board script without lanes or next steps - expected: the room still shows its tracks, with no next step and no error
+- [x] TC-23: A lane name or command that is not plain, in `workflow.json` or the script's answer - expected: never shown as a lane and never copied or opened
+- [x] TC-24: Move by button, mouse and keyboard - expected: `/laneconductor:move N lane:queue` to copy or open; the note stays; no request that writes
+- [x] TC-25: The track's file changes lane - expected: the note moves by itself
+- [x] TC-26: Dragging a note onto a column, and onto nothing - expected: the command for that column; nothing happens
+- [x] TC-27: Moving out of done, and a running track - expected: a warning before the command
+- [x] TC-28: Phone width, dark mode, reduced motion - expected: columns under each other, no sideways scrolling, readable, nothing moves
+- [x] TC-29: A meeting decision that became a track - expected: it is on that room's board
 
 ### Phase 5: More kinds of tracks
-- [ ] TC-30: Create a track of each new type - expected: accepted, shown with its type on the board in Claude and in its room
+- [x] TC-30: Create a track of each new type - expected: accepted, shown with its type on the board in Claude and in its room
 - [ ] TC-31: Implement a track of a new type - expected: no branch, no sub-agent, an owner action
 - [ ] TC-32: A type that is in no list - expected: the lane guides work it without code; the board in Claude shows it as `dev`
-- [ ] TC-33: A money, legal, people or partnerships track where tracks are committed - expected: one line says it is published with the code
+- [x] TC-33: A money, legal, people or partnerships track where tracks are committed - expected: one line says it is published with the code
