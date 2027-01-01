@@ -5,7 +5,7 @@ import { doneWith, today, type Where } from '../desk/forClaude.ts';
 import { Write } from '../Write.tsx';
 import { dayName, inWords } from './ComingUp.tsx';
 import { ToClaude } from './ToClaude.tsx';
-import { Copy, Fold, MainButton, QuietButton, runsTooLong, SideButton } from '../parts.tsx';
+import { Copy, Fold, MainButton, runsTooLong, SideButton } from '../parts.tsx';
 
 const soonBy = (s: Step) => isSoon(s, today()) ? s.due : null;
 const sameRank = (a: Step, b: Step) => soonBy(a) === soonBy(b) && a.servesGoal === b.servesGoal && a.blocked === b.blocked && a.behind === b.behind;
@@ -48,42 +48,65 @@ function Under({ list }: { list: BoardList }) {
   );
 }
 
-type Props = { where: Where; list: BoardList | null; /** Nothing on the list needs the owner, and they have not picked anything else. */ isQuiet: boolean; steps: Step[]; at: number; onGo: () => void; /** The owner works on this one, so it stays here. */ onStay: () => void; onSkip: () => void; hasGoal: boolean; withoutReason: number };
+type LineProps = { list: BoardList | null; /** Nothing on the list needs the owner, and they have not picked anything else. */ isQuiet: boolean; steps: Step[]; at: number; onGo: () => void; /** The owner works on this one, so it stays here. */ onStay: () => void; onSkip: () => void; withoutReason: number };
 
-/** The one thing the owner has to do now: how, with what, and a way to say that it is done. */
-export function NextStep({ where, list, isQuiet, steps, at, onGo, onStay, onSkip, hasGoal, withoutReason }: Props) {
-  const [saying, setSaying] = useState(false);
-  const card = useRef<HTMLElement>(null);
-  const close = () => { setSaying(false); card.current?.focus(); };
+const silentOf = (withoutReason: number) => withoutReason > 0 && `${withoutReason} more ${withoutReason === 1 ? 'track waits' : 'tracks wait'} without saying for what.`;
+
+/** Above the office: the one thing to do next, in a few lines. How to do it is in its room. */
+export function NextLine({ list, isQuiet, steps, at, onGo, onStay, onSkip, withoutReason }: LineProps) {
   const step = steps[at];
-  const silent = withoutReason > 0 && `${withoutReason} more ${withoutReason === 1 ? 'track waits' : 'tracks wait'} without saying for what.`;
   if (!step) {
     return (
-      <section aria-label="Next step" className="rounded-2xl bg-card p-6 sm:px-8">
-        <h2 className="text-3xl font-extrabold">Nothing waits for you</h2>
-        <p className="mt-2">No started track names something you have to do. {silent}</p>
+      <section aria-label="Next step" className="rounded-2xl bg-card px-6 py-4 sm:px-8">
+        <h2 className="text-2xl font-extrabold">Nothing waits for you</h2>
+        <p className="mt-1">No started track names something you have to do. {silentOf(withoutReason)}</p>
       </section>
     );
   }
   if (list && isQuiet) {
     return (
-      <section aria-label="Next step" className="rounded-2xl bg-card p-6 sm:px-8">
-        <h2 className="text-3xl font-extrabold">Nothing on the board’s list needs you now</h2>
+      <section aria-label="Next step" className="rounded-2xl bg-card px-6 py-4 sm:px-8">
+        <h2 className="text-2xl font-extrabold">Nothing on the board’s list needs you now</h2>
         <Under list={list} />
-        <p className="mt-3 max-w-prose">{steps.length === 1 ? 'One other track waits' : `${steps.length} other tracks wait`} for you. The board did not put {steps.length === 1 ? 'it' : 'them'} on the list.</p>
-        <div className="mt-4"><SideButton onClick={onStay}>Look at {steps.length === 1 ? 'it' : 'them'}</SideButton></div>
+        <p className="mt-2 max-w-prose">{steps.length === 1 ? 'One other track waits' : `${steps.length} other tracks wait`} for you. The board did not put {steps.length === 1 ? 'it' : 'them'} on the list.</p>
+        <div className="mt-3"><SideButton onClick={onStay}>Look at {steps.length === 1 ? 'it' : 'them'}</SideButton></div>
       </section>
     );
   }
+  const { room, todo, due, runningSince } = step;
+  return (
+    <section aria-label="Next step" className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl bg-card px-6 py-4 sm:px-8">
+      <div className="min-w-0 grow basis-80 break-words">
+        <h2 className="text-2xl font-extrabold">Do this next, in {room ?? 'Strategy'}</h2>
+        {due && <p className="mt-1 font-bold">By {dayName(due)}, {inWords(daysUntil(due, today()))}</p>}
+        <p className="mt-1 line-clamp-2 text-lg" dir="auto">{todo.split('; ')[0]}</p>
+        {runningSince && <p className="mt-1 font-semibold">{runsTooLong(runningSince)}</p>}
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <MainButton onClick={onGo}>Go to {room ?? 'Strategy'}</MainButton>
+        {steps.length > 1 && <SideButton onClick={onSkip}>Not this one ({at + 1} of {steps.length})</SideButton>}
+      </div>
+    </section>
+  );
+}
+
+type Props = { where: Where; list: BoardList | null; /** It is the one the office points at. */ isNext: boolean; steps: Step[]; step: Step; /** The owner works on this one, so it stays here. */ onStay: () => void; hasGoal: boolean; withoutReason: number };
+
+/** In a room: what the owner has to do there, how, with what, and a way to say that it is done. */
+export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, withoutReason }: Props) {
+  const [saying, setSaying] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  const close = () => { setSaying(false); card.current?.focus(); };
+  const silent = silentOf(withoutReason);
   const { room, todo, howTo, texts, due, number, forClaude, listed, runningSince } = step;
   const isQuestion = todo.trimEnd().endsWith('?');
   const [first, ...rest] = todo.split('; ');
   const ready = texts.filter((t) => t.text !== null).length;
   return (
-    <section ref={card} tabIndex={-1} aria-label="Next step" className="rounded-2xl bg-card p-6 outline-none sm:px-8">
+    <section ref={card} tabIndex={-1} aria-label={isNext ? 'Next step' : `To do in ${room ?? 'Strategy'}`} className="rounded-2xl bg-card p-6 outline-none sm:px-8">
       <div className="flex flex-col gap-5 lg:flex-row lg:gap-10">
         <div className="min-w-0 grow break-words">
-          <h2 className="text-3xl font-extrabold">Do this next, in {room ?? 'Strategy'}</h2>
+          <h2 className="text-3xl font-extrabold">{isNext ? 'Do this next' : 'To do here'}, in {room ?? 'Strategy'}</h2>
           {due && <p className="mt-2 text-lg font-bold">By {dayName(due)}, {inWords(daysUntil(due, today()))}</p>}
           {howTo.length > 0 ? (
             <>
@@ -113,8 +136,6 @@ export function NextStep({ where, list, isQuiet, steps, at, onGo, onStay, onSkip
           {!saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'I’ve done it'}</MainButton>}
           <ToClaude where={where} track={step} main={forClaude} />
           {!saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>I’ve done it</SideButton>}
-          {steps.length > 1 && <SideButton onClick={onSkip}>Not this one ({at + 1} of {steps.length})</SideButton>}
-          <QuietButton onClick={onGo}>See all in {room ?? 'Strategy'}</QuietButton>
         </div>
       </div>
       {saying && (

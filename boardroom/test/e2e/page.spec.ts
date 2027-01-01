@@ -23,6 +23,12 @@ const addTrack = async (number: number, markers: Record<string, string>, slug = 
   await fs.writeFile(path.join(dir, 'index.md'), `# Track XX-${number}: Added ${number}\n\n${lines.join('\n')}\n`);
 };
 
+/** Opens one of the things in the office. */
+const openThing = (page: Page, name: string) => page.getByRole('navigation', { name: 'In the office' }).getByRole('button', { name: new RegExp(`^${name}`) }).click();
+const back = (page: Page) => page.getByRole('button', { name: 'Back to the office' }).click();
+/** Into the room of the next step, where the whole card is. */
+const goIn = (page: Page) => page.getByRole('region', { name: 'Next step' }).getByRole('button', { name: /^Go to / }).click();
+
 /** The lowest contrast of any text with the colour behind it. Texts on the pictures are the same as in the light. */
 const lowestContrast = (page: Page) => page.evaluate(() => {
   const numbers = (c: string) => c.match(/[\d.]+/g)!.map(Number);
@@ -154,9 +160,22 @@ test('AM-3 TC-8: lights one room, says why, and gives the next one on request', 
   const card = page.getByRole('region', { name: 'Next step' });
   await expect(card.getByRole('heading')).toHaveText('Do this next, in Marketing');
   await expect(card).toContainText('Pick the testers');
+  await expect(page.locator('[data-next]')).toHaveAttribute('data-next', 'Marketing');
+  // TC-14, TC-17: only rooms that need the owner have a number and somebody who moves.
+  expect(await page.locator('[data-needs]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-needs'), e.textContent]))).toEqual([['Marketing', '1'], ['Customers', '1']]);
+  expect(await page.locator('[data-moves]').evaluateAll((els) => els.map((e) => e.getAttribute('data-moves')))).toEqual(['Marketing', 'Customers']);
+  await expect(page.locator('[data-bubble]')).toHaveAttribute('data-bubble', 'Marketing');
+  const nod = page.locator('[data-moves="Marketing"] image');
+  await expect(nod).toHaveCSS('animation-name', 'nod');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(nod).toHaveCSS('animation-name', 'none');
+  // TC-13: no list on the front page.
+  await expect(page.getByRole('listitem')).toHaveCount(0);
+
+  await goIn(page);
+  await expect(page.getByRole('heading', { name: 'Marketing', exact: true })).toBeFocused();
   await expect(card).toContainText('After that: the codes');
   await expect(card).toContainText('It serves your goal');
-  await expect(page.locator('[data-next]')).toHaveAttribute('data-next', 'Marketing');
   await expect(page.getByRole('region', { name: 'Tracks in Marketing' })).toContainText('Added 10waits for you');
   await card.getByRole('button', { name: 'Work on it with Claude' }).click();
   await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible();
@@ -167,8 +186,10 @@ test('AM-3 TC-8: lights one room, says why, and gives the next one on request', 
   expect(request).not.toContain('key=');
   await expect(card).toContainText('This comes from track 10, Added 10.');
 
+  await back(page);
   await card.getByRole('button', { name: 'Not this one' }).click();
   await expect(card.getByRole('heading')).toHaveText('Do this next, in Customers');
+  await goIn(page);
   await expect(card).toContainText('1 other track waits for it.');
   await expect(card.getByText('Work on it with Claude')).toBeVisible();
   // A question is answered, by the owner or from the mail.
@@ -180,6 +201,7 @@ test('AM-3 TC-8: lights one room, says why, and gives the next one on request', 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/track 12, "Added 12"\. It waits for this: "What was the answer\?"\n.*in my mail/);
 
   // TC-11: the rooms work with the keyboard.
+  await back(page);
   await page.getByRole('button', { name: 'Engineering' }).focus();
   await page.keyboard.press('Enter');
   const engineering = page.getByRole('region', { name: 'Tracks in Engineering' });
@@ -189,6 +211,7 @@ test('AM-3 TC-8: lights one room, says why, and gives the next one on request', 
   await engineering.getByRole('button', { name: 'Find it in my mail, track 13' }).click();
   await expect(engineering.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('track 13, "Added 13". It waits for this: "Sam: tries it"');
+  await back(page);
   await expect(page.locator('[data-next]')).toHaveAttribute('data-next', 'Customers');
 });
 
@@ -302,10 +325,11 @@ test('a whole meeting: about you, the board, a decision that becomes a track, an
   await page.getByRole('button', { name: 'End the meeting' }).click();
 
   // The office follows them, from their tracks.
+  await openThing(page, 'Meetings');
   const became = page.getByRole('region', { name: 'Your decisions' });
   await expect(became).toContainText('0 of 2 in a finished track');
   await expect(became.getByRole('heading', { name: 'Track 41 is stuck' })).toBeVisible();
-  // What Claude has not written down yet stands by itself, near the top, and can be copied there.
+  // What Claude has not written down yet stands by itself, and can be copied there.
   const unwritten = page.getByRole('region', { name: 'Not written down yet' });
   await expect(unwritten.getByRole('heading')).toHaveText('Agreed, not written down yet: 1');
   await expect(unwritten).toContainText('Finish the running work');
@@ -370,6 +394,7 @@ test('the next step says how, gives the text to send, and moves on when it is do
   await fs.writeFile(path.join(project, 'conductor/tracks/XX-10-added/spec.md'), '## Draft\n\n### Post\n\nHi all\n\n(Not decided: the greeting.)\n\n### Publish Instructions\n1. Read it.\n2. Send it.\n');
   await page.goto(address);
   const card = page.getByRole('region', { name: 'Next step' });
+  await goIn(page);
   await expect(card.getByRole('list', { name: 'How to do it' }).getByRole('listitem')).toHaveText(['Read it.', 'Send it.']);
   await card.getByText('Ready to send: 1 text').click();
   await expect(card).toContainText('Not copied: (Not decided: the greeting.)');
@@ -386,7 +411,10 @@ test('the next step says how, gives the text to send, and moves on when it is do
   await expect.poll(copied).toMatch(/track 10, "Added 10", waited for me: "Sends the post"\n\nMy answer, on \d{4}-\d\d-\d\d: "Sent to 40 people"/);
   const index = path.join(project, 'conductor/tracks/XX-10-added/index.md');
   await fs.writeFile(index, (await fs.readFile(index, 'utf8')).replace('**Lane Status**: waiting', '**Lane Status**: running'));
-  await expect(card.getByRole('heading', { level: 2 })).toHaveText('Do this next, in Customers', { timeout: 15_000 });
+  await expect(page.getByText('Nothing here needs you now.')).toBeVisible({ timeout: 15_000 });
+  await back(page);
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText('Do this next, in Customers');
+  await goIn(page);
   await expect(card.getByRole('button', { name: 'Answer it' })).toBeVisible();
 });
 
@@ -407,11 +435,12 @@ test('the card stays with what the owner works on, and starts afresh when the tr
   expect(seen.size).toBe(3);
   while (!(await card.innerText()).includes('First thing')) await card.getByRole('button', { name: 'Not this one' }).click();
 
+  await goIn(page);
   await card.getByRole('button', { name: 'I’ve done it' }).click();
   await card.getByLabel(/^What happened/).fill('half a sentence');
-  const total = await card.getByRole('button', { name: 'Not this one' }).innerText();
+  await expect(page.getByText('3 things here need you.')).toBeVisible();
   await ask(30, 'Owner: the newest thing');
-  await expect(card.getByRole('button', { name: 'Not this one' })).not.toHaveText(total, { timeout: 15_000 });
+  await expect(page.getByText('4 things here need you.')).toBeVisible({ timeout: 15_000 });
   await expect(card.getByLabel(/^What happened/)).toHaveValue('half a sentence');
   await card.getByRole('button', { name: 'Next' }).click();
   await expect(card.getByText(/^Copy this and paste/)).toBeFocused();
@@ -427,6 +456,7 @@ test('what has a day comes up on the office page, soonest first, and a close one
   const inDays = (n: number) => new Intl.DateTimeFormat('sv-SE').format(new Date(Date.now() + n * 86_400_000));
   await page.goto(address);
   const coming = page.getByRole('region', { name: 'Coming up' });
+  await openThing(page, 'Calendar');
   await expect(coming).toContainText('No open track has a date');
   await coming.getByRole('button', { name: 'Collect the dates with Claude' }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('"**Dates**: <YYYY-MM-DD> <what happens>;');
@@ -438,9 +468,12 @@ test('what has a day comes up on the office page, soonest first, and a close one
   await expect(coming.getByRole('listitem').nth(1)).toContainText(/tomorrow.*The bar is ready/);
   await expect(coming.getByRole('listitem').nth(2)).toContainText(/in 11 days.*Send the invitation.*Marketing, track 50/);
   await expect(coming.getByText('Later: 1')).toBeVisible();
+  await back(page);
+  await expect(page.getByRole('button', { name: /^Calendar 1 late/ })).toBeVisible();
   const next = page.getByRole('region', { name: 'Next step' });
   await expect(next).toContainText('Call the school');
   await expect(next).toContainText('2 days late');
+  await goIn(page);
   await expect(next).toContainText('Its day has passed.');
 });
 
@@ -472,6 +505,7 @@ test('warns when a decision goes against an approved one, and lets it take its p
   await copyAll.click();
   await expect.poll(copied).toContain(`- Track 41: "Ask ten people; $(touch hacked)" [${mark}], because I approved "Ask nobody yet" instead`);
   await page.getByRole('button', { name: 'End the meeting' }).click();
+  await openThing(page, 'Meetings');
   const became = page.getByRole('region', { name: 'Your decisions' });
   await expect(became).toContainText('0 of 1 in a finished track');
   await expect(became.locator('s')).toHaveText('Ask ten people; $(touch hacked)');
@@ -496,6 +530,7 @@ test('a score is started and filled in kpis.md, through Claude', async ({ page, 
   };
   await page.goto(address);
   const score = page.getByRole('region', { name: 'Score' });
+  await openThing(page, 'Score');
   await page.getByRole('button', { name: 'Set the score' }).click();
   await page.getByLabel('What it counts').fill('testers who came back');
   await page.getByLabel('Target').fill('20');
@@ -518,6 +553,7 @@ test('a score is started and filled in kpis.md, through Claude', async ({ page, 
 test('the score board takes its metrics from kpis.md', async ({ page }) => {
   await fs.writeFile(path.join(project, 'conductor/kpis.md'), '## Goal 0: proven\n\n| Metric | Bar | Now |\n|---|---|---|\n| Second order | 40% | 27% on 2026-12-31, before 20% on 2026-12-12 |\n| Testers | 12-15 invited | |\n| Bugs | going down | |\n');
   await page.goto(address);
+  await openThing(page, 'Score');
   const score = page.getByRole('region', { name: 'Score' });
   await expect(score.getByRole('listitem')).toHaveText([/^Second order27% of 40%Counted on 31 \w+ 2026\. It was 20% on 12 \w+ 2026\./, /^Testers0 of 12Not counted yet/, /^Bugs\?Not counted yet/]);
   await expect(score).toContainText('2 of 6 stars');
@@ -532,6 +568,7 @@ test('the score board takes its metrics from kpis.md', async ({ page }) => {
 test('shows the project files, and says which are missing', async ({ page }) => {
   await fs.writeFile(path.join(project, 'conductor/tech-stack.md'), '# Tech\n<b>React</b>');
   await page.goto(address);
+  await openThing(page, 'Files');
   const files = page.getByRole('region', { name: 'Project files' });
   await files.getByText('Project files').click();
   await files.getByText('Tech stack').click();
@@ -632,17 +669,21 @@ test('closing the Boardroom stops Claude too', async ({ page }) => {
   await expect.poll(() => fs.stat(`/proc/${claude}`).then(() => 'alive', () => 'gone')).toBe('gone');
 });
 
-test('pushing a room goes to it, also when it is the one already open', async ({ page }) => {
+test('a room is gone into from the office or from the card, and there is a way back', async ({ page }) => {
   await addTrack(10, { Type: 'marketing', 'Waiting Reason': 'the owner: pick the testers' });
   await page.setViewportSize({ width: 1280, height: 700 });
   await page.goto(address);
   const room = page.getByRole('region', { name: 'Tracks in Marketing' });
-  for (const button of ['Marketing, go here next', 'See all in Marketing']) {
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(room).not.toBeInViewport();
+  await expect(room).toHaveCount(0);
+  for (const button of ['Marketing, 1 for you, go here next', 'Go to Marketing']) {
     await page.getByRole('button', { name: button }).click();
-    await expect(room.getByRole('heading')).toBeInViewport();
+    await expect(page.getByRole('heading', { name: 'Marketing', exact: true })).toBeFocused();
+    await expect(page.getByRole('img', { name: 'The Marketing room' })).toBeInViewport();
+    await expect(room).toContainText('Added 10');
+    await back(page);
+    await expect(page.getByRole('img', { name: /^The office from above/ })).toBeVisible();
   }
+  await goIn(page);
   await page.getByRole('button', { name: 'Meet in Marketing' }).click();
   await expect(page.getByRole('heading', { name: 'First, about you' })).toBeVisible();
 });
@@ -666,8 +707,13 @@ test('follows the computer into the dark, and every text stays readable', async 
   await fs.writeFile(path.join(project, 'conductor/tech-stack.md'), 'React');
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(address);
+  expect((await lowestContrast(page)).ratio).toBeGreaterThan(4.5);
+  await openThing(page, 'Files');
   await page.getByText('Project files').click();
   await page.getByText('Tech stack').click();
+  expect((await lowestContrast(page)).ratio).toBeGreaterThan(4.5);
+  await back(page);
+  await openThing(page, 'Score');
   await page.getByRole('button', { name: 'Set the score' }).click();
   expect((await lowestContrast(page)).ratio).toBeGreaterThan(4.5);
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 23, 32)');
@@ -750,6 +796,9 @@ test('fits a phone', async ({ page }) => {
   await page.goto(address);
   await expect(page.getByText('6 open tracks')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.getByRole('button', { name: /^Engineering/ }).click();
+  await expect(page.getByRole('img', { name: 'The Engineering room' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
 
 test('the board’s list: set up, followed, changed, and due for a meeting', async ({ page, context }) => {
@@ -765,31 +814,44 @@ test('the board’s list: set up, followed, changed, and due for a meeting', asy
   const card = page.getByRole('region', { name: 'Next step' });
   const list = page.getByRole('region', { name: 'The board’s list' });
   await expect(card).toContainText('Call them');
+  await openThing(page, 'Whiteboard');
   await list.getByRole('button', { name: 'Set up the boardroom' }).click();
   await expect(list.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await copied()).toContain('write the file only after my yes');
   expect(await copied()).toContain('My goal is: "Prove it".');
 
   // Claude wrote it: the list leads, whatever else is late.
+  await back(page);
   await write(day(0), '1. Finish the work | KPI: none | By: none | Track: 2\n2. Ask the first customer | KPI: paying customers | By: none | Track: 31 | [Boardroom decision 1a2b3c4d]\n3. Post the first video | KPI: none | By: none | Track: none');
   await expect(card).toContainText('What was the answer?', { timeout: 15_000 });
+  await goIn(page);
   await expect(card).toContainText('It is number 2 on the board’s list, for paying customers.');
   await expect(card).toContainText('Claude is at work on number 1: Finish the work');
-  await expect(page.getByRole('region', { name: 'Coming up' })).toContainText('3 days late');
-  await expect(list).toContainText('Not now: The mobile app');
-  await expect(list).not.toContainText('It is time for a board meeting');
   await card.getByRole('button', { name: 'Find it in my mail' }).click();
   await expect.poll(copied).toContain('track 31, "Added 31". It is item 2 on my list in conductor/boardroom.md: "Ask the first customer". It waits for this: "What was the answer?"');
 
+  await back(page);
+  await openThing(page, 'Calendar');
+  await expect(page.getByRole('region', { name: 'Coming up' })).toContainText('3 days late');
+  await back(page);
+  await openThing(page, 'Whiteboard');
+  await expect(list).toContainText('Not now: The mobile app');
+  await expect(list).not.toContainText('It is time for a board meeting');
+  await back(page);
   // One without a track is work for Claude, and gets one.
   await card.getByRole('button', { name: 'Not this one' }).click();
   await expect(card).toContainText('Post the first video');
+  await goIn(page);
   await card.getByRole('button', { name: 'Work on it with Claude' }).click();
   await expect.poll(copied).toContain('this is about item 3 in conductor/boardroom.md: "Post the first video". It has no track yet.');
+  await back(page);
   await card.getByRole('button', { name: 'Not this one' }).click();
+  await goIn(page);
   await expect(card).toContainText('It is not on the board’s list.');
 
   // Changing it ends in a text with the whole list.
+  await back(page);
+  await openThing(page, 'Whiteboard');
   await list.getByRole('button', { name: 'Change the list' }).click();
   await list.getByRole('listitem', { name: 'Number 3' }).getByRole('button', { name: 'Up' }).click();
   await list.getByRole('listitem', { name: 'Number 1' }).getByRole('button', { name: 'Not now' }).click();
@@ -807,7 +869,10 @@ test('the board’s list: set up, followed, changed, and due for a meeting', asy
   // Without the one that was picked before.
   await page.reload();
   await expect(card).toContainText('Its track says that Claude has been at work since', { timeout: 15_000 });
+  await openThing(page, 'Whiteboard');
   await expect(list).toContainText('Running for too long');
+  await back(page);
+  await goIn(page);
   await card.getByRole('button', { name: 'Work on it with Claude' }).click();
   await expect.poll(copied).toContain('ask me whether another session still works on it');
 
@@ -816,12 +881,15 @@ test('the board’s list: set up, followed, changed, and due for a meeting', asy
   await write(day(-7), '1. Finish the work | Track: 2');
   await expect(card.getByRole('heading')).toHaveText('Nothing on the board’s list needs you now', { timeout: 15_000 });
   await expect(card).not.toContainText('Call them');
+  await openThing(page, 'Whiteboard');
   await expect(list).toContainText('It is time for a board meeting. The list is a week old.');
   await page.emulateMedia({ colorScheme: 'dark' });
   expect((await lowestContrast(page)).ratio).toBeGreaterThan(4.5);
+  await back(page);
   await card.getByRole('button', { name: 'Look at them' }).click();
   await expect(card).toContainText('Call them');
   await write(day(0), '1. It is over | Track: 7');
+  await openThing(page, 'Whiteboard');
   await expect(list).toContainText('Everything on the list is done.', { timeout: 15_000 });
   await list.getByRole('button', { name: 'Meet now' }).click();
   await expect(page.getByRole('button', { name: 'Save and go on' })).toBeVisible();
