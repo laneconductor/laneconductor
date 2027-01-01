@@ -1,9 +1,9 @@
 # Track AM-10176: Boardroom online 1: read a project from GitHub, with a public demo
 
 **Lane**: plan
-**Lane Status**: queue
+**Lane Status**: success
 **Progress**: 0%
-**Phase**: New
+**Phase**: Planned: the browser reads GitHub, the conversation is in Claude
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
@@ -19,3 +19,5 @@ Limits to show honestly: only what was pushed is seen, and in a public repositor
 
 Moved here from REQ-4 and REQ-5 of AM-10164.
 **Summary**: The Boardroom reads project folders on one computer, so it cannot be used from a phone or by somebody who has not installed it. Wanted (owner, 2027-01-01): the app can read a project from its GitHub r
+**Owner Action**: Open the Claude test link on your phone, send it and say what came back; choose the subdomain (suggested: boardroom.laneconductor.com)
+**Waiting for reply**: yes

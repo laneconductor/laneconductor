@@ -2,32 +2,69 @@
 
 ## Problem Statement
 
-The Boardroom reads project folders on one computer, so it cannot be used from a phone or by somebody who has not installed it.
+The Boardroom reads project folders on one computer, so it cannot be used from a phone or by somebody who has not
+installed it.
 
-Wanted (owner, 2027-01-01): the app can read a project from its GitHub repository, read only, and show a made-up project as a public demo (from `boardroom practice`). This is the first step towards an online Boardroom, and needs no login.
+Wanted (owner, 2027-01-01): the app reads a project from its GitHub repository, read only, and shows a made-up project as
+a public demo. No login. Sign-in and private repositories are AM-10177.
 
-To settle in planning: whether to fetch the repository's `conductor/` folder and run the same readers on it; what the online page offers where the local one runs Claude (no meetings without a paid API key: a text to copy into the person's own Claude instead); and that text from a repository the person does not control never goes into a copied request without being marked as such.
+## Decisions (2027-01-01)
 
-Limits to show honestly: only what was pushed is seen, and in a public repository the boardroom list is git-ignored.
+- **The conversation happens in Claude** (owner). The online app has the screens and buttons. It has no chat and no API
+  key. A button opens Claude with a ready message; the person reads it and sends it. The local app keeps its own
+  meetings.
+- **The browser reads GitHub itself.** No server takes part, so a visit costs nothing and no repository content passes
+  through us. Observed by request on 2027-01-01, not documented by GitHub: `api.github.com` (also with an
+  `Authorization` header) and `raw.githubusercontent.com` allow requests from other pages.
+- **One app, two sources of files.** The same readers work from a folder (local) or from GitHub (online). The board data
+  comes from the connector's `buildBoard`, bundled into the page (its only Node import is the hashing in `blob.mjs`).
+- **No text from a repository goes into the message for Claude.** Only fixed words, a room from the app's list, a lane
+  name that passes the existing check, a track number and a checked `owner/name`. Claude reads the files itself.
 
-Moved here from REQ-4 and REQ-5 of AM-10164.
+Weighed and not taken: a server that fetches the repository and runs today's readers (less code to change, but every
+visit costs money and private files pass through it); a board snapshot committed by the repository (needs a step in
+every project and goes stale).
 
-## The need
+## Requirements
 
-(To be filled in.)
-
-## Who it is for
-
-(To be filled in.)
-
-## Wanted outcome
-
-(To be filled in.)
-
-## Acceptance criteria
-
-(To be filled in.)
+- REQ-1: The person types `owner/name` of a public repository and sees its rooms, next step, boards, dates, KPIs and
+  files, as the local app shows them for the same files.
+- REQ-2: Loading or refreshing a project makes at most 5 requests to `api.github.com` (60 an hour are allowed without
+  login). File contents come from `raw.githubusercontent.com` at one commit, and only those that changed since the last
+  load. Refresh is on a button and on returning to the page, never on a timer.
+- REQ-3: The page says what it cannot show: only what is pushed to the default branch, no meetings of its own, no
+  settings from the computer (goal, room choices), and the boardroom list only when the repository commits it.
+- REQ-4: Buttons for a room meeting, the next step and a move open `https://claude.ai/code/new?repo=..&q=..`, with the
+  same message available to copy. The message follows the decision above, stays under 2,000 characters, and works
+  without the LaneConductor plugin (it names the files to read and says to ask before writing).
+- REQ-5: Beside the buttons: Claude will read this repository's files, so open it only for a repository you trust.
+- REQ-6: A public demo shows an invented business, with no request to GitHub. Its buttons show the message and open
+  nothing.
+- REQ-7: A repository without `conductor/tracks`, not found, or over the request limit gives a plain message.
+- REQ-8: The local app behaves as before; its unit and browser tests stay green.
 
 ## Out of scope
 
-(To be filled in.)
+Sign-in, private repositories, the list of changes waiting to be merged (AM-10177). Writing to a repository from the app.
+The local app's desk: meetings, decisions to approve, the owner's profile, adding and removing projects.
+
+## Open, for the owner
+
+1. **Subdomain** (needed in Phase 5). `app.laneconductor.com` already serves the old dashboard. Recommended:
+   `boardroom.laneconductor.com` (no record exists for it today).
+2. **Claude link** (Phase 0). Not documented: whether the plugin's commands work in a cloud session, whether the link
+   sends or only fills the message, how long it may be, and which branch changes land on. Anthropic's docs say a plugin
+   added on claude.ai is available in cloud sessions, and plugins installed on a computer are not.
+
+## Risks
+
+- A stranger's public repository is data we did not write: it is shown as text only, never as HTML or as a live link of
+  another scheme than `https`.
+- A large project means many small file downloads on the first visit (this repository has over 300 tracks).
+
+## Acceptance criteria
+
+- [ ] On a phone, the public site shows the demo office, its rooms and a board
+- [ ] Typing a public repository shows its tracks in the same rooms and lanes as the local app
+- [ ] A room's button opens Claude with the repository chosen and the message ready to send
+- [ ] The local app is unchanged
