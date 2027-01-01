@@ -99,7 +99,7 @@ function Note({ track: t, how, where, moves }: NoteProps) {
           <p className="break-words" dir="auto">{t.next.why}</p>
           {command && (
             <>
-              <code className="break-all">{command}</code>
+              <code className="text-xs [overflow-wrap:anywhere]">{command}</code>
               <div className="flex flex-wrap gap-2">
                 <Copy small isShown text={command} label="Copy" name={`Copy the next step of track ${t.number}`} />
                 <SideLink small href={claudeLink(where.folder, command)} aria-label={`Do the next step of track ${t.number} in Claude`}>Open in Claude</SideLink>
@@ -154,7 +154,7 @@ function MoveAsk({ held, to, where, onCancel }: { held: Held; to: string; where:
       {held.lane === 'done' && <p className="font-semibold">It is done. Moving it out of Done opens a finished track again.</p>}
       {held.running && <p className="font-semibold">It says running: Claude may be at work on it right now.</p>}
       <p>Give this to Claude. The note moves once the track’s file says so.</p>
-      <code className="break-all">{command}</code>
+      <code className="[overflow-wrap:anywhere]">{command}</code>
       <div className="flex flex-wrap items-center gap-3">
         <Copy main isShown text={command} label="Copy" name={`Copy the move command for track ${held.number}`} />
         <SideLink href={claudeLink(where.folder, command)} aria-label={`Move track ${held.number} in Claude`}>Open in Claude</SideLink>
