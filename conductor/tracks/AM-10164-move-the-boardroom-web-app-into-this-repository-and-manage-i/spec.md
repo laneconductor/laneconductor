@@ -20,6 +20,7 @@ Reading projects from GitHub and an online version are their own tracks: AM-1017
 - 2027-01-01: the owner said yes to the app's protection against injected text being part of the public code.
 - 2027-01-01: after the security check, the app cleans the project text it reads and limits how much of it it reads, with tests. Its key is never a program's argument.
 - 2027-01-01: the owner chose a new key at every start. The app keeps only the port, so the page stays at the same place and a bookmark works in a browser that the app has opened.
+- 2027-01-01: the owner asked for the rest of the check to be fixed. The protection now also covers what the page copies, the page shows what it copied, and meetings and the one-instance lock use folders that other accounts cannot write into.
 
 ## Risks
 - Publishing cannot be taken back.
