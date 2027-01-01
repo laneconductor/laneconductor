@@ -123,7 +123,7 @@ export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, wi
           <p className="mt-3 text-ink/80">
             Why: {whyThis(step, steps)}
             {!room && number !== null && ' No room is set for this track.'}
-            {!hasGoal && ' This project has no goal, so this advice is weaker. Set the score below, and that is the goal.'}
+            {!hasGoal && ' This project has no goal, so this advice is weaker. Set a target under Score in the office, and that is the goal.'}
           </p>
           <p className="mt-1 text-ink/80" dir="auto">
             {number === null ? 'It has no track yet. Claude makes one when you give it to Claude.' : `This comes from track ${number}, ${step.title}. When Claude writes into the track, this card changes by itself.`}
