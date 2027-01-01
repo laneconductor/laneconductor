@@ -1,9 +1,9 @@
 # Track AM-10167: Boardroom: Rooms with real numbers
 
 **Lane**: plan
-**Lane Status**: queue
-**Progress**: 75%
-**Phase**: Phase 3, the living office, is on main; Phase 4, a board in each room, and Phase 2, numbers, need planning
+**Lane Status**: success
+**Progress**: 48%
+**Phase**: Phase 4, a board in each room, is planned; Phase 5, more track types, waits for the owner's yes to the list; Phase 2, numbers, is not planned
 **Type**: dev
 **Merge Mode**: direct
 **Auto Run**: no
