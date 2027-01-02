@@ -76,9 +76,9 @@ export function Problem({ children }: { children: string | null }) {
 }
 
 /** Something to look up, not to do: closed until the owner opens it. */
-export function Fold({ title, children }: { title: string; children: ReactNode }) {
+export function Fold({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
-    <details>
+    <details open={open}>
       <summary className="cursor-pointer text-xl font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink">{title}</summary>
       {children}
     </details>

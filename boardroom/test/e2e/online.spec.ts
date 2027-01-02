@@ -351,3 +351,27 @@ test('TC-12: moving a note asks Claude with the lane and the number only', async
   await onlyWebControls(page, 'moving');
   expect(problems).toEqual([]);
 });
+
+test('my projects: a public repository is added by name without a sign-in, kept, opened and removed', async ({ page }) => {
+  await github(page);
+  await page.goto(`${address}/?choose`);
+  const mine = page.getByRole('region', { name: 'My projects' });
+  const chosen = mine.getByRole('button', { name: 'owner/repo', exact: true });
+  const box = page.getByRole('textbox', { name: /GitHub repository/ });
+  await box.fill('not a repository');
+  await page.getByRole('button', { name: 'Add to my projects' }).click();
+  await expect(page.getByText('Write it as owner/name')).toBeVisible();
+  await box.fill('https://github.com/owner/repo');
+  await page.getByRole('button', { name: 'Add to my projects' }).click();
+  await expect(chosen).toBeVisible();
+  await expect(box).toHaveValue('');
+  expect(asked).toEqual([]);
+  await page.reload();
+  await chosen.click();
+  await expect(page).toHaveURL(`${address}/?repo=owner/repo`);
+  await page.goto(`${address}/?choose`);
+  await mine.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
+  await expect(chosen).toHaveCount(0);
+  await expect(mine).toContainText('None yet');
+  expect(problems).toEqual([]);
+});

@@ -216,3 +216,49 @@ test('TC-9: a branch with changed tracks shows as waiting, in the office and in 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await page.screenshot({ path: path.join(root, 'test-results/signed-in-phone.png'), fullPage: true });
 });
+
+test('my projects: chosen ones wait after a sign-out and a sign-in, and only for that account', async ({ page }) => {
+  await github(page);
+  await signIn(page);
+  const mine = page.getByRole('region', { name: 'My projects' });
+  const chosen = mine.getByRole('button', { name: 'owner/repo', exact: true });
+  await page.getByRole('button', { name: 'Add owner/repo to my projects' }).click();
+  await expect(chosen).toBeVisible();
+  // The list stays open while choosing, and is folded away from the next visit on.
+  await expect(page.getByRole('link', { name: 'Add or remove repositories on GitHub' })).toBeVisible();
+  await page.reload();
+  await expect(chosen).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add or remove repositories on GitHub' })).toBeHidden();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
+  await expect(chosen).toHaveCount(0);
+
+  user = { id: 7, login: 'another-of-test' };
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
+  await expect(page.getByText('Signed in as another-of-test')).toBeVisible();
+  await expect(chosen).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+
+  // A new tab has no sign-in: it says that there are chosen ones, and names none.
+  const other = await page.context().newPage();
+  await other.goto(`${address}/?choose`);
+  await expect(other.getByRole('region', { name: 'My projects' })).toContainText('Sign in to see the ones you chose');
+  await expect(other.getByText('owner/repo')).toHaveCount(0);
+  // Added there again by name, it is still listed once after the next sign-in.
+  await other.getByRole('textbox', { name: /GitHub repository/ }).fill('Owner/Repo');
+  await other.getByRole('button', { name: 'Add to my projects' }).click();
+  await expect(other.getByRole('button', { name: /^Remove / })).toHaveCount(1);
+  await other.close();
+
+  user = { id: 7, login: 'owner-of-test' };
+  await signIn(page);
+  await expect(mine.getByRole('button', { name: /^Remove / })).toHaveCount(1);
+  await chosen.click();
+  await expect(page.getByText('Read from owner/repo')).toBeVisible();
+  await page.goto(`${address}/?choose`);
+  await mine.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
+  await expect(chosen).toHaveCount(0);
+  expect((await kept(page)).local).toEqual([['boardroom-projects', '[]']]);
+  expect(problems).toEqual([]);
+});

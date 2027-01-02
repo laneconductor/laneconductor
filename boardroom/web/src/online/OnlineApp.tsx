@@ -12,7 +12,9 @@ import { Copy, input, MainButton, Problem, SideButton, SideLink } from '../parts
 import { ProjectView } from '../ProjectView.tsx';
 import { demoSource } from './demo.ts';
 import { browserKept, memoryKept } from './kept.ts';
+import { addProject, hasHidden, myProjects, removeProject } from './mine.ts';
 import { Masthead } from './Masthead.tsx';
+import { MyProjects } from './MyProjects.tsx';
 import { Repositories } from './Repositories.tsx';
 import { Foot, Terms } from './Terms.tsx';
 import { CHOSEN, forget, githubApp, hasRunOut, session, signIn, type App, type Session } from './signin.ts';
@@ -94,6 +96,7 @@ function Limits({ canSignIn }: { canSignIn: boolean }) {
       )}
       <li>Meetings held on your computer, and what its settings say (the goal, the rooms of tracks), are not shown.</li>
       <li>The board’s list shows only when the repository commits conductor/boardroom.md.</li>
+      <li>My projects is kept in this browser: another computer or browser has its own list.</li>
     </ul>
   );
 }
@@ -125,13 +128,18 @@ function Start() {
 }
 
 /** Goes to the page of another repository, by its address, so that the link can be kept and shared. */
-function Choose({ children }: { children?: ReactNode }) {
+function Choose({ children, onAdd }: { children?: ReactNode; onAdd?: (name: string) => void }) {
   const [wrong, setWrong] = useState(false);
   const open = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const repo = parseRepo(String(new FormData(event.currentTarget).get('repository')));
+    const form = event.currentTarget;
+    const repo = parseRepo(String(new FormData(form).get('repository')));
     if (!repo) return setWrong(true);
-    openRepository(`${repo.owner}/${repo.name}`);
+    const name = `${repo.owner}/${repo.name}`;
+    if ((event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') !== 'add') return openRepository(name);
+    onAdd?.(name);
+    setWrong(false);
+    form.reset();
   };
   return (
     <form onSubmit={open} className="flex max-w-xl flex-col gap-3">
@@ -139,7 +147,7 @@ function Choose({ children }: { children?: ReactNode }) {
         <input name="repository" required placeholder="owner/name" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={`mt-1 font-normal ${input}`} />
       </label>
       {wrong && <Problem>Write it as owner/name, for example octocat/hello-world, or paste its GitHub address.</Problem>}
-      <div className="flex flex-wrap gap-3"><MainButton type="submit">Show it</MainButton>{children}</div>
+      <div className="flex flex-wrap gap-3"><MainButton type="submit">Show it</MainButton>{onAdd && <SideButton type="submit" value="add">Add to my projects</SideButton>}{children}</div>
     </form>
   );
 }
@@ -279,6 +287,26 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
   );
 }
 
+/** The page where a person says which repository to show. */
+function Choosing({ app, signedIn, isWrongName, onEnded }: { app: App | null; signedIn: Session | null; isWrongName: boolean; onEnded: () => void }) {
+  const login = signedIn?.login ?? null;
+  const [mine, setMine] = useState(() => myProjects(login));
+  useEffect(() => setMine(myProjects(login)), [login]);
+  const add = (name: string) => setMine(addProject(name, login));
+  return (
+    <div className="flex flex-col gap-6">
+      <Masthead withOffice />
+      {isWrongName && <Problem>Write the repository as owner/name.</Problem>}
+      <Account app={app} signedIn={signedIn} />
+      <MyProjects list={mine} isHiding={hasHidden(login)} onOpen={openRepository} onRemove={(name) => setMine(removeProject(name, login))} />
+      {app && signedIn && <Repositories app={app} session={signedIn} mine={mine} onOpen={openRepository} onAdd={add} onEnded={onEnded} />}
+      <Choose onAdd={add}><SideLink href="/?demo">See a demo</SideLink></Choose>
+      <Start />
+      <Limits canSignIn={Boolean(app)} />
+    </div>
+  );
+}
+
 export function OnlineApp({ problem = null }: { /** Why a sign-in that just ended did not work. */ problem?: string | null }) {
   const query = new URLSearchParams(location.search);
   const app = githubApp();
@@ -310,17 +338,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
             <SideButton onClick={signOut}>Continue without signing in</SideButton>
           </div>
         </div>
-      ) : query.get('demo') === 'bakery' ? <Demo /> : query.has('demo') || isFirstVisit ? <Repository repo={DEMO} app={null} signedIn={null} onEnded={onEnded} isDemo /> : repo ? <Repository repo={repo} app={app} signedIn={signedIn} onEnded={onEnded} /> : (
-        <div className="flex flex-col gap-6">
-          <Masthead withOffice />
-          {query.has('repo') && <Problem>Write the repository as owner/name.</Problem>}
-          <Account app={app} signedIn={signedIn} />
-          {app && signedIn && <Repositories app={app} session={signedIn} onOpen={openRepository} onEnded={onEnded} />}
-          <Choose><SideLink href="/?demo">See a demo</SideLink></Choose>
-          <Start />
-          <Limits canSignIn={Boolean(app)} />
-        </div>
-      )}
+      ) : query.get('demo') === 'bakery' ? <Demo /> : query.has('demo') || isFirstVisit ? <Repository repo={DEMO} app={null} signedIn={null} onEnded={onEnded} isDemo /> : repo ? <Repository repo={repo} app={app} signedIn={signedIn} onEnded={onEnded} /> : <Choosing app={app} signedIn={signedIn} isWrongName={query.has('repo')} onEnded={onEnded} />}
       <Foot />
     </main>
   );
