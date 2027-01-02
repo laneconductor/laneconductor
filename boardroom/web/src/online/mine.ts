@@ -4,7 +4,7 @@ import type { Session } from './signin.ts';
 /**
  * The repositories a person chose to work on, by name only. This browser keeps them. Signed in, the account's list on our side
  * (function/projects.js) is the one that counts, and what is kept here is a copy of it and what it does not know yet.
- * One that was added while signed in is shown to that account only.
+ * Each account has its own: what nobody signed in added, where there is no sign-in, is nobody's.
  */
 const KEY = 'boardroom-projects';
 /** As many as the account's list takes. */
@@ -29,7 +29,7 @@ function keep(list: Mine[]) {
   } catch { /* As said. */ }
 }
 
-const shownTo = (login: string | null) => (k: Mine) => k.of === undefined || k.of === login;
+const shownTo = (login: string | null) => (k: Mine) => k.of === (login ?? undefined);
 /** GitHub's names do not differ by case. */
 const isSame = (name: string) => (k: { name: string }) => k.name.toLowerCase() === name.toLowerCase();
 
@@ -40,11 +40,16 @@ function oneOfEach(names: string[]): string[] {
   return [...byName.values()];
 }
 
-/** Signed out, a project can be added that the account has already. */
 export const myProjects = (login: string | null): string[] => oneOfEach(all().filter((k) => !k.gone && shownTo(login)(k)).map((k) => k.name));
 
 /** Whether some that were added signed in wait for a sign-in. Their names are not given. */
 export const hasHidden = (login: string | null) => login === null && all().some((k) => k.of !== undefined && !k.gone);
+
+/** Where one can sign in, what nobody added belongs to no account, and nothing would show it: it is forgotten. */
+export function forgetNobodys() {
+  const list = all();
+  if (list.some((k) => k.of === undefined)) keep(list.filter((k) => k.of !== undefined));
+}
 
 export function addProject(name: string, login: string | null): string[] {
   const list = all().filter((k) => !(k.gone && k.of === login && isSame(name)(k)));
@@ -76,7 +81,7 @@ async function account(session: Session, names?: string[]): Promise<string[]> {
 
 /**
  * Brings the account's list and this browser's together: what was removed here is removed there, and what was added here,
- * signed in or by nobody, is added there once. The account's list is read each time, so that what another device did stays.
+ * signed in, is added there once. The account's list is read each time, so that what another device did stays.
  */
 async function bringTogether(session: Session): Promise<Synced> {
   const { login } = session;

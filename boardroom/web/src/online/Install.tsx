@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { Fold, SideButton } from '../parts.tsx';
+import { Fold } from '../parts.tsx';
+import { entry } from './Dropdown.tsx';
 
 /** A browser that can install the page offers it once, early: it is kept here until the button is pressed. */
 type Offer = Event & { prompt: () => Promise<unknown> };
@@ -28,15 +29,17 @@ export function Install() {
   const canAsk = useSyncExternalStore(subscribe, () => offer !== null);
   const installed = useSyncExternalStore(subscribe, () => isInstalled);
   if (installed || isRunningInstalled()) return null;
-  if (canAsk) return <div><SideButton onClick={() => void install()}>Install the app</SideButton></div>;
+  if (canAsk) return <button type="button" className={entry} onClick={() => void install()}>Install the app</button>;
   if (!isIphone()) return null;
   return (
-    <Fold title="Install the app on your iPhone or iPad">
-      <ol className="mt-3 list-decimal space-y-1 pl-6">
-        <li>Open this page in Safari.</li>
-        <li>Press the Share button.</li>
-        <li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
-      </ol>
-    </Fold>
+    <div className="px-4 py-3">
+      <Fold title="Install the app on your iPhone or iPad">
+        <ol className="mt-3 list-decimal space-y-1 pl-6">
+          <li>Open this page in Safari.</li>
+          <li>Press the Share button.</li>
+          <li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+        </ol>
+      </Fold>
+    </div>
   );
 }

@@ -91,7 +91,7 @@ test('the page for choosing: how to start, a repository, the limits and the demo
   await page.goto(`${address}/?choose`);
   await expect(page.getByRole('heading', { name: 'New to LaneConductor? Start here' })).toBeVisible();
   await expect(page.getByText('claude plugin install laneconductor@laneconductor', { exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your LaneConductor tracks as an office' })).toBeVisible();
   await expect(page.getByText('only what is in the default branch')).toBeVisible();
   await page.getByLabel('A public GitHub repository').fill('not a repository');
   await page.getByRole('button', { name: 'Show it' }).click();
@@ -124,7 +124,7 @@ test('a first visit shows LaneConductor’s own project: read from GitHub, its b
   expect(asked.filter((url) => !url.includes('/laneconductor/laneconductor'))).toEqual([]);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
   await page.getByRole('link', { name: 'Try it with your project' }).first().click();
-  await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your LaneConductor tracks as an office' })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -401,7 +401,7 @@ test('TC-7: a newer build is live: a notice, whose button loads the page again',
   newerBuild = null;
   await page.getByRole('button', { name: 'Reload' }).click();
   await expect.poll(() => page.evaluate(() => (window as { old?: boolean }).old ?? false).catch(() => true)).toBe(false);
-  await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your LaneConductor tracks as an office' })).toBeVisible();
   await expect(notice).toHaveCount(0);
   expect(problems).toEqual([]);
 });
@@ -436,6 +436,7 @@ test('install: a button where the browser offers it, once', async ({ page }) => 
   await page.goto(`${address}/?choose`);
   const button = page.getByRole('button', { name: 'Install the app' });
   await expect(page.getByRole('heading', { name: 'Active repositories' })).toBeVisible();
+  await page.getByRole('button', { name: 'Menu' }).click();
   await expect(button).toHaveCount(0);
   await page.evaluate(() => {
     const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { (window as { asked?: number }).asked = 1; } });
@@ -452,6 +453,7 @@ test.describe('on an iPhone', () => {
 
   test('install: the steps are given, and fit the screen', async ({ page }) => {
     await page.goto(`${address}/?choose`);
+    await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByText('Install the app on your iPhone or iPad').click();
     await expect(page.getByText('Add to Home Screen')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

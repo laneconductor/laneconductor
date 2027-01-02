@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Fold, Problem, SideButton, SideLink, SmallButton } from '../parts.tsx';
+import { Problem, SideLink, SmallButton } from '../parts.tsx';
+import { Open, rows } from './Rows.tsx';
 import type { App, Session } from './signin.ts';
 
 type Listed = { name: string; isPrivate: boolean; pushedAt: string };
@@ -32,8 +33,6 @@ type Props = { app: App; session: Session; /** The active ones, not listed again
 export function Repositories({ app, session, mine, onOpen, onAdd, onEnded }: Props) {
   const [list, setList] = useState<Listed[] | null>(null);
   const [isWrong, setWrong] = useState(false);
-  // Once some are chosen, the rest are looked up, not read through every time. Adding one does not close the list.
-  const [startsOpen] = useState(() => mine.length === 0);
   useEffect(() => {
     repositories(session).then(setList, (error: unknown) => {
       if (error instanceof Error && error.message === 'status 401') onEnded();
@@ -44,24 +43,27 @@ export function Repositories({ app, session, mine, onOpen, onAdd, onEnded }: Pro
   const chosen = new Set(mine.map((name) => name.toLowerCase()));
   const others = list?.filter((r) => !chosen.has(r.name.toLowerCase()));
   const found = (
-    <div className="flex flex-col items-start gap-3">
+    <div className="flex w-full flex-col items-start gap-3">
       {isWrong && <Problem>GitHub did not give the list. Reload the page to try again.</Problem>}
       {!list && !isWrong && <p role="status">Asking GitHub…</p>}
       {list?.length === 0 && <p className="max-w-prose">The Boardroom sees none yet. Install its GitHub app on the repositories you want to see here.</p>}
-      <ul className="flex flex-wrap gap-x-6 gap-y-3">
-        {others?.map((r) => (
-          <li key={r.name} className="flex flex-wrap items-center gap-2">
-            <SideButton onClick={() => onOpen(r.name)}><span className="[overflow-wrap:anywhere]">{r.name}{r.isPrivate ? ' (private)' : ''}</span></SideButton>
-            <SmallButton onClick={() => onAdd(r.name)} aria-label={`Make ${r.name} active`}>Make active</SmallButton>
-          </li>
-        ))}
-      </ul>
+      {others && others.length > 0 && (
+        <ul className={rows}>
+          {others.map((r) => (
+            <li key={r.name} className="flex items-center">
+              <Open onClick={() => onOpen(r.name)}>{r.name}{r.isPrivate ? ' (private)' : ''}</Open>
+              <span className="shrink-0 whitespace-nowrap px-3"><SmallButton onClick={() => onAdd(r.name)} aria-label={`Make ${r.name} active`}>Make active</SmallButton></span>
+            </li>
+          ))}
+        </ul>
+      )}
       {install}
     </div>
   );
   return (
-    <section aria-label="My repositories" className="flex flex-col items-start gap-3">
-      <Fold title="My repositories" open={startsOpen}><div className="mt-3">{found}</div></Fold>
+    <section aria-labelledby="all" className="flex w-full flex-col items-start gap-3">
+      <h2 id="all" className="text-2xl font-extrabold">My repositories</h2>
+      {found}
     </section>
   );
 }

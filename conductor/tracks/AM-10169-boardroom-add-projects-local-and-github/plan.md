@@ -25,5 +25,7 @@
 - [x] The list kept under the account, through the function, in Postgres (REQ-3)
 - [x] Emulator setup and tests against it; the Terms text (REQ-3, REQ-6)
 - [x] Merge, create the database and deploy (only on the owner's yes)
+- [x] Lists only after signing in; a top bar, a menu, list rows and a manage page (REQ-1, REQ-3; branch boardroom-signin-first)
+- [ ] Merge and deploy that (only on the owner's yes)
 - [ ] Owner tries it: sign in, add a project, see it on a second device, install on a phone
 - [ ] Give the functions their own account, which reads only their own secrets (only on the owner's yes)
