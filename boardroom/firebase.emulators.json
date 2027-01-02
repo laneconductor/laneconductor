@@ -1,0 +1,23 @@
+{
+  "functions": [{ "codebase": "boardroom", "source": "function", "runtime": "nodejs22", "ignore": ["node_modules", "test"] }],
+  "firestore": [{ "database": "boardroom", "rules": "firestore.rules" }],
+  "hosting": {
+    "public": "dist-online",
+    "rewrites": [
+      { "source": "/api/token", "function": { "functionId": "boardroomToken", "region": "us-central1" } },
+      { "source": "/api/projects", "function": { "functionId": "boardroomProjects", "region": "us-central1" } },
+      { "source": "**", "destination": "/index.html" }
+    ]
+  },
+  "emulators": {
+    "functions": { "host": "127.0.0.1", "port": 5391 },
+    "hosting": { "host": "127.0.0.1", "port": 5392 },
+    "firestore": { "host": "127.0.0.1", "port": 8391, "websocketPort": 9391 },
+    "hub": { "host": "127.0.0.1", "port": 4491 },
+    "logging": { "host": "127.0.0.1", "port": 4591 },
+    "eventarc": { "host": "127.0.0.1", "port": 9291 },
+    "tasks": { "host": "127.0.0.1", "port": 9491 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}

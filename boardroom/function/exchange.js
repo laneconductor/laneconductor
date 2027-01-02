@@ -1,8 +1,10 @@
 // The one thing a web page cannot do when signing in with GitHub: trade the code for a token, which takes the app's secret.
-// It stores nothing and logs nothing. The page compares `state`; GitHub checks the PKCE verifier.
+// It stores nothing, and logs only what happened and why (log.js). The page compares `state`; GitHub checks the PKCE verifier.
+
+import { API, asApp, asUser } from './github.js';
+import { record } from './log.js';
 
 const TOKEN_URL = 'https://github.com/login/oauth/access_token';
-const API = 'https://api.github.com';
 const LONGEST_BODY = 2048;
 
 const answer = (status, body) => ({ status, body });
@@ -22,19 +24,25 @@ function wrong({ method, path, origin, type, size, body }, ownOrigin) {
 }
 
 /** Ends a token that is not going to be handed out. A failure changes nothing: it is not handed out either way. */
-async function revoke(token, { clientId, clientSecret, fetch }) {
-  await fetch(`${API}/applications/${encodeURIComponent(clientId)}/token`, {
+async function revoke(token, settings) {
+  await settings.fetch(`${API}/applications/${encodeURIComponent(settings.clientId)}/token`, {
     method: 'DELETE',
-    headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'LC-Boardroom', Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}` },
+    headers: asApp(settings),
     body: JSON.stringify({ access_token: token }),
   }).catch(() => {});
 }
 
 /**
  * @param request `{ method, path, origin, type, size, body }` of what came in.
- * @param settings `{ clientId, clientSecret, allowedIds, origin, fetch }`.
+ * @param settings `{ clientId, clientSecret, allowedIds, origin, fetch, log }`.
  */
 export async function exchange(request, settings) {
+  const answered = await trade(request, settings);
+  record(settings.log, 'sign_in', answered);
+  return answered;
+}
+
+async function trade(request, settings) {
   const { clientId, clientSecret, allowedIds, origin, fetch } = settings;
   const refused = wrong(request, origin);
   if (refused) return refused;
@@ -50,7 +58,7 @@ export async function exchange(request, settings) {
     token = given.access_token;
     if (typeof token !== 'string' || !token) return refuse(401, 'refused');
 
-    const response = await fetch(`${API}/user`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'LC-Boardroom', Authorization: `Bearer ${token}` } });
+    const response = await fetch(`${API}/user`, { headers: asUser(token) });
     if (!response.ok) throw new Error('who');
     const { id, login } = await response.json();
     if (!allowedIds.includes(id)) {

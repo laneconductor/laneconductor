@@ -19,11 +19,19 @@ const githubApp: Plugin = {
   },
 };
 
+/** One stamp for each build, in the page's code and in version.json, so that an open page can tell that a newer one is live. */
+const build = new Date().toISOString();
+const versionFile: Plugin = {
+  name: 'version-file',
+  generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build }) }); },
+};
+
 /** The page that is put online: it reads a project from GitHub, and no server stands behind it. */
 export default defineConfig({
   root: 'online',
   publicDir: '../web/public',
-  plugins: [noNodeHash, githubApp, react()],
+  plugins: [noNodeHash, githubApp, versionFile, react()],
+  define: { __BUILD__: JSON.stringify(build) },
   css: { postcss: path.resolve(import.meta.dirname, 'web') },
   // The sign-in function does not run here: only the deployed page signs in.
   server: { fs: { allow: ['../..'] } },

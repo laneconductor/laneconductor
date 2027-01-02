@@ -86,6 +86,16 @@ from the settings). The talking happens in Claude: a button opens Claude on the 
 message, and offers the same message to copy. The demo (`?demo`) is this project's own repository: its buttons only show what
 they would say to Claude. If GitHub does not answer, a made-up bakery (`?demo=bakery`) stands in.
 
+On a phone it can be installed like an app: "Install the app" where the browser offers it, and on an iPhone Safari's Share button,
+then "Add to Home Screen". There is no service worker, so no old copy can stick.
+
+When a newer build is online, an open page says so and offers a Reload button. It never reloads by itself.
+
+Every page has "My projects" and sign-in at the top. Signed in, that list is kept with your account, so a phone and a computer show the same one; signed out it
+stays in the browser. Signing in lands on My projects, unless you signed in from a
+repository's page. Opening the page without a repository in the address shows My projects when it has any, and otherwise
+the last repository, or on a first visit the demo.
+
 A public repository needs no sign-in. For a private one you sign in with GitHub, through a GitHub app that can only read,
 and only the repositories you install it on. The sign-in stays in the browser tab and ends after 8 hours; what is read
 with it is not written to your disk. Signed in, the page also shows the branches whose tracks wait to be merged.
@@ -97,8 +107,11 @@ so change both together.
 `npm run deploy:online` puts it online. Its hosting, with the rules for what the page may load and talk to, is the `app`
 target of [../firebase.json](../firebase.json).
 
-The one server part is [function/](function/): it trades the code GitHub gives at sign-in for a token, which takes the
-app's secret. It stores nothing and logs nothing.
+The server part is [function/](function/), two small functions. One trades the code GitHub gives at sign-in for a
+token, which takes the app's secret. The other keeps My projects: it asks GitHub whose token it was given, and stores
+one Firestore document for each account, with the names of the repositories and nothing else. The database is closed to
+browsers ([firestore.rules](firestore.rules)). Neither keeps the token. For each answer it writes one log line with what happened and why, and never a
+code, a token, an account, a repository or a file ([function/log.js](function/log.js)).
 
 ### Setting up the sign-in (once)
 
@@ -112,6 +125,14 @@ fills [function/app.json](function/app.json) with the app's client id and slug, 
 list with your account in `function/.env.laneconductor-site` (not in the repository; the checkout that deploys needs it).
 The app is public, so you can also install it on an organisation's repositories; who may sign in is the list.
 
+Also once, before the first deploy that has My projects on the server, make its database (its place cannot be changed
+later):
+
+    gcloud firestore databases create --project=laneconductor-site --database=boardroom --location=us-central1 --type=firestore-native --delete-protection
+
+Its id is the function's parameter `BOARDROOM_DATABASE`, "boardroom" when left out. The account the functions run as
+must be allowed to use Firestore (`roles/datastore.user`, which the default account's Editor role includes).
+
 Then:
 
 - On the app's settings page check: "Expire user authorization tokens" on, "Enable Device Flow" off, the webhook's
@@ -124,5 +145,12 @@ To let someone else sign in, add their numeric GitHub account id to `BOARDROOM_A
 ## Work on it
 
 `npm run dev` rebuilds the page when a file in `web/` changes; reload to see it. Restart it after a change in `server/`.
+
+`npm run emulators` runs the online page's two functions, its database and its hosting on this computer with Firebase's
+emulators, under the made-up project `demo-boardroom`, with a stand-in for GitHub
+([scripts/stand-in-github.ts](scripts/stand-in-github.ts)); nothing real can be reached, and Ctrl+C stops them.
+`npm run test:emulators` runs the functions' tests against them. Both need Java and the `firebase` command line tool. Their
+ports are in [firebase.emulators.json](firebase.emulators.json). Signing in from the page itself does not work there:
+GitHub sends people back to the real address only.
 
 The checks are in [conductor/quality-gate.md](conductor/quality-gate.md).

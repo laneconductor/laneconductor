@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { exchange } from '../exchange.js';
+import { logger } from '../log.js';
 
 const ORIGIN = 'https://app.laneconductor.com';
 const CODE = 'abc123';
@@ -82,9 +83,29 @@ describe('the sign-in function', () => {
     }
   });
 
-  test('TC-4: nothing is logged', async (t) => {
+  test('TC-6: one line for each answer, with an outcome and a reason, and nothing that names anybody', async (t) => {
     const spies = ['log', 'info', 'warn', 'error', 'debug'].map((name) => t.mock.method(console, name, () => {}));
-    for (const options of [{}, { user: { id: 8, login: 'x' }, revokeFails: true }, { userStatus: 500 }, { token: { error: 'no' } }]) await exchange(request(), settings(github(options).fetch));
+    const lines = [];
+    const log = logger({ write: (line) => lines.push(line) });
+    const runs = [
+      [{}, {}], [{ user: { id: 1234567, login: 'somebody-else' }, revokeFails: true }, {}], [{ userStatus: 500 }, {}],
+      [{ token: { error: 'no' } }, {}], [{}, { origin: 'https://evil.example' }],
+    ];
+    for (const [options, over] of runs) await exchange(request(over), { ...settings(github(options).fetch), log });
+    assert.deepEqual(lines.map((line) => JSON.parse(line)).map(({ severity, event, outcome, reason, status }) => [severity, event, outcome, reason, status]), [
+      ['INFO', 'sign_in', 'ok', 'ok', 200],
+      ['WARNING', 'sign_in', 'refused', 'not_listed', 403],
+      ['ERROR', 'sign_in', 'failed', 'github', 502],
+      ['WARNING', 'sign_in', 'refused', 'refused', 401],
+      ['WARNING', 'sign_in', 'refused', 'origin', 403],
+    ]);
+    for (const secret of [CODE, VERIFIER, SECRET, TOKEN, 'ghr_', 'owner', 'somebody', '1234567', 'evil']) assert.ok(!lines.join('').includes(secret), secret);
     assert.equal(spies.reduce((sum, s) => sum + s.mock.callCount(), 0), 0);
+  });
+
+  test('a secret that is handed to the logger by mistake is blotted out', () => {
+    const lines = [];
+    logger({ write: (line) => lines.push(line) }).info({ token: TOKEN, code: CODE, given: { login: 'owner', access_token: TOKEN } }, 'slip');
+    for (const secret of [TOKEN, CODE, 'owner']) assert.ok(!lines[0].includes(secret), secret);
   });
 });

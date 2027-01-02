@@ -1,6 +1,6 @@
 /**
  * Signing in with GitHub. The page sends the person to GitHub and gets a code back; the one server function trades it for a
- * token, which stays in this tab and is gone with it. Nothing else of a sign-in is kept, except the projects the person adds to My projects (mine.ts).
+ * token, which stays in this tab and is gone with it. Nothing else of a sign-in is kept, except the list of My projects (mine.ts).
  */
 
 export type App = { clientId: string; slug: string };

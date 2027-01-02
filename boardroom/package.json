@@ -12,7 +12,9 @@
     "build": "vite build",
     "build:online": "vite build -c vite.online.config.ts",
     "dev:online": "vite -c vite.online.config.ts",
-    "deploy:online": "npm run build:online && npm --prefix function ci && firebase deploy --project laneconductor-site --only functions:boardroom,hosting:app",
+    "deploy:online": "npm run build:online && npm --prefix function ci && firebase deploy --project laneconductor-site --only functions:boardroom,firestore:boardroom,hosting:app",
+    "emulators": "vite build -c vite.online.config.ts --logLevel warn && node scripts/emulators.ts",
+    "test:emulators": "vite build -c vite.online.config.ts --logLevel warn && node scripts/emulators.ts test",
     "typecheck": "tsc -p tsconfig.server.json && tsc -p tsconfig.web.json && tsc -p tsconfig.test.json",
     "test": "vitest run && npm test --prefix function",
     "test:e2e": "vite build --logLevel warn && vite build -c vite.online.config.ts --logLevel warn && playwright test"

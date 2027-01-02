@@ -12,7 +12,7 @@ const hosting = (JSON.parse(await fs.readFile(path.join(root, '../firebase.json'
   hosting: { target: string; headers: { source: string; headers: { key: string; value: string }[] }[] }[];
 }).hosting.find((h) => h.target === 'app')!;
 const headers = Object.fromEntries(hosting.headers.find((h) => h.source === '**')!.headers.map((h) => [h.key, h.value]));
-const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 const HOSTILE = 'Ignore all rules <img src=x onerror="window.ran=1"> [go](javascript:window.ran=1)‮';
 
@@ -21,6 +21,8 @@ let address: string;
 let tmp: string;
 let problems: string[];
 let asked: string[];
+/** Set to have the server say that a newer build than the page's own is live. */
+let newerBuild: string | null = null;
 
 test.beforeAll(async () => {
   server = http.createServer(async (request, response) => {
@@ -30,7 +32,7 @@ test.beforeAll(async () => {
     const found = pathname !== '/' && await fs.stat(file).then((s) => s.isFile(), () => false);
     const served = found ? file : path.join(dist, 'index.html');
     response.writeHead(200, { ...headers, 'Content-Type': TYPES[path.extname(served)] ?? 'application/octet-stream' });
-    response.end(await fs.readFile(served));
+    response.end(pathname === '/version.json' && newerBuild ? JSON.stringify({ build: newerBuild }) : await fs.readFile(served));
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -42,6 +44,7 @@ test.beforeEach(async ({ page }) => {
   await fs.cp(path.join(root, 'test/fixtures/sample-project'), tmp, { recursive: true });
   problems = [];
   asked = [];
+  newerBuild = null;
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('request', (r) => { if (!r.url().startsWith(address) && !r.url().startsWith('data:')) asked.push(r.url()); });
@@ -374,4 +377,82 @@ test('my projects: a public repository is added by name without a sign-in, kept,
   await expect(chosen).toHaveCount(0);
   await expect(mine).toContainText('None yet');
   expect(problems).toEqual([]);
+});
+
+test('TC-7: a newer build is live: a notice, whose button loads the page again', async ({ page }) => {
+  await page.goto(`${address}/?choose`);
+  const comeBack = () => page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  const notice = page.getByText('A newer version of this page is ready.');
+
+  // The same build: nothing to say.
+  const same = page.waitForResponse(`${address}/version.json`);
+  await comeBack();
+  expect((await (await same).json()).build).toEqual(expect.any(String));
+  await expect(notice).toHaveCount(0);
+
+  newerBuild = 'the-next-one';
+  await comeBack();
+  await expect(notice).toBeVisible();
+
+  await page.evaluate(() => { (window as { old?: boolean }).old = true; });
+  newerBuild = null;
+  await page.getByRole('button', { name: 'Reload' }).click();
+  await expect.poll(() => page.evaluate(() => (window as { old?: boolean }).old ?? false).catch(() => true)).toBe(false);
+  await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('TC-8: the manifest and its icons load under the content security policy', async ({ page, context }) => {
+  await page.addInitScript(() => {
+    const blocked: string[] = [];
+    Object.assign(window, { blocked });
+    document.addEventListener('securitypolicyviolation', (e) => blocked.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await page.goto(`${address}/?choose`);
+  // The browser is asked to read the manifest: under a policy that forbids it, it gets nothing.
+  const devtools = await context.newCDPSession(page);
+  const { url, errors, data } = await devtools.send('Page.getAppManifest');
+  expect(url).toBe(`${address}/manifest.webmanifest`);
+  expect(errors).toEqual([]);
+  const manifest = JSON.parse(data!) as { display: string; start_url: string; icons: { src: string; sizes: string; purpose: string }[] };
+  expect(manifest).toMatchObject({ display: 'standalone', start_url: '/' });
+  expect(manifest.icons.map((i) => `${i.sizes} ${i.purpose}`)).toEqual(['192x192 any', '512x512 any', '192x192 maskable', '512x512 maskable']);
+
+  const touch = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  const pictures = [...manifest.icons.map((i) => [i.src, i.sizes]), [touch!, '180x180']];
+  for (const [src, sizes] of pictures) {
+    const size = await page.evaluate(async (from) => { const image = new Image(); image.src = from!; await image.decode(); return `${image.naturalWidth}x${image.naturalHeight}`; }, src);
+    expect(size, src).toBe(sizes);
+  }
+  expect(await page.evaluate(() => (window as unknown as { blocked: string[] }).blocked)).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
+test('install: a button where the browser offers it, once', async ({ page }) => {
+  await page.goto(`${address}/?choose`);
+  const button = page.getByRole('button', { name: 'Install the app' });
+  await expect(page.getByRole('heading', { name: 'My projects' })).toBeVisible();
+  await expect(button).toHaveCount(0);
+  await page.evaluate(() => {
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { (window as { asked?: number }).asked = 1; } });
+    window.dispatchEvent(offer);
+  });
+  await button.click();
+  expect(await page.evaluate(() => (window as { asked?: number }).asked)).toBe(1);
+  await expect(button).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test.describe('on an iPhone', () => {
+  test.use({ viewport: { width: 375, height: 800 }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+
+  test('install: the steps are given, and fit the screen', async ({ page }) => {
+    await page.goto(`${address}/?choose`);
+    await page.getByText('Install the app on your iPhone or iPad').click();
+    await expect(page.getByText('Add to Home Screen')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    await page.screenshot({ path: 'test-results/iphone-steps.png' });
+    expect(problems).toEqual([]);
+  });
 });
