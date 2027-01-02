@@ -8,6 +8,8 @@ export type ProjectsAnswer = { projects: string[]; found: string[] };
 
 /** An open track. `waiting` means it waits for the owner. */
 export type Track = {
+  /** The track's folder. */
+  id: string;
   number: number; title: string; room: Room | null; state: 'backlog' | 'waiting' | 'started'; /** It is not past planning yet. */ canPlan: boolean; /** Code, with a plan that has open steps, and nobody is at work on it or waited for. */ canRun: boolean;
   /** The column it stands in on its room's board. */
   lane: string;
@@ -26,7 +28,7 @@ export type Wall = {
   /** The project's lanes in its order, with the backlog and done. */
   lanes: string[];
   /** The tracks that are done, by room: how many, and those with the highest numbers. */
-  finished: Partial<Record<Room, { count: number; newest: { number: number; title: string }[] }>>;
+  finished: Partial<Record<Room, { count: number; newest: { id: string; number: number; title: string }[] }>>;
 };
 
 /** Something only the owner can do now, and what the rule saw in it. */

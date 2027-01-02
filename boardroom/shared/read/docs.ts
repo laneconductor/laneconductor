@@ -25,3 +25,10 @@ export const isProjectFile = (name: string) => FILES.some(([n]) => n === name);
 /** `text` is null when the file is not there. */
 export const readFiles = (read: Read): Promise<ProjectFile[]> =>
   Promise.all(FILES.map(async ([name, title]) => ({ name, title, text: await read('conductor', name) })));
+
+/** A track's own files, in the order they are read. */
+const OF_A_TRACK: [name: string, title: string][] = [['plan.md', 'Plan'], ['spec.md', 'Spec'], ['test.md', 'Tests'], ['index.md', 'About']];
+
+/** `folder` is the track's folder under conductor/tracks; the caller has checked that it is a plain name. */
+export const readTrackFiles = (read: Read, folder: string): Promise<ProjectFile[]> =>
+  Promise.all(OF_A_TRACK.map(async ([name, title]) => ({ name, title, text: await read('conductor', 'tracks', folder, name) })));

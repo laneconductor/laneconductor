@@ -17,7 +17,7 @@ export type BoardTrack = {
 export type Board = { readAt: string; lanes: string[]; tracks: BoardTrack[] };
 
 const isTextOrNull = (v: unknown): v is string | null => v === null || typeof v === 'string';
-const isPlainName = (v: unknown): v is string => typeof v === 'string' && v !== '' && v !== '.' && v !== '..' && !/[/\\\0]/.test(v);
+export const isPlainName = (v: unknown): v is string => typeof v === 'string' && v !== '' && v !== '.' && v !== '..' && !/[/\\\0]/.test(v);
 
 /** What LaneConductor's board says, as text, checked: a project's files decide what is in it. */
 export function parseBoard(text: string): Board {

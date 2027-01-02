@@ -293,6 +293,22 @@ test('what the repository does not have yet is named, each with its request for 
   expect(problems).toEqual([]);
 });
 
+test('a track’s plan is read from GitHub, as text only', async ({ page }) => {
+  await track(9, 'Read me', ['**Lane**: implement', '**Lane Status**: waiting', '**Waiting for reply**: yes', '**Owner Action**: Read the plan']);
+  await fs.writeFile(path.join(tmp, 'conductor/tracks/XX-9-added/plan.md'), `## Phase 1\n\n- [ ] ${HOSTILE}\n`);
+  await github(page);
+  await page.goto(`${address}/?repo=owner/repo`);
+  await page.getByRole('button', { name: /^Go to / }).click();
+  await page.getByRole('button', { name: 'Read the plan of track 9' }).first().click();
+  const dialog = page.getByRole('dialog', { name: /^Track 9/ });
+  await expect(dialog.getByRole('heading', { name: 'Phase 1' })).toBeVisible();
+  await expect(dialog.getByRole('img', { name: 'Not done' })).toBeVisible();
+  await expect(dialog.getByRole('link')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as { ran?: number }).ran)).toBeUndefined();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  expect(problems).toEqual([]);
+});
+
 test('what waits for the owner can be recorded as done, with a request that starts no other work', async ({ page }) => {
   await track(9, 'Try the button', ['**Lane**: implement', '**Lane Status**: waiting', '**Waiting for reply**: yes', '**Owner Action**: Try the button']);
   await github(page);

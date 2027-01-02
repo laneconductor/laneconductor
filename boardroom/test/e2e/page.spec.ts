@@ -988,3 +988,25 @@ test('TC-30: a track of each new type stands in its room, with its type on the n
     await back(page);
   }
 });
+
+test('a track’s plan, spec and tests are read from its card, and nothing in them runs', async ({ page }) => {
+  await addTrack(31, { 'Owner Action': 'Read the plan of this' }, 'readable');
+  const dir = path.join(project, 'conductor/tracks/XX-31-readable');
+  await fs.writeFile(path.join(dir, 'plan.md'), '## Phase 1\n\n- [x] Written\n- [ ] Still open <img src=x onerror="window.ran=1"> [go](javascript:window.ran=1)\n');
+  await fs.writeFile(path.join(dir, 'spec.md'), '# What it does\n\nThe **whole** of it.\n');
+  await page.goto(address);
+  await goIn(page);
+  await page.getByRole('button', { name: 'Read the plan of track 31' }).first().click();
+  const dialog = page.getByRole('dialog', { name: /^Track 31/ });
+  await expect(dialog.getByRole('heading', { name: 'Phase 1' })).toBeVisible();
+  await expect(dialog.getByRole('img', { name: 'Done', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('img', { name: 'Not done' })).toBeVisible();
+  await expect(dialog.getByText('<img src=x', { exact: false })).toBeVisible();
+  await expect(dialog.getByRole('link')).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Tests' })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as { ran?: number }).ran)).toBeUndefined();
+  await dialog.getByRole('button', { name: 'Spec' }).click();
+  await expect(dialog.getByRole('heading', { name: 'What it does' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+});

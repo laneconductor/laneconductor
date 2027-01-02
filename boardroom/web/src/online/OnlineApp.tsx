@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { FilesAnswer, ProjectAnswer } from '../../../shared/api.ts';
-import { readFiles } from '../../../shared/read/docs.ts';
+import { readFiles, readTrackFiles } from '../../../shared/read/docs.ts';
 import { githubSource, NotSetUp, parseRepo, type GitHubSource, type Kept, type Repo } from '../../../shared/read/github.ts';
 import { summarize } from '../../../shared/read/summary.ts';
 import { ReadError } from '../../../shared/read/text.ts';
 import type { Waiting } from '../../../shared/read/waiting.ts';
 import type { Result } from '../api.ts';
 import { AwayContext } from '../away.ts';
+import { TrackFiles } from '../office/ReadPlan.tsx';
 import { Copy, input, MainButton, Problem, SideButton, SideLink } from '../parts.tsx';
 import { ProjectView } from '../ProjectView.tsx';
 import { demoSource } from './demo.ts';
@@ -141,6 +142,17 @@ function Choose({ children }: { children?: ReactNode }) {
   );
 }
 
+/** Reads a track's files from where the board was read. */
+function useTrackFiles(source: GitHubSource | undefined) {
+  return useCallback(async (id: string): Promise<Result<FilesAnswer>> => {
+    try {
+      return { state: 'ready', answer: { files: await readTrackFiles(source!.read, id) } };
+    } catch (error) {
+      return { state: 'problem', message: messageFor(error) };
+    }
+  }, [source]);
+}
+
 /** The made-up project: everything as for a repository, but no request leaves the page and its buttons open nothing. */
 function Demo() {
   const [read, setRead] = useState<Read | null>(null);
@@ -150,6 +162,7 @@ function Demo() {
   }, []);
   const source = read?.source;
   const files = useCallback(async (): Promise<Result<FilesAnswer>> => ({ state: 'ready', answer: { files: await readFiles(source!.read) } }), [source]);
+  const trackFiles = useTrackFiles(source);
   if (!read) return <p role="status">Opening the demo…</p>;
   const footer = (
     <div className="flex flex-col items-start gap-3">
@@ -160,7 +173,9 @@ function Demo() {
   return (
     <AwayContext.Provider value={{ repo: null }}>
       <p className="mb-5 rounded-xl bg-card px-5 py-3 font-semibold">This is a demo with a made-up bakery. <a className="underline underline-offset-4" href="/?choose">Show my repository</a></p>
-      <ProjectView answer={read.answer} desk={null} problem={null} act={async () => null} readFiles={files} footer={footer} />
+      <TrackFiles.Provider value={trackFiles}>
+        <ProjectView answer={read.answer} desk={null} problem={null} act={async () => null} readFiles={files} footer={footer} />
+      </TrackFiles.Provider>
     </AwayContext.Provider>
   );
 }
@@ -215,6 +230,7 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
       return { state: 'problem', message: messageFor(error) };
     }
   }, [source]);
+  const trackFiles = useTrackFiles(source);
 
   if (!read) {
     return trouble
@@ -250,7 +266,9 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
           <p className="mt-1">{trouble}</p>
         </div>
       )}
-      <ProjectView answer={read.answer} desk={null} problem={null} act={async () => null} readFiles={files} footer={footer} waiting={waiting} />
+      <TrackFiles.Provider value={trackFiles}>
+        <ProjectView answer={read.answer} desk={null} problem={null} act={async () => null} readFiles={files} footer={footer} waiting={waiting} />
+      </TrackFiles.Provider>
     </AwayContext.Provider>
   );
 }

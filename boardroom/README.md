@@ -65,6 +65,9 @@ testers", or when it has an `**Owner Action**`.
 
 ## Use
 
+On a track's card, and on the next step, **Read the plan** shows that track's plan, spec and tests, here and online. They are
+shown as text: nothing in them runs, and their links are not clickable.
+
 `npm start` builds the page, starts the server and opens your browser. Press Ctrl+C to stop it. The page is at the same
 place each time, and you can bookmark it; it works while the Boardroom runs.
 
