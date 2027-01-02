@@ -116,6 +116,18 @@ describe('changes that wait to be merged', () => {
     expect((await codeBehind.source.waiting!()).branches).toEqual([]);
   });
 
+  it('TC-10: finds the newest branch also past the first 100 by name', async () => {
+    const before = await base();
+    const changed = await project('far', Object.fromEntries([index(1, 'One', 'review'), index(2, 'Two'), ['src/a.js', 'a']]));
+    const branches = Array.from({ length: 120 }, (_, i) => ({ name: `b${String(i).padStart(3, '0')}`, dir: before, at: '2027-01-01T00:00:00Z' }));
+    const newest = { name: 'zz-newest', dir: changed, at: '2027-01-02T00:00:00Z' };
+    const { github, source } = await open(before, { branches: [...branches, newest] });
+    const waiting = await source.waiting!();
+    expect(waiting.branches.map((b) => b.name)).toEqual(['zz-newest']);
+    expect(waiting.more).toBe(true);
+    expect(github.api.filter((a) => a === 'graphql').length).toBe(2);
+  });
+
   it('TC-10: looks at the newest 20 branches and says that there are more', async () => {
     const before = await base();
     const changed = await project('many', Object.fromEntries([index(1, 'One', 'review'), index(2, 'Two'), ['src/a.js', 'a']]));

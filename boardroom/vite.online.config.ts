@@ -14,8 +14,8 @@ const noNodeHash: Plugin = {
 const githubApp: Plugin = {
   name: 'github-app',
   transformIndexHtml: () => {
-    const { clientId, slug } = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'function/app.json'), 'utf8')) as { clientId: string; slug: string };
-    return [{ tag: 'meta', attrs: { name: 'github-app', 'data-client-id': clientId, 'data-slug': slug }, injectTo: 'head' }];
+    const { clientId, slug, origin } = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, 'function/app.json'), 'utf8')) as { clientId: string; slug: string; origin: string };
+    return [{ tag: 'meta', attrs: { name: 'github-app', 'data-client-id': clientId, 'data-slug': slug, 'data-origin': origin }, injectTo: 'head' }];
   },
 };
 

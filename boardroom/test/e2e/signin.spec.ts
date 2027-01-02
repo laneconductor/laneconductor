@@ -24,6 +24,8 @@ let address: string;
 let tmp: string;
 let problems: string[];
 let asked: string[];
+/** Set to build the page for another address than the one it is served at. */
+let otherOrigin: string | null = null;
 /** Who GitHub says has signed in. */
 let user = { id: 7, login: 'owner-of-test' };
 let calls: string[];
@@ -55,7 +57,7 @@ test.beforeAll(async () => {
     const served = found ? file : path.join(dist, 'index.html');
     let content: Buffer | string = await fs.readFile(served);
     // As built for a GitHub app that is set up.
-    if (served.endsWith('index.html')) content = content.toString().replace(/<meta name="github-app"[^>]*>/, '<meta name="github-app" data-client-id="Iv1.test" data-slug="lc-boardroom-test">');
+    if (served.endsWith('index.html')) content = content.toString().replace(/<meta name="github-app"[^>]*>/, `<meta name="github-app" data-client-id="Iv1.test" data-slug="lc-boardroom-test" data-origin="${otherOrigin ?? address}">`);
     response.writeHead(200, { ...headers, 'Content-Type': TYPES[path.extname(served)] ?? 'application/octet-stream' });
     response.end(content);
   });
@@ -68,6 +70,7 @@ test.beforeEach(async ({ page }) => {
   tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'boardroom-signin-'));
   await fs.cp(path.join(root, 'test/fixtures/sample-project'), path.join(tmp, 'main'), { recursive: true });
   user = { id: 7, login: 'owner-of-test' };
+  otherOrigin = null;
   problems = [];
   asked = [];
   calls = [];
@@ -178,10 +181,19 @@ test('TC-2: an account that is not listed is told so and gets nothing', async ({
 
 test('TC-3: a link with a code that this tab did not ask for does not reach the function', async ({ page }) => {
   await github(page);
-  await page.goto(`${address}/?code=someone-elses&state=made-up`);
-  await expect(page.getByText('This sign-in did not start here.')).toBeVisible();
+  for (const query of ['code=someone-elses&state=made-up', 'code=without-a-state']) {
+    await page.goto(`${address}/?${query}`);
+    await expect(page.getByText('This sign-in did not start here.')).toBeVisible();
+    expect(page.url()).toBe(`${address}/?choose`);
+  }
   expect(calls).toEqual([]);
-  expect(page.url()).toBe(`${address}/?choose`);
+});
+
+test('there is no sign-in button at an address GitHub would not send people back to', async ({ page }) => {
+  otherOrigin = 'https://app.laneconductor.com';
+  await page.goto(address);
+  await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toHaveCount(0);
 });
 
 test('TC-9: a branch with changed tracks shows as waiting, in the office and in its room', async ({ page }) => {

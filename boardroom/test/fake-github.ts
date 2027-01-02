@@ -59,7 +59,10 @@ export async function fakeGitHub(dir: string, { token, branches = [], noText = f
 
   function graphql(query: string) {
     if (query.includes('refs(')) {
-      return { defaultBranchRef: node('main', main, '2027-01-01T00:00:00Z'), refs: { totalCount: others.length + 1, nodes: [node('main', main, '2027-01-01T00:00:00Z'), ...others.map((b) => node(b.name, b.head, b.at))] } };
+      // By name, 100 at a time, as GitHub lists branches.
+      const all = [node('main', main, '2027-01-01T00:00:00Z'), ...others.map((b) => node(b.name, b.head, b.at))].sort((a, b) => a.name.localeCompare(b.name));
+      const from = Number(/after:"(\d+)"/.exec(query)?.[1] ?? 0);
+      return { defaultBranchRef: node('main', main, '2027-01-01T00:00:00Z'), refs: { totalCount: all.length, pageInfo: { hasNextPage: from + 100 < all.length, endCursor: String(from + 100) }, nodes: all.slice(from, from + 100) } };
     }
     return Object.fromEntries([...query.matchAll(/(f\d+):object\(oid:"([0-9a-f]+)"\)/g)].map(([, alias, sha]) => [alias!, blobs.has(sha!) ? { text: noText ? null : blobs.get(sha!)!.toString('utf8') } : null]));
   }

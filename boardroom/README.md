@@ -95,17 +95,24 @@ app's secret. It stores nothing and logs nothing.
 
 ### Setting up the sign-in (once)
 
-1. Register a GitHub app (<https://github.com/settings/apps/new>): homepage and callback URL the page's address with a
-   closing `/`; "Expire user authorization tokens" on; no webhook; repository permissions Contents and Metadata, both
-   read-only.
+In this order, before the first deploy:
+
+1. Register a GitHub app (<https://github.com/settings/apps/new>):
+   - Homepage URL `https://app.laneconductor.com`, callback URL `https://app.laneconductor.com/` (with the closing `/`).
+   - "Expire user authorization tokens" on.
+   - "Request user authorization (OAuth) during installation" **off**, and Setup URL `https://app.laneconductor.com/?choose`.
+   - "Enable Device Flow" off, and the webhook's "Active" off.
+   - Repository permissions: Contents read-only (Metadata read-only comes with it), nothing else.
+   - "Where can this GitHub App be installed?": "Only on this account" reaches that account's repositories only; "Any
+     account" also an organisation's. Who may sign in is step 4 either way.
 2. Put its client id and slug, which are public, in [function/app.json](function/app.json). While the client id is empty
    the page has no sign-in button.
 3. Generate a client secret and give it to Secret Manager yourself, never to a file of the repository:
    `firebase functions:secrets:set BOARDROOM_GITHUB_CLIENT_SECRET --project laneconductor-site`
-4. Say who may sign in: `BOARDROOM_ALLOWED_IDS`, GitHub's numeric account ids with commas between them
-   (`gh api user --jq .id` gives yours). The first deploy asks for it and keeps it in `function/.env.<project>`, which is
-   not in the repository.
-5. Set a budget alert in Google Cloud Billing, and install the app on the repositories you want to see.
+4. Say who may sign in, in `function/.env.laneconductor-site` of the checkout that deploys (not in the repository):
+   `BOARDROOM_ALLOWED_IDS=` and GitHub's numeric account ids with commas between them (`gh api user --jq .id` gives
+   yours).
+5. Set a budget alert in Google Cloud Billing, and after the deploy install the app on the repositories you want to see.
 
 ## Work on it
 

@@ -11,11 +11,11 @@ const STARTED = 'boardroom-signin';
 /** The repository chosen while signed in. It stays in the tab, as the sign-in does. */
 export const CHOSEN = 'boardroom-chosen';
 
-/** The GitHub app this page was built for, or null where none is set up yet: then there is no sign-in. */
+/** The GitHub app this page was built for, or null: none is set up yet, or this is not the address it sends people back to. */
 export function githubApp(): App | null {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="github-app"]');
   const clientId = meta?.dataset.clientId ?? '';
-  return clientId ? { clientId, slug: meta!.dataset.slug ?? '' } : null;
+  return clientId && meta!.dataset.origin === location.origin ? { clientId, slug: meta!.dataset.slug ?? '' } : null;
 }
 
 export function session(): Session | null {
@@ -49,7 +49,7 @@ export async function signIn(app: App, back: string) {
 }
 
 /** Whether GitHub has just sent the person back. */
-export const isReturning = () => { const query = new URLSearchParams(location.search); return query.has('state') && (query.has('code') || query.has('error')); };
+export const isReturning = () => { const query = new URLSearchParams(location.search); return query.has('code') || (query.has('state') && query.has('error')); };
 
 /** Ends a sign-in that GitHub sent back. Returns what went wrong, or null. The code leaves the address bar before anything else. */
 export async function finishSignIn(): Promise<string | null> {
