@@ -24,6 +24,7 @@ Owner, 2027-01-02: before a movie is made, the basic flow must work: sign in wit
 - 2027-01-02: the two areas are called "Active repositories" (what the person works on now, public ones of others too, kept with the account) and "My repositories" (all the others the GitHub app was installed on) (since the same day on the "Manage repositories" page, not folded on the first one). Owner: installing the app on a private repository does not mean working on it; after signing in only the active ones should show.
 - 2027-01-02: the signed-in first page lists the active repositories only; changing them is its own page, reached from the menu; a repository's page has a drop-down between them. The layout rules are in [design-language.md](../../design-language.md).
 - 2027-01-02: the account is the GitHub account number, so two GitHub accounts have two lists (the owner asked to confirm this). No Google sign-in was added: it would give no access to GitHub, so it would be a second step on top.
+- 2027-01-02: online, a project with no board's list gets the command that makes it (`/laneconductor:boardroom init`) where the next step would stand, and nothing is recommended before that (owner: it is part of the setup, done through the app). The button copies a request that names the command, so that the commit of the list is asked about.
 
 ## Open for the owner
 

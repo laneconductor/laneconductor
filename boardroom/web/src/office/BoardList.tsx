@@ -3,7 +3,8 @@ import { agreedList, meetingDue, replacedIn, type BoardItem, type BoardList as L
 import { useAway } from '../away.ts';
 import { ClaudeForm } from '../desk/ClaudeForm.tsx';
 import { AskClaude, Trust } from '../online/AskClaude.tsx';
-import { boardMessage, meetingMessage } from '../online/messages.ts';
+import { meetingMessage } from '../online/messages.ts';
+import { InitList } from './FirstList.tsx';
 import { listChanged, setUp, today, type Listed, type Where } from '../desk/forClaude.ts';
 import { agreedText, isWaiting } from '../meeting/agreed.ts';
 import { Copy, day, input, runsTooLong, QuietButton, SideButton } from '../parts.tsx';
@@ -119,14 +120,8 @@ export function BoardList({ where, goal, list, kpis, tracks, meetings, onMeet }:
       </div>
       {!list && away && (
         <>
-          <p className="mt-2 max-w-prose">This project has none yet, so what comes next is a guess from all tracks. The list holds the three to five things that matter most now, and “Do this next” follows it.</p>
-          <ol className="mt-2 max-w-prose list-decimal space-y-1 pl-6">
-            <li>Give Claude the message with the button below. It proposes the list and writes it after your yes.</li>
-            <li>Get the change to GitHub: push it, or merge the branch Claude made.</li>
-            <li>Come back and press Refresh. The list is here, if Claude committed it: in a public repository that makes it public.</li>
-          </ol>
-          <div className="mt-4 flex flex-wrap items-center gap-3"><AskClaude message={boardMessage} label="Set up the whiteboard" main /></div>
-          <div className="mt-3"><Trust /></div>
+          <p className="mt-2 max-w-prose">This project has none yet, so nothing is recommended. The list holds the three to five things that matter most now, and “Do this next” follows it.</p>
+          <InitList />
         </>
       )}
       {!list && !away && (

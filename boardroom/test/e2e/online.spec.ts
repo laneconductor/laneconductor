@@ -76,6 +76,9 @@ const track = async (number: number, title: string, lines: string[]) => {
   await fs.writeFile(path.join(dir, 'index.md'), `# Track XX-${number}: ${title}\n\n${lines.join('\n')}\n`);
 };
 
+/** A board's list that puts this track first: without a list, nothing is recommended. */
+const listed = (number: number) => fs.writeFile(path.join(tmp, 'conductor/boardroom.md'), `# Boardroom\nAgreed on 2027-01-02.\n\n## Now\n1. Do it | KPI: none | By: none | Track: ${number}\n`);
+
 const claudeLinks = (page: Page) => page.locator('a[href^="https://claude.ai/"]').evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
 
 /** Presses a button of the page and gives back what it put in the clipboard. */
@@ -167,6 +170,7 @@ test('TC-8, TC-12: a repository is read in the browser; its buttons copy a fixed
 
 test('TC-9, TC-10: text in the repository is shown as text, and none of it gets into a message', async ({ page }) => {
   await track(20, HOSTILE, ['**Lane**: implement', '**Lane Status**: waiting', '**Type**: dev', '**Waiting for reply**: yes', `**Owner Action**: ${HOSTILE}`, '**Owner Action Due**: 2000-01-01', `**Waiting Reason**: ${HOSTILE}`]);
+  await listed(20);
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   const next = page.getByRole('region', { name: 'Next step' });
@@ -219,13 +223,13 @@ for (const [size, viewport] of [['phone', { width: 375, height: 800 }], ['deskto
   });
 }
 
-/** No control that needs the Boardroom of this computer: saving, its own meetings, the terminal, the mail. */
+/** No control that needs the Boardroom of this computer: saving, its own meetings, the terminal, the mail. The one command shown is the one that sets the project up. */
 async function onlyWebControls(page: Page, where: string) {
   const local = page.getByRole('button', { name: /Type in numbers|Change the list|Set up the list|Answer it|^Done and verified, close it$|Find it in my mail|Add a project|Start the meeting|Collect the dates|Update the dates|Copy it for Claude/ });
   await expect(local, where).toHaveCount(0);
   await expect(page.locator('a[href^="claude-cli:"]'), where).toHaveCount(0);
   await expect(page.locator('main input:not([type=checkbox]), main textarea'), where).toHaveCount(0);
-  await expect(page.locator('main'), where).not.toContainText('/laneconductor:');
+  await expect(page.locator('main'), where).not.toContainText(/\/laneconductor:(?!boardroom init)/);
 }
 
 test('TC-8: every screen of the online page has web controls only', async ({ page }) => {
@@ -265,9 +269,9 @@ test('an empty whiteboard says how to set it up, and gives Claude the request', 
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByRole('navigation', { name: 'In the office' }).getByRole('button', { name: /^Whiteboard/ }).click();
-  await expect(page.getByText('Get the change to GitHub: push it, or merge the branch Claude made.')).toBeVisible();
+  await expect(page.getByText('/laneconductor:boardroom init')).toBeVisible();
   await onlyWebControls(page, 'the empty whiteboard');
-  expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Set up the whiteboard' }))).toMatch(/^Set up/);
+  expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Set up the board’s list' }))).toContain('/laneconductor:boardroom init');
   expect(problems).toEqual([]);
 });
 
@@ -286,10 +290,16 @@ test('what the repository does not have yet is named, each with its request for 
   await fs.rm(path.join(tmp, 'conductor/kpis.md'), { force: true });
   const gh = await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
-  await page.getByText('Still to set up: goal and whiteboard').click();
+  await page.getByText('Still to set up: goal').click();
   await onlyWebControls(page, 'what is still to set up');
   expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Set a goal' }))).toMatch(/^Set the goal/);
-  expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Set up the whiteboard' }))).toMatch(/^Set up the board/);
+  // Without a list, the command that makes it stands where the next step would, and nothing is recommended.
+  const first = page.getByRole('region', { name: 'Next step' });
+  await expect(first.getByRole('heading')).toHaveText('First, set up the board’s list');
+  await expect(first.getByText('/laneconductor:boardroom init')).toBeVisible();
+  await expect(page.getByText(/Do this next, in/)).toHaveCount(0);
+  await expect(first.getByRole('button', { name: /^Go to / })).toHaveCount(0);
+  expect(await copiedBy(page, first.getByRole('button', { name: 'Copy: Set up the board’s list' }))).toMatch(/^The next step in this repository is \/laneconductor:boardroom init /);
   // It stands above the next step, so that it is seen first.
   expect((await page.getByText('Still to set up').boundingBox())!.y).toBeLessThan((await page.getByRole('group', { name: 'The next step' }).boundingBox())!.y);
   await fs.writeFile(path.join(tmp, 'conductor/kpis.md'), '# KPIs\n\n| ID | Metric | Target |\n|---|---|---|\n| KPI-1 | Stars | 500 |\n');
@@ -298,6 +308,7 @@ test('what the repository does not have yet is named, each with its request for 
   await page.getByRole('button', { name: 'Refresh' }).click();
   await expect(page.getByText('Goal: Stars: 500')).toBeVisible();
   await expect(page.getByText('Still to set up')).toHaveCount(0);
+  await expect(page.getByText('/laneconductor:boardroom init')).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
@@ -319,6 +330,7 @@ test('the terms are linked from every page, and open', async ({ page }) => {
 test('a track’s plan is read from GitHub, as text only', async ({ page }) => {
   await track(9, 'Read me', ['**Lane**: implement', '**Lane Status**: waiting', '**Waiting for reply**: yes', '**Owner Action**: Read the plan']);
   await fs.writeFile(path.join(tmp, 'conductor/tracks/XX-9-added/plan.md'), `## Phase 1\n\n- [ ] ${HOSTILE}\n`);
+  await listed(9);
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByRole('button', { name: /^Go to / }).click();
@@ -334,6 +346,7 @@ test('a track’s plan is read from GitHub, as text only', async ({ page }) => {
 
 test('what waits for the owner can be recorded as done, with a request that starts no other work', async ({ page }) => {
   await track(9, 'Try the button', ['**Lane**: implement', '**Lane Status**: waiting', '**Waiting for reply**: yes', '**Owner Action**: Try the button']);
+  await listed(9);
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByRole('button', { name: /^Go to / }).click();

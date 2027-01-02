@@ -29,3 +29,5 @@
 - [x] Merge and deploy that (only on the owner's yes)
 - [ ] Owner tries it: sign in, add a project, see it on a second device, install on a phone
 - [ ] Give the functions their own account, which reads only their own secrets (only on the owner's yes)
+- [x] A project with no list is shown the setup command before anything is recommended
+- [ ] Merge and deploy that, on the owner's yes
