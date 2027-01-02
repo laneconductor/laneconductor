@@ -49,6 +49,7 @@ Supporting numbers (not the KPI): unique cloners, unique page views and referrer
 
 ## Decisions
 - 2027-01-02: close post 9's campaign before drafting anything new, because its rule (fewer than 5 new stars in 14 days means stop) decides whether to post that way again. The window brought 1.
+- 2027-01-02: stop promoting LaneConductor for now and keep the marketing tracks in the backlog, because the owner uses it for their own projects and does not want to spend more on promotion.
 
 ## Out of scope
 
