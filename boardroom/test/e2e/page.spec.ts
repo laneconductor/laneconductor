@@ -674,7 +674,7 @@ test('follows the computer into the dark, and every text stays readable', async 
   await openThing(page, 'Score');
   await page.getByRole('button', { name: 'Set the score' }).click();
   expect((await lowestContrast(page)).ratio).toBeGreaterThan(4.5);
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(15, 23, 32)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(30, 21, 14)');
   await page.emulateMedia({ colorScheme: 'light' });
   expect((await lowestContrast(page)).ratio).toBeGreaterThan(4.5);
 });

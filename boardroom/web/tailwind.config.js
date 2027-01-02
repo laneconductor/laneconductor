@@ -11,7 +11,7 @@ export default {
       // night is for text on a lamp or on a picture.
       colors: {
         ink: 'rgb(var(--ink) / <alpha-value>)', ground: 'rgb(var(--ground) / <alpha-value>)', card: 'rgb(var(--card) / <alpha-value>)',
-        night: '#1E2B3A', lamp: '#FFB81C', lampEdge: '#7A4A00', shade: '#0E1B29',
+        night: '#3B1F0C', lamp: '#F7A30C', lampEdge: '#A35F00', shade: '#0E1B29',
       },
       fontFamily: { sans: ['"Schibsted Grotesk Variable"', 'system-ui', 'sans-serif'] },
     },
