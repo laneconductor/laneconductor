@@ -6,7 +6,7 @@ import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { manifest, register, save, setupServer, toSecretManager, type Registration } from '../scripts/register-github-app.ts';
+import { keep, manifest, save, setupServer, take, toSecretManager, type Created, type Registration } from '../scripts/register-github-app.ts';
 
 const SECRET = 'made-up-client-secret';
 const answerOf = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
@@ -27,19 +27,28 @@ describe('the description given to GitHub', () => {
 });
 
 describe('taking the new app from GitHub', () => {
-  it('stores the secret and gives back only what is public', async () => {
-    const stored: string[] = [];
-    const done = await register('abc123', { request: answerOf(201, app), store: async (s) => { stored.push(s); } });
-    expect(stored).toEqual([SECRET]);
-    expect(done).toEqual({ clientId: 'Iv1.test', slug: 'test-app', ownerId: 42, page: app.html_url });
+  it('takes the public parts and the secret, and leaves the private key and webhook secret', async () => {
+    expect(await take('abc123', answerOf(201, app))).toEqual({ clientId: 'Iv1.test', slug: 'test-app', ownerId: 42, secret: SECRET });
   });
 
-  it('says nothing of GitHub’s answer when it fails, and stores nothing', async () => {
-    const stored: string[] = [];
-    const doors = { request: answerOf(422, app), store: async (s: string) => { stored.push(s); } };
-    await expect(register('abc123', doors)).rejects.toThrow('GitHub answered 422');
-    await expect(register('../../user', doors)).rejects.toThrow('no usable code');
-    expect(stored).toEqual([]);
+  it('says nothing of GitHub’s answer when it fails', async () => {
+    await expect(take('abc123', answerOf(422, app))).rejects.toThrow(/^GitHub answered 422 when asked for the new app\.$/);
+    await expect(take('../../user', answerOf(201, app))).rejects.toThrow('no usable code');
+  });
+});
+
+describe('saving the secret', () => {
+  it('keeps it and tries again until it is saved', async () => {
+    const tries: string[] = [];
+    const problems: string[] = [];
+    const store = async (s: string) => { tries.push(s); if (tries.length < 3) throw new Error(`no ${tries.length}`); };
+    expect(await keep(SECRET, store, async (p) => { problems.push(p); return true; })).toBe(true);
+    expect(tries).toEqual([SECRET, SECRET, SECRET]);
+    expect(problems).toEqual(['no 1', 'no 2']);
+  });
+
+  it('stops when the person gives up', async () => {
+    expect(await keep(SECRET, async () => { throw new Error('no'); }, async () => false)).toBe(false);
   });
 });
 
@@ -67,7 +76,7 @@ describe('giving the secret to firebase', () => {
 });
 
 describe('writing what is left', () => {
-  const done: Registration = { clientId: 'Iv1.test', slug: 'test-app', ownerId: 42, page: '' };
+  const done: Registration = { clientId: 'Iv1.test', slug: 'test-app', ownerId: 42 };
 
   it('fills app.json and starts the sign-in list, without replacing one that exists', () => {
     writeFileSync(join(folder, 'app.json'), '{"clientId":"","slug":"","origin":"https://app.example.com"}');
@@ -80,8 +89,8 @@ describe('writing what is left', () => {
 
 describe('the page on this computer', () => {
   it('answers GitHub’s return only with its own state, once, and only at its own address', async () => {
-    const results: (Registration | Error)[] = [];
-    const server = setupServer('https://app.example.com', { request: answerOf(201, app), store: async () => {} }, (r) => results.push(r));
+    const results: (Created | Error)[] = [];
+    const server = setupServer('https://app.example.com', answerOf(201, app), (r) => results.push(r));
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const { port } = server.address() as AddressInfo;
     const at = `http://127.0.0.1:${port}`;

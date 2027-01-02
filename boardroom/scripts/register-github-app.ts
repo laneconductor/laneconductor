@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createInterface } from 'node:readline/promises';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,8 +15,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const PROJECT = 'laneconductor-site';
 const SECRET = 'BOARDROOM_GITHUB_CLIENT_SECRET';
 
-export interface Registration { clientId: string; slug: string; ownerId: number; page: string }
-export interface Doors { request: typeof fetch; store: (secret: string) => Promise<void> }
+export interface Registration { clientId: string; slug: string; ownerId: number }
+export interface Created extends Registration { secret: string }
+
+const settingsPage = (slug: string) => `https://github.com/settings/apps/${slug}`;
 
 export const manifest = (origin: string, redirectUrl: string) => ({
   name: 'LaneConductor Boardroom',
@@ -51,18 +54,30 @@ export async function toSecretManager(secret: string, command = 'firebase'): Pro
   throw new Error(`The secret was not saved. firebase said:\n${shown.trim().slice(-600)}`);
 }
 
-export async function register(code: string, doors: Doors): Promise<Registration> {
+/** Takes the new app from GitHub, in exchange for the code it sent back. */
+export async function take(code: string, request: typeof fetch): Promise<Created> {
   if (!/^[A-Za-z0-9_-]{1,200}$/.test(code)) throw new Error('GitHub sent back no usable code.');
-  const answer = await doors.request(`https://api.github.com/app-manifests/${code}/conversions`, {
+  const answer = await request(`https://api.github.com/app-manifests/${code}/conversions`, {
     method: 'POST',
     headers: { accept: 'application/vnd.github+json', 'user-agent': 'lc-boardroom-setup', 'x-github-api-version': '2022-11-28' },
   });
   // The answer holds secrets, so no part of it goes into an error.
   if (!answer.ok) throw new Error(`GitHub answered ${answer.status} when asked for the new app.`);
-  const app = await answer.json() as { client_id?: string; client_secret?: string; slug?: string; html_url?: string; owner?: { id?: number } };
+  const app = await answer.json() as { client_id?: string; client_secret?: string; slug?: string; owner?: { id?: number } };
   if (!app.client_id || !app.client_secret || !app.slug || !app.owner?.id) throw new Error('GitHub’s answer was missing a part of the app.');
-  await doors.store(app.client_secret);
-  return { clientId: app.client_id, slug: app.slug, ownerId: app.owner.id, page: app.html_url ?? '' };
+  return { clientId: app.client_id, slug: app.slug, ownerId: app.owner.id, secret: app.client_secret };
+}
+
+/** GitHub gives a secret only once, so it stays in memory until it is saved or the person gives up. */
+export async function keep(secret: string, store: (secret: string) => Promise<void>, again: (problem: string) => Promise<boolean>): Promise<boolean> {
+  for (;;) {
+    try {
+      await store(secret);
+      return true;
+    } catch (error) {
+      if (!await again(error instanceof Error ? error.message : String(error))) return false;
+    }
+  }
 }
 
 /** Writes what is public into app.json, and the first account on the sign-in list into a file git ignores. */
@@ -81,7 +96,7 @@ const htmlPage = (body: string) => `<!doctype html><meta charset="utf-8"><meta n
 <title>Boardroom setup</title><body style="font:18px system-ui;max-width:34rem;margin:3rem auto;padding:0 1rem">${body}`;
 
 /** A page on this computer only: one button that takes the description to GitHub, and the place GitHub comes back to. */
-export function setupServer(origin: string, doors: Doors, finished: (result: Registration | Error) => void) {
+export function setupServer(origin: string, github: typeof fetch, finished: (result: Created | Error) => void) {
   const state = randomBytes(24).toString('hex');
   let used = false;
   const server = createServer(async (request, response) => {
@@ -99,8 +114,8 @@ export function setupServer(origin: string, doors: Doors, finished: (result: Reg
     if (url.searchParams.get('state') !== state || used) return send(400, 'This is not the sign-up that this window started.');
     used = true;
     try {
-      const done = await register(url.searchParams.get('code') ?? '', doors);
-      send(200, '<h1>Done</h1><p>The app exists and its secret is saved. You can close this tab and go back to the terminal.</p>');
+      const done = await take(url.searchParams.get('code') ?? '', github);
+      send(200, '<h1>The app exists</h1><p>Go back to the terminal, which now saves its secret. You can close this tab.</p>');
       finished(done);
     } catch (error) {
       const failure = error instanceof Error ? error : new Error(String(error));
@@ -119,12 +134,12 @@ async function main() {
   const signedIn = await run('firebase', ['projects:list']).catch(() => ({ code: 1, output: '' }));
   if (signedIn.code !== 0 || !signedIn.output.includes(PROJECT)) throw new Error(`firebase cannot see ${PROJECT}. Run "firebase login" first.`);
 
-  let stop: (result: Registration | Error) => void = () => {};
-  const result = new Promise<Registration | Error>((resolve) => { stop = resolve; });
-  const server = setupServer(app.origin, { request: fetch, store: toSecretManager }, stop);
+  let stop: (result: Created | Error) => void = () => {};
+  const result = new Promise<Created | Error>((resolve) => { stop = resolve; });
+  const server = setupServer(app.origin, fetch, stop);
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
-  console.log(`\nOpen this in the browser where you are signed in to GitHub (it should open by itself):\n\n  ${address}\n\nPress Ctrl+C to stop.`);
+  console.log(`\nOpen this in the browser where you are signed in to GitHub (it should open by itself):\n\n  ${address}\n\nIf GitHub shows an error instead, nothing was created: copy its text to Claude. Press Ctrl+C to stop.`);
   spawn('xdg-open', [address], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
 
   const late = setTimeout(() => stop(new Error('GitHub allows one hour for this. Run it again.')), 60 * 60 * 1000);
@@ -133,13 +148,25 @@ async function main() {
   server.close();
   server.closeIdleConnections();
   if (done instanceof Error) throw done;
+
+  console.log('\nThe app exists. Saving its secret in Secret Manager…');
+  const saved = await keep(done.secret, toSecretManager, async (problem) => {
+    const terminal = createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await terminal.question(`\n${problem}\n\nFix that, then press Enter to try again (or type q to give up): `).catch(() => 'q');
+    terminal.close();
+    return answer.trim().toLowerCase() !== 'q';
+  });
+  if (!saved) {
+    throw new Error(`The app exists (client ID ${done.clientId}, slug ${done.slug}) but its secret was not saved, and GitHub will not show it again.
+On ${settingsPage(done.slug)} either delete the app (Advanced) and run this again, or generate a new client secret and tell Claude.`);
+  }
   const { listWritten } = save(folder, done);
   console.log(`\nDone. The secret is in Secret Manager.
 Client ID: ${done.clientId}
 Slug: ${done.slug}
 Sign-in list: ${listWritten ? `your GitHub account (${done.ownerId})` : `left as it was; check function/.env.${PROJECT}`}
 
-Check on ${done.page || 'the app’s settings page'} (Edit): "Expire user authorization tokens" on, "Device Flow" off, webhook "Active" off.
+Check on ${settingsPage(done.slug)}: "Expire user authorization tokens" on, "Device Flow" off, webhook "Active" off.
 Then tell Claude it is done.`);
 }
 
