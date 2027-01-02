@@ -80,7 +80,8 @@ The same office is a web page at [app.laneconductor.com](https://app.laneconduct
 has LaneConductor tracks, straight from your browser: its files never pass through a server of ours, and nothing is
 written. It shows what is in the default branch, and none of what is kept on your computer (meetings, the goal and rooms
 from the settings). The talking happens in Claude: a button opens Claude on the web with the repository and a fixed
-message, and offers the same message to copy. A demo with a made-up bakery needs no repository.
+message, and offers the same message to copy. The demo (`?demo`) is this project's own repository: its buttons only show what
+they would say to Claude. If GitHub does not answer, a made-up bakery (`?demo=bakery`) stands in.
 
 A public repository needs no sign-in. For a private one you sign in with GitHub, through a GitHub app that can only read,
 and only the repositories you install it on. The sign-in stays in the browser tab and ends after 8 hours; what is read

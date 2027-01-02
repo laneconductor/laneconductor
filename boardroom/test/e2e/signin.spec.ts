@@ -110,7 +110,7 @@ const kept = (page: Page) => page.evaluate(async () => ({
 }));
 
 async function signIn(page: Page) {
-  await page.goto(address);
+  await page.goto(`${address}/?choose`);
   await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
   await expect(page.getByText('Signed in as owner-of-test')).toBeVisible();
 }
@@ -172,7 +172,7 @@ test('TC-7: after the sign-in runs out, sign in again and come back to the same 
 test('TC-2: an account that is not listed is told so and gets nothing', async ({ page }) => {
   await github(page);
   user = { id: 8, login: 'somebody-else' };
-  await page.goto(address);
+  await page.goto(`${address}/?choose`);
   await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
   await expect(page.getByText('The GitHub account somebody-else may not sign in here yet.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
@@ -191,7 +191,7 @@ test('TC-3: a link with a code that this tab did not ask for does not reach the 
 
 test('there is no sign-in button at an address GitHub would not send people back to', async ({ page }) => {
   otherOrigin = 'https://app.laneconductor.com';
-  await page.goto(address);
+  await page.goto(`${address}/?choose`);
   await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toHaveCount(0);
 });

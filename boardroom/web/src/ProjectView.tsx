@@ -188,7 +188,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer, wai
           isQuiet={isQuiet}
           steps={steps}
           at={at}
-          onSkip={() => { setPicked(keyOf(steps[(at + 1) % steps.length]!)); card.current?.focus(); }}
+          onMove={(by) => { setPicked(keyOf(steps[(at + by + steps.length) % steps.length]!)); card.current?.focus(); }}
           withoutReason={waitingWithoutReason}
         />
       </div>

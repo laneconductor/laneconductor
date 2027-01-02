@@ -194,7 +194,7 @@ test('AM-3 TC-8: lights one room, says why, and gives the next one on request', 
   await expect(card).toContainText('This comes from track 10, Added 10.');
 
   await back(page);
-  await card.getByRole('button', { name: 'Not this one' }).click();
+  await card.getByRole('button', { name: 'The one after' }).click();
   await expect(card.getByRole('heading')).toHaveText('Do this next, in Customers');
   await goIn(page);
   await expect(card).toContainText('1 other track waits for it.');
@@ -436,12 +436,21 @@ test('the card stays with what the owner works on, and starts afresh when the tr
   const seen = new Set<string>();
   // Two tracks with one number do not stop the owner from getting to the others.
   for (let i = 1; i <= 3; i++) {
-    await expect(card.getByRole('button', { name: `Not this one (${i} of ` })).toBeVisible();
+    await expect(card.getByText(`${i} of 3`, { exact: true })).toBeVisible();
     seen.add((await card.innerText()).match(/First thing|A twin|Another twin/)![0]);
-    if (i < 3) await card.getByRole('button', { name: 'Not this one' }).click();
+    if (i < 3) await card.getByRole('button', { name: 'The one after' }).click();
   }
   expect(seen.size).toBe(3);
-  while (!(await card.innerText()).includes('First thing')) await card.getByRole('button', { name: 'Not this one' }).click();
+  // Back is the way it came, and the ends meet.
+  await expect(card.getByText('3 of 3', { exact: true })).toBeVisible();
+  await card.getByRole('button', { name: 'The one before' }).click();
+  await expect(card.getByText('2 of 3', { exact: true })).toBeVisible();
+  await card.getByRole('button', { name: 'The one after' }).click();
+  await card.getByRole('button', { name: 'The one after' }).click();
+  await expect(card.getByText('1 of 3', { exact: true })).toBeVisible();
+  await card.getByRole('button', { name: 'The one before' }).click();
+  await expect(card.getByText('3 of 3', { exact: true })).toBeVisible();
+  while (!(await card.innerText()).includes('First thing')) await card.getByRole('button', { name: 'The one after' }).click();
 
   await goIn(page);
   await card.getByRole('button', { name: 'I’ve done it' }).click();
@@ -788,13 +797,13 @@ test('the board’s list: set up, followed, changed, and due for a meeting', asy
   await expect(list).not.toContainText('It is time for a board meeting');
   await back(page);
   // One without a track is work for Claude, and gets one.
-  await card.getByRole('button', { name: 'Not this one' }).click();
+  await card.getByRole('button', { name: 'The one after' }).click();
   await expect(card).toContainText('Post the first video');
   await goIn(page);
   await card.getByRole('button', { name: 'Work on it with Claude' }).click();
   await expect.poll(copied).toContain('this is about item 3 in conductor/boardroom.md: "Post the first video". It has no track yet.');
   await back(page);
-  await card.getByRole('button', { name: 'Not this one' }).click();
+  await card.getByRole('button', { name: 'The one after' }).click();
   await goIn(page);
   await expect(card).toContainText('It is not on the board’s list.');
 

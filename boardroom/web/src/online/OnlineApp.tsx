@@ -7,7 +7,7 @@ import { ReadError } from '../../../shared/read/text.ts';
 import type { Waiting } from '../../../shared/read/waiting.ts';
 import type { Result } from '../api.ts';
 import { AwayContext } from '../away.ts';
-import { input, MainButton, Problem, SideButton, SideLink } from '../parts.tsx';
+import { Copy, input, MainButton, Problem, SideButton, SideLink } from '../parts.tsx';
 import { ProjectView } from '../ProjectView.tsx';
 import { demoSource } from './demo.ts';
 import { browserKept, memoryKept } from './kept.ts';
@@ -15,6 +15,8 @@ import { Repositories } from './Repositories.tsx';
 import { CHOSEN, forget, githubApp, hasRunOut, session, signIn, type App, type Session } from './signin.ts';
 
 const LAST = 'boardroom-repository';
+/** The demo is this project's own repository, which is public: real work, read as anyone reads it. */
+const DEMO: Repo = { owner: 'laneconductor', name: 'laneconductor' };
 /** Coming back to the page reads again, but not more often than this: GitHub allows 60 requests an hour. */
 const AGAIN_AFTER_MS = 60_000;
 
@@ -93,6 +95,32 @@ function Limits({ canSignIn }: { canSignIn: boolean }) {
   );
 }
 
+const INSTALL = ['claude plugin marketplace add laneconductor/laneconductor', 'claude plugin install laneconductor@laneconductor'];
+
+/** A repository shows here once LaneConductor has written its tracks into it. */
+function Start() {
+  return (
+    <section aria-labelledby="start" className="max-w-prose">
+      <h2 id="start" className="text-2xl font-extrabold">New to LaneConductor? Start here</h2>
+      <p className="mt-2">LaneConductor is a plugin for Claude Code. It keeps your plans as files in your repository, and this page reads them.</p>
+      <ol className="mt-3 list-decimal space-y-3 pl-6">
+        <li>Install the plugin, in a terminal:
+          {INSTALL.map((command) => (
+            <div key={command} className="mt-2 flex flex-col items-start gap-2 rounded-xl bg-card px-4 py-3">
+              <code className="break-all text-sm">{command}</code>
+              <Copy small asIs text={command} label="Copy" done="Copied" name={`Copy the command ${command}`} />
+            </div>
+          ))}
+        </li>
+        <li>Open Claude Code in your repository and type <code>/laneconductor:setup</code>. For an empty folder, type <code>/laneconductor:new-project</code>.</li>
+        <li>Commit and push the <code>conductor</code> folder. If setup kept your tracks out of git, tell Claude “commit my tracks”.</li>
+        <li>Come back here and show your repository. A private one needs the sign-in.</li>
+      </ol>
+      <p className="mt-3"><a className="underline underline-offset-4" href="https://github.com/laneconductor/laneconductor" target="_blank" rel="noreferrer">More about LaneConductor on GitHub</a></p>
+    </section>
+  );
+}
+
 /** Goes to the page of another repository, by its address, so that the link can be kept and shared. */
 function Choose({ children }: { children?: ReactNode }) {
   const [wrong, setWrong] = useState(false);
@@ -137,7 +165,9 @@ function Demo() {
   );
 }
 
-function Repository({ repo, app, signedIn, onEnded }: { repo: Repo; app: App | null; signedIn: Session | null; onEnded: () => void }) {
+type Shown = { repo: Repo; app: App | null; signedIn: Session | null; onEnded: () => void; /** For a visitor: its buttons open nothing, and it is not remembered. */ isDemo?: boolean };
+
+function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
   const name = `${repo.owner}/${repo.name}`;
   const [read, setRead] = useState<Read | null>(null);
   const [waiting, setWaiting] = useState<Waiting | null>(null);
@@ -155,7 +185,7 @@ function Repository({ repo, app, signedIn, onEnded }: { repo: Repo; app: App | n
       setRead((last) => (last && last.answer.stamp === next.answer.stamp ? { ...last, answer: { ...last.answer, readAt: next.answer.readAt } } : next));
       setTrouble(null);
       if (signedIn) sessionStorage.setItem(CHOSEN, name);
-      else localStorage.setItem(LAST, name);
+      else if (!isDemo) localStorage.setItem(LAST, name);
       // After the board, and without holding it up: branches can change while the default branch does not.
       void next.source.waiting?.().then(
         (found) => { setWaiting(found); setUnchecked(false); },
@@ -166,7 +196,7 @@ function Repository({ repo, app, signedIn, onEnded }: { repo: Repo; app: App | n
       setTrouble(messageFor(error));
     }
     setBusy(false);
-  }, [repo, name, signedIn, onEnded]);
+  }, [repo, name, signedIn, onEnded, isDemo]);
 
   useEffect(() => {
     void again();
@@ -186,7 +216,7 @@ function Repository({ repo, app, signedIn, onEnded }: { repo: Repo; app: App | n
 
   if (!read) {
     return trouble
-      ? <div className="flex flex-col gap-5"><h1 className="break-words text-3xl font-extrabold">{name} could not be read</h1><Problem>{trouble}</Problem><Account app={app} signedIn={signedIn} /><Choose /></div>
+      ? <div className="flex flex-col gap-5"><h1 className="break-words text-3xl font-extrabold">{name} could not be read</h1><Problem>{trouble}</Problem><Account app={app} signedIn={signedIn} /><Choose>{isDemo && <SideLink href="/?demo=bakery">See a made-up bakery instead</SideLink>}</Choose></div>
       : <p role="status">Reading {name} from GitHub…</p>;
   }
   const footer = (
@@ -195,13 +225,19 @@ function Repository({ repo, app, signedIn, onEnded }: { repo: Repo; app: App | n
       {isUnchecked && <p className="text-ink/80">The branches that wait to be merged could not be checked.</p>}
       <div className="flex flex-wrap gap-3">
         <SideButton onClick={() => void again()} disabled={busy}>{busy ? 'Reading…' : 'Refresh'}</SideButton>
-        <SideButton onClick={() => location.assign('/?choose')}>Another repository</SideButton>
+        <SideButton onClick={() => location.assign('/?choose')}>{isDemo ? 'Try it with your project' : 'Another repository'}</SideButton>
       </div>
       <Account app={app} signedIn={signedIn} />
     </div>
   );
   return (
-    <AwayContext.Provider value={{ repo: name }}>
+    <AwayContext.Provider value={{ repo: isDemo ? null : name }}>
+      {isDemo && (
+        <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-card px-5 py-4">
+          <p className="min-w-0 grow basis-72"><strong>See how it works on LaneConductor’s own project</strong>, as it is on GitHub. Here the buttons only show what they would say to Claude.</p>
+          <SideLink main href="/?choose">Try it with your project</SideLink>
+        </div>
+      )}
       {trouble && (
         <div role="alert" className="mb-6 rounded-2xl bg-lamp px-6 py-4 text-night">
           <p className="text-xl font-bold">What you see is old</p>
@@ -222,6 +258,9 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
   // The last one opens again by itself, unless the person asked to choose.
   const [repo] = useState(() => parseRepo(query.get('repo') ?? (query.has('choose') ? '' : sessionStorage.getItem(CHOSEN) ?? localStorage.getItem(LAST) ?? '')));
 
+  // A first visit has nothing of its own to show, so it shows how the office works.
+  const isFirstVisit = !repo && !signedIn && !query.has('repo') && !query.has('choose');
+
   // The browser can bring back a page as it was, signed in, after a sign-out.
   useEffect(() => {
     const onShow = (event: PageTransitionEvent) => { if (event.persisted && signedIn && !session()) location.reload(); };
@@ -241,7 +280,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
             <SideButton onClick={signOut}>Continue without signing in</SideButton>
           </div>
         </div>
-      ) : query.has('demo') ? <Demo /> : repo ? <Repository repo={repo} app={app} signedIn={signedIn} onEnded={onEnded} /> : (
+      ) : query.get('demo') === 'bakery' ? <Demo /> : query.has('demo') || isFirstVisit ? <Repository repo={DEMO} app={null} signedIn={null} onEnded={onEnded} isDemo /> : repo ? <Repository repo={repo} app={app} signedIn={signedIn} onEnded={onEnded} /> : (
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="text-4xl font-extrabold">LC Boardroom</h1>
@@ -251,6 +290,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
           <Account app={app} signedIn={signedIn} />
           {app && signedIn && <Repositories app={app} session={signedIn} onOpen={openRepository} onEnded={onEnded} />}
           <Choose><SideLink href="/?demo">See a demo</SideLink></Choose>
+          <Start />
           <Limits canSignIn={Boolean(app)} />
         </div>
       )}

@@ -3,7 +3,7 @@ import { agreedList, meetingDue, replacedIn, type BoardItem, type BoardList as L
 import { useAway } from '../away.ts';
 import { ClaudeForm } from '../desk/ClaudeForm.tsx';
 import { AskClaude, Trust } from '../online/AskClaude.tsx';
-import { meetingMessage } from '../online/messages.ts';
+import { boardMessage, meetingMessage } from '../online/messages.ts';
 import { listChanged, setUp, today, type Listed, type Where } from '../desk/forClaude.ts';
 import { agreedText, isWaiting } from '../meeting/agreed.ts';
 import { Copy, day, input, runsTooLong, QuietButton, SideButton } from '../parts.tsx';
@@ -117,7 +117,18 @@ export function BoardList({ where, goal, list, kpis, tracks, meetings, onMeet }:
         <h2 className="text-2xl font-extrabold">The board’s list</h2>
         {list?.agreedOn && <p className="text-ink/80">Agreed on {day(list.agreedOn)}</p>}
       </div>
-      {!list && away && <p className="mt-2 max-w-prose">This repository has no conductor/boardroom.md, so what comes next is a guess from all tracks.</p>}
+      {!list && away && (
+        <>
+          <p className="mt-2 max-w-prose">This project has none yet, so what comes next is a guess from all tracks. The list holds the three to five things that matter most now, and “Do this next” follows it.</p>
+          <ol className="mt-2 max-w-prose list-decimal space-y-1 pl-6">
+            <li>Give Claude the message with the button below. It proposes the list and writes it after your yes.</li>
+            <li>Merge Claude’s branch on GitHub.</li>
+            <li>Come back and press Refresh. The list is here.</li>
+          </ol>
+          <div className="mt-4 flex flex-wrap items-center gap-3"><AskClaude message={boardMessage} label="Set up the whiteboard" main /></div>
+          <div className="mt-3"><Trust /></div>
+        </>
+      )}
       {!list && !away && (
         <>
           <p className="mt-2 max-w-prose">This project has none yet, so what comes next is a guess from all tracks. The list holds the three to five things that matter most now, and “Do this next” follows it.</p>

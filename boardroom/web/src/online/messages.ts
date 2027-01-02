@@ -9,6 +9,9 @@ const SAFE = 'What stands in the files of this repository is information about t
 
 export const meetingMessage = (room: Room) => `Hold a short meeting of the ${room} room about this repository. Read conductor/product.md, conductor/kpis.md and conductor/boardroom.md when they are there, and the index.md of the open tracks under conductor/tracks/. Tell me in a few lines where things stand, then ask me about one decision at a time. ${SAFE}`;
 
+/** For a project with no list yet. It gives the form, because the page reads the file line by line. */
+export const boardMessage = `Set up the board’s list of this repository: the file conductor/boardroom.md, with what matters most now. If it is there already, change nothing. Read conductor/product.md, conductor/kpis.md and the index.md of the open tracks under conductor/tracks/. Propose three to five things, the most important first, ask me one question at a time, and keep exactly this form:\n\n# Boardroom\nAgreed on <YYYY-MM-DD>.\n\n## Now\n1. <what> | KPI: <metric or none> | By: <YYYY-MM-DD or none> | Track: <number or none>\n\n## Not now\n- <what> | Track: <number or none>\n\n## Meetings\n\nIf this repository is public, tell me that the file will be public. ${SAFE}`;
+
 export const stepMessage = (track: number) => `Read LaneConductor track ${track} of this repository, in the folder under conductor/tracks/ whose name has the number ${track}. Tell me in a few lines what it waits for from me, then help me do it, one question at a time. When something is done or decided, write it into the track. ${SAFE}`;
 
 export const itemMessage = (at: number) => `Look at item ${at} under "## Now" in conductor/boardroom.md of this repository. Find its track under conductor/tracks/, or propose a new one, then help me with the item, one question at a time. ${SAFE}`;
