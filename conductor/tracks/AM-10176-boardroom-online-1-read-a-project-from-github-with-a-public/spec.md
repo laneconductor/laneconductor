@@ -28,6 +28,14 @@ Weighed and not taken: a server that fetches the repository and runs today's rea
 visit costs money and private files pass through it); a board snapshot committed by the repository (needs a step in
 every project and goes stale).
 
+## Decisions (2027-01-02, owner, by voice)
+
+- **The home page is the demo, and the demo is this project's own repository** (changes REQ-6): it shows how the office
+  works on a real project, and "Try it with your project" leads to the sign-in, the repository field and how to start.
+  The made-up bakery stays at `?demo=bakery` for when GitHub does not answer. A first visit therefore reads a whole
+  repository from GitHub, within the visitor's 60 requests an hour.
+- **The page says what a repository still lacks** and what to do about it, from its file structure (REQ-9, REQ-10).
+
 ## Requirements
 
 - REQ-1: The person types `owner/name` of a public repository and sees its rooms, next step, boards, dates, KPIs and
@@ -41,10 +49,15 @@ every project and goes stale).
   same message available to copy. The message follows the decision above, stays under 2,000 characters, and works
   without the LaneConductor plugin (it names the files to read and says to ask before writing).
 - REQ-5: Beside the buttons: Claude will read this repository's files, so open it only for a repository you trust.
-- REQ-6: A public demo shows an invented business, with no request to GitHub. Its buttons show the message and open
-  nothing.
+- REQ-6: A public demo shows this project's own repository, also as the first page. Its buttons show the message and
+  open nothing, and it is not remembered.
 - REQ-7: A repository without `conductor/tracks`, not found, or over the request limit gives a plain message.
 - REQ-8: The local app behaves as before; its unit and browser tests stay green.
+- REQ-9: A repository without `conductor` shows how to install LaneConductor and set it up in Claude Code on the
+  computer; one with `conductor` and no committed tracks says to commit them. A plugin installed on a computer does not
+  reach Claude's web sessions, so these two screens do not send the person there.
+- REQ-10: A repository with tracks but no goal or no board list names what is missing, each with a fixed request for
+  Claude that says the file has to be committed to show here, and asks first when the repository is public.
 
 ## Out of scope
 
@@ -60,8 +73,8 @@ The local app's desk: meetings, decisions to approve, the owner's profile, addin
 
 Still not known: whether the link sends the message or only fills it in; how long it may be; whether the plugin's
 commands work in a repository that does not carry the skill (Anthropic's docs say a plugin added on claude.ai is
-available in cloud sessions, and plugins installed on a computer are not). Building does not wait for these: the message
-works without the plugin (REQ-4).
+available in cloud sessions, and plugins installed on a computer are not; adding this marketplace there is not tested).
+Building does not wait for these: the message works without the plugin (REQ-4).
 
 ## Risks
 
@@ -73,7 +86,7 @@ works without the plugin (REQ-4).
 
 ## Acceptance criteria
 
-- [ ] On a phone, `app.laneconductor.com` shows the demo office, its rooms and a board
+- [ ] On a phone, `app.laneconductor.com` shows this project's office, its rooms and a board, and the way to one's own
 - [ ] Typing a public repository shows its tracks in the same rooms and lanes as the local app
 - [ ] A room's button opens Claude with the repository chosen and the message ready to send
 - [ ] The local app is unchanged

@@ -26,9 +26,13 @@ The tests use a fake GitHub (an injected `fetch` or intercepted requests), never
 - [x] TC-12: A button - expected: the right repository and message in the link, the same text copied, the trust line shown
 
 ### Phase 4
-- [x] TC-13: The demo - expected: rooms, a next step and boards; no request leaves the page; buttons open nothing
+- [x] TC-13: The first page and `?demo` - expected: this project's repository, not remembered, buttons open nothing; `?demo=bakery` makes no request
 
 ### Phase 5
 - [x] TC-14: The hosted page in a real browser, phone and desktop - expected: the demo and one public repository load
 - [x] TC-15: The deploy command - expected: it names only this hosting site
 - [x] TC-16: The local app - expected: all earlier unit and browser tests pass
+
+### Added 2027-01-02
+- [x] TC-17: A repository without `conductor`, and one without committed tracks - expected: each says what to do
+- [x] TC-18: No goal and no board list - expected: both named, each with its request; gone once the files are there
