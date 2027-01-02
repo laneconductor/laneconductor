@@ -2,3 +2,4 @@
 
 - 2027-01-02 14:09Z ✅ Plan complete - track now at plan:success. Classified as **Track Kind**: feature (a new film).
 - 2027-01-02 19:21Z ℹ️ Moved to the backlog on the owner's word: no promotion for now.
+- 2027-01-02 19:24Z ℹ️ Taken back out of the backlog on the owner's word: finish the film and show it on the site. The earlier hold (the basic flow first) is over.

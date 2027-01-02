@@ -27,8 +27,6 @@
 **Solution**: The owner watches, changes, posts.
 
 - [ ] The owner watches the film and approves it
-- [ ] The owner posts it, in the campaign of track 10149
-- [ ] On the landing page, only on the owner's "deploy"
-- [ ] Read the star count after 14 days and write the result
+- [ ] On the landing page and the app's front page, deployed only on the owner's yes
 
 **Impact**: The film is out and measured.
