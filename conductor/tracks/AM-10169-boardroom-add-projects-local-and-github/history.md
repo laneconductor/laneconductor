@@ -11,3 +11,4 @@
 - 2027-01-02 16:10Z ✅ Active repositories and My repositories merged to main and deployed on the owner's yes. Live page matches the build. Waiting for the owner's first signed-in save.
 - 2027-01-02 17:12Z ✅ Sign-in-first layout (top bar, menu, list rows, manage page) merged to main and deployed on the owner's yes. Live page matches the build, no console errors, /api/projects refuses without a token. Waiting for the owner to try it signed in.
 - 2027-01-02 17:32Z ✅ Setup command before any recommendation built on branch boardroom-first-list: 289 + 15 unit and 78 browser tests pass, typecheck clean. Not merged or deployed.
+- 2027-01-02 17:51Z ✅ Setup command screen merged to main and deployed on the owner's yes; the live script matches the build. The drafted board's list was removed at the owner's word, so that they make it through the app.
