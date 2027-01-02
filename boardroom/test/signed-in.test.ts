@@ -62,7 +62,7 @@ describe('a private repository, signed in', () => {
     const { github, source } = await open(dir);
     const files = await readTrackFiles(source.read, 'XX-3-t');
     expect(files.map((f) => [f.name, f.text === null])).toEqual([['index.md', false], ['plan.md', false], ['spec.md', true], ['test.md', true]]);
-    expect(files[0]!.text).toContain('## Phase 1');
+    expect(files[1]!.text).toContain('## Phase 1');
     expect(github.raw).toEqual([]);
   });
 

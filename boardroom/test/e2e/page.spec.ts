@@ -1001,6 +1001,9 @@ test('a track’s plan, spec and tests are read from its card, and nothing in th
   await goIn(page);
   await page.getByRole('button', { name: 'Read the plan of track 31' }).first().click();
   const dialog = page.getByRole('dialog', { name: /^Track 31/ });
+  // It opens on what the track is about; the plan is one tap away.
+  await expect(dialog.getByRole('button', { name: 'About' })).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: 'Plan' }).click();
   await expect(dialog.getByRole('heading', { name: 'Phase 1' })).toBeVisible();
   await expect(dialog.getByRole('img', { name: 'Done', exact: true })).toBeVisible();
   await expect(dialog.getByRole('img', { name: 'Not done' })).toBeVisible();
