@@ -13,6 +13,7 @@ import { ProjectView } from '../ProjectView.tsx';
 import { demoSource } from './demo.ts';
 import { browserKept, memoryKept } from './kept.ts';
 import { addProject, hasHidden, myProjects, removeProject } from './mine.ts';
+import { Brand } from '../Brand.tsx';
 import { Masthead } from './Masthead.tsx';
 import { MyProjects } from './MyProjects.tsx';
 import { Repositories } from './Repositories.tsx';
@@ -326,8 +327,12 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
     return () => window.removeEventListener('pageshow', onShow);
   }, [signedIn]);
 
+  // These pages show the logo in their masthead; every other one gets it at the top.
+  const showsMasthead = !query.has('terms') && !hasEnded && query.get('demo') !== 'bakery' && (query.has('demo') || !repo);
+
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 text-[17px] leading-normal">
+      {!showsMasthead && <Brand href="/?choose" />}
       {problem && <div className="mb-5"><Problem>{problem}</Problem></div>}
       {query.has('terms') ? <Terms /> : hasEnded ? (
         <div className="flex flex-col items-start gap-4">

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { ProjectAnswer } from '../../shared/api.ts';
+import { Brand } from './Brand.tsx';
 import { messageOf, readPage, readProjectFiles, readStamp, readTrack, type Page } from './api.ts';
 import { Projects } from './desk/Projects.tsx';
 import { useDesk } from './desk/useDesk.ts';
@@ -95,6 +96,7 @@ export function App({ boardroomKey, wanted }: { boardroomKey: string | null; wan
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 text-[17px] leading-normal">
+      <Brand />
       {!page && <p role="status">Reading the tracks…</p>}
       {page?.current && boardroomKey && <Projects boardroomKey={boardroomKey} projects={page.projects} found={page.found} current={page.current} />}
       {result?.state === 'ready' && trouble && (
