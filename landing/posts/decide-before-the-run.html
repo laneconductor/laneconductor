@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Decide before the run, so the run doesn't need you | LaneConductor</title>
+    <meta name="description" content="Much of what an agent asks in the middle of a run could have been decided before it started. A plan in files puts the decisions first." />
+    <link rel="canonical" href="https://laneconductor.com/posts/decide-before-the-run.html" />
+    <meta property="og:title" content="Decide before the run, so the run doesn't need you" />
+    <meta property="og:description" content="Much of what an agent asks in the middle of a run could have been decided before it started. A plan in files puts the decisions first." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://laneconductor.com/posts/decide-before-the-run.html" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --bg:#09090b; --bg-card:#111113; --border:rgba(255,255,255,.07); --ink:#f4f4f5; --ink-muted:#a1a1aa; --ink-faint:#52525b; --purple:#8b5cf6; --cyan:#22d3ee;
+                --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,system-ui,sans-serif; --font-mono:'Menlo','Monaco','Courier New',monospace; }
+        body { font-family:var(--font-body); background:var(--bg); color:var(--ink); line-height:1.7; -webkit-font-smoothing:antialiased; min-height:100vh; }
+        nav { border-bottom:1px solid var(--border); }
+        .nav-inner { max-width:880px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; }
+        .nav-links { display:flex; gap:22px; list-style:none; font-size:14px; }
+        a { color:var(--cyan); text-decoration:none; } a:hover { text-decoration:underline; }
+        main { max-width:720px; margin:0 auto; padding:48px 20px 80px; }
+        h1 { font-size:clamp(28px,5vw,40px); line-height:1.2; margin-bottom:8px; letter-spacing:-0.02em; }
+        .meta { color:var(--ink-faint); font-size:14px; margin-bottom:32px; }
+        p { margin-bottom:20px; color:var(--ink); }
+        ol, ul.body { margin:0 0 20px 22px; } ol li, ul.body li { margin-bottom:8px; }
+        main { overflow-wrap:break-word; }
+        code { font-family:var(--font-mono); font-size:.9em; color:var(--cyan); background:var(--bg-card); border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+        .note { margin-top:40px; padding-top:20px; border-top:1px solid var(--border); color:var(--ink-muted); font-size:15px; }
+        .post-list { list-style:none; } .post-list li { padding:20px 0; border-bottom:1px solid var(--border); }
+        .post-list .t { font-size:20px; font-weight:600; } .post-list .d { color:var(--ink-faint); font-size:14px; margin:4px 0 8px; } .post-list .s { color:var(--ink-muted); }
+        figure { margin: 8px 0 28px; } figure img { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:8px; }
+        figcaption { margin-top:8px; color:var(--ink-faint); font-size:13px; }
+        footer { max-width:720px; margin:0 auto; padding:0 20px 40px; color:var(--ink-faint); font-size:13px; }
+        @media (max-width:480px) { .nav-inner { flex-wrap:wrap; gap:8px; } .nav-links { gap:18px; } }
+    </style>
+    <script src="/analytics.js" defer></script>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="/" class="nav-logo" style="display:flex;align-items:center;gap:10px;text-decoration:none;" aria-label="LaneConductor home"><img src="/logo-mark.png" alt="" width="69" height="34" style="height:34px;width:auto;" /><span style="font-weight:700;font-size:17px;letter-spacing:-0.2px;color:#f4f4f5;">LaneConductor</span></a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/wiki.html">Docs</a></li>
+                <li><a href="/posts/">Posts</a></li>
+                <li><a href="https://github.com/laneconductor/laneconductor">GitHub</a></li>
+            </ul>
+        </div>
+    </nav>
+    <main>
+        <article>
+            <h1>Decide before the run, so the run doesn't need you</h1>
+            <div class="meta">2027-01-02 &middot; notes from building LaneConductor</div>
+            <p>Much of what an agent asks me in the middle of a run is a decision I could have made earlier: which file, which approach, &ldquo;should I also fix this&rdquo;. Each question stops the run until I am back at the keyboard. I wanted the decisions to come first.</p>
+            <p><strong>Write the decisions down before the run.</strong> In <a href="/?src=post-10">LaneConductor</a> a piece of work starts as three plain files in git: a spec (what and why, with the choices already made), a plan (phases with checkboxes) and a test file (what proves it works). The steps that need a person, such as &ldquo;read this and say if it is clear&rdquo;, are in the plan too, marked as steps for a person. So when the agent starts, what it decides and what it hands back to you are both written down.</p>
+            <p><strong>Then it can run lane by lane.</strong> Plan, implement, review, quality gate. Each lane starts from the files, ticks its boxes when its check passes, and parks the track (one piece of work) when something is for a person. It does not need me to carry the state in my head or in a chat.</p>
+            <p><strong>What I measured.</strong> The statistics of the LaneConductor repository split the time of each track into time the agent worked and time it waited for a person. Here are four tracks of different kinds (a change to what the track files are for, a skill pack, a command catalog change and a docs page), adding up their recorded lane runs, as of 24 November 2026. The times are rough, and some are inferred. The full table is <a href="https://github.com/laneconductor/laneconductor/blob/main/conductor/statistics.md">in the repository</a>.</p>
+            <ul class="body">
+                <li>37 minutes, none of them recorded as waiting for me</li>
+                <li>20 minutes, 3 of them waiting for me</li>
+                <li>13 minutes, 2 of them waiting for me</li>
+                <li>1 hour 9 minutes, 7 of them waiting for me</li>
+            </ul>
+            <p>Other tracks show more than 90 hours of waiting for a person. That is not the agent being stopped. Six of them share the same wait of about 92 and a half hours: they sat parked over the same days, until I got to them.</p>
+            <p>It still needs me in two places. New asks arrive in the middle of a long track: the statistics work grew from five phases to twelve, mostly because I asked for more. The plan took the asks as phases instead of as a pile of loose requests. And the steps marked for a person stay mine: approving the wording, the deploys and the merge.</p>
+            <p><strong>Side by side.</strong> Each track is files in git and the decisions are in them, so two tracks can run at the same time. A lane can be given to a sub-agent in its own git worktree, which works there and is told never to merge or push. By late November I had run more than two dozen this way. It is not free. A runner stops at its turn limit and I resume it. Test runs have left stray worker processes behind, so I look for leftovers before I trust a result. The diff is read and the tests are run again before anything is pushed, and the push waits for my yes.</p>
+            <p><strong>What I did not do.</strong> I did not run the same task with and without a plan and compare, so I cannot say how much faster or cheaper it is. The home page has an illustrated comparison on a small example project, <a href="https://laneconductor.com/#difference">&ldquo;The same task, with and without it&rdquo;</a>. Read it as an example, not a measurement.</p>
+            <p>If you like exploring patterns like this, there is a concrete way in: run <code>/laneconductor-board:explain</code> (from the board add-on) on your own agent runs and tell me what it showed. <a href="https://github.com/laneconductor/laneconductor/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> says how else to help.</p>
+            <p class="note">LaneConductor is a personal project and a pattern being explored. Plans, tracks and the board are plain files in git, and the plugin's source is public on GitHub. Questions or experience to share? Ask in <a href="https://github.com/laneconductor/laneconductor/discussions">GitHub Discussions</a> or find me on <a href="https://www.linkedin.com/in/asaf-meller-a59786/" rel="me noopener">LinkedIn</a>.</p>
+        </article>
+    </main>
+</body>
+</html>

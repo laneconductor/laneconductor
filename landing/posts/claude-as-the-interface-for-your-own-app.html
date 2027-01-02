@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude as the interface for your own app | LaneConductor</title>
+    <meta name="description" content="A connector can be a second front door to an app you already have: the same data and the same rules, through a chat." />
+    <link rel="canonical" href="https://laneconductor.com/posts/claude-as-the-interface-for-your-own-app.html" />
+    <meta property="og:title" content="Claude as the interface for your own app" />
+    <meta property="og:description" content="A connector can be a second front door to an app you already have: the same data and the same rules, through a chat." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://laneconductor.com/posts/claude-as-the-interface-for-your-own-app.html" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --bg:#09090b; --bg-card:#111113; --border:rgba(255,255,255,.07); --ink:#f4f4f5; --ink-muted:#a1a1aa; --ink-faint:#52525b; --purple:#8b5cf6; --cyan:#22d3ee;
+                --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,system-ui,sans-serif; --font-mono:'Menlo','Monaco','Courier New',monospace; }
+        body { font-family:var(--font-body); background:var(--bg); color:var(--ink); line-height:1.7; -webkit-font-smoothing:antialiased; min-height:100vh; }
+        nav { border-bottom:1px solid var(--border); }
+        .nav-inner { max-width:880px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; }
+        .nav-links { display:flex; gap:22px; list-style:none; font-size:14px; }
+        a { color:var(--cyan); text-decoration:none; } a:hover { text-decoration:underline; }
+        main { max-width:720px; margin:0 auto; padding:48px 20px 80px; }
+        h1 { font-size:clamp(28px,5vw,40px); line-height:1.2; margin-bottom:8px; letter-spacing:-0.02em; }
+        .meta { color:var(--ink-faint); font-size:14px; margin-bottom:32px; }
+        p { margin-bottom:20px; color:var(--ink); }
+        ol, ul.body { margin:0 0 20px 22px; } ol li, ul.body li { margin-bottom:8px; }
+        main { overflow-wrap:break-word; }
+        code { font-family:var(--font-mono); font-size:.9em; color:var(--cyan); background:var(--bg-card); border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+        .note { margin-top:40px; padding-top:20px; border-top:1px solid var(--border); color:var(--ink-muted); font-size:15px; }
+        .post-list { list-style:none; } .post-list li { padding:20px 0; border-bottom:1px solid var(--border); }
+        .post-list .t { font-size:20px; font-weight:600; } .post-list .d { color:var(--ink-faint); font-size:14px; margin:4px 0 8px; } .post-list .s { color:var(--ink-muted); }
+        figure { margin: 8px 0 28px; } figure img { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:8px; }
+        figcaption { margin-top:8px; color:var(--ink-faint); font-size:13px; }
+        footer { max-width:720px; margin:0 auto; padding:0 20px 40px; color:var(--ink-faint); font-size:13px; }
+        @media (max-width:480px) { .nav-inner { flex-wrap:wrap; gap:8px; } .nav-links { gap:18px; } }
+    </style>
+    <script src="/analytics.js" defer></script>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="/" class="nav-logo" style="display:flex;align-items:center;gap:10px;text-decoration:none;" aria-label="LaneConductor home"><img src="/logo-mark.png" alt="" width="69" height="34" style="height:34px;width:auto;" /><span style="font-weight:700;font-size:17px;letter-spacing:-0.2px;color:#f4f4f5;">LaneConductor</span></a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/wiki.html">Docs</a></li>
+                <li><a href="/posts/">Posts</a></li>
+                <li><a href="https://github.com/laneconductor/laneconductor">GitHub</a></li>
+            </ul>
+        </div>
+    </nav>
+    <main>
+        <article>
+            <h1>Claude as the interface for your own app</h1>
+            <div class="meta">2027-01-02 &middot; notes from building my own apps</div>
+            <p>Most of the connector examples I see plug Claude into someone else's product: a calendar, a document store, a ticket system. Fewer show it on your own app, and I think that is the bigger opportunity.</p>
+            <p>If you already have a web app, you already have the hard part: the data, the rules, the users. A connector lets Claude become a second front door to it. Not a chatbot bolted on the side, but an interface that uses the same logic as your screens.</p>
+            <p>What I did, on small apps of my own:</p>
+            <ol>
+                <li>Wrote an MCP server (MCP is the protocol a connector speaks) that sits next to the backend. In one of the apps the screens and the tools go through the same handlers, so there is one set of rules.</li>
+                <li>Added sign-in with OAuth, so the person logs into the app the way they always do, and Claude acts as them, with their permissions.</li>
+                <li>Gave the tools real example sentences, each with the call it should become, to help Claude route them correctly.</li>
+                <li>Told Claude how to behave: what to ask, what never to invent, what to do next for this person.</li>
+                <li>Kept screens. They are there for overview, review and precise edits.</li>
+            </ol>
+            <p>What this can change for the user:</p>
+            <ul class="body">
+                <li>They stop learning your navigation. They say what they want.</li>
+                <li>Messy input becomes structured data, because Claude does the language work.</li>
+                <li>It runs on their own Claude plan, so the chat costs you no model calls.</li>
+            </ul>
+            <p>The part I find most interesting is the guidance. Your app can tell Claude how to treat this person, so the app isn't only data. It is behaviour too. I call the layer around the app that does this a PLUG, a persistent layer for user guidance: it remembers the person, steers the agent and enforces what comes back.</p>
+            <p>The other side: Claude can misread what someone said, and server checks only catch invalid input, so the screens are where you correct it. The chat also counts against the person's own Claude usage.</p>
+            <p>It is not zero effort for the user: they have to add your connector once. Adding it by its address takes a few steps in Claude's settings, and a free Claude account can add one custom connector. You can also ship it in a plugin, together with a skill.</p>
+            <p>If you have an app, try this on one workflow before you rebuild anything. Pick the form people hate most and make it a sentence.</p>
+            <p class="note">These are personal projects and a pattern I am exploring, not a standard. Another of them is <a href="/?src=post-6">LaneConductor</a>. Questions or experience to share? Ask in <a href="https://github.com/laneconductor/laneconductor/discussions">GitHub Discussions</a> or find me on <a href="https://www.linkedin.com/in/asaf-meller-a59786/" rel="me noopener">LinkedIn</a>.</p>
+        </article>
+    </main>
+</body>
+</html>

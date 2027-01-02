@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Posts | LaneConductor</title>
-    <meta name="description" content="Notes from building LaneConductor, a personal project: what worked, what it cost, and what changed." />
+    <meta name="description" content="Notes from building LaneConductor and my other apps, personal projects: what worked, what it cost, and what changed." />
     <link rel="canonical" href="https://laneconductor.com/posts/" />
     <meta property="og:title" content="Posts" />
-    <meta property="og:description" content="Notes from building LaneConductor, a personal project: what worked, what it cost, and what changed." />
+    <meta property="og:description" content="Notes from building LaneConductor and my other apps, personal projects: what worked, what it cost, and what changed." />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://laneconductor.com/posts/" />
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -29,6 +29,7 @@
         .post-list { list-style:none; } .post-list li { padding:20px 0; border-bottom:1px solid var(--border); }
         .post-list .t { font-size:20px; font-weight:600; } .post-list .d { color:var(--ink-faint); font-size:14px; margin:4px 0 8px; } .post-list .s { color:var(--ink-muted); }
         footer { max-width:720px; margin:0 auto; padding:0 20px 40px; color:var(--ink-faint); font-size:13px; }
+        @media (max-width:480px) { .nav-inner { flex-wrap:wrap; gap:8px; } .nav-links { gap:18px; } }
     </style>
     <script src="/analytics.js" defer></script>
 </head>
@@ -46,8 +47,23 @@
     </nav>
     <main>
         <h1>Posts</h1>
-        <div class="meta">Notes from building LaneConductor, a personal project: what worked, what it cost, and what changed.</div>
+        <div class="meta">Notes from building LaneConductor and my other apps, personal projects: what worked, what it cost, and what changed.</div>
         <ul class="post-list">
+            <li>
+                <div class="t"><a href="/posts/decide-before-the-run.html">Decide before the run, so the run doesn't need you</a></div>
+                <div class="d">2027-01-02</div>
+                <div class="s">Much of what an agent asks in the middle of a run could have been decided before it started. A plan in files puts the decisions first.</div>
+            </li>
+            <li>
+                <div class="t"><a href="/posts/claude-as-the-interface-for-your-own-app.html">Claude as the interface for your own app</a></div>
+                <div class="d">2027-01-02</div>
+                <div class="s">A connector can be a second front door to an app you already have: the same data and the same rules, through a chat.</div>
+            </li>
+            <li>
+                <div class="t"><a href="/posts/where-to-put-a-connectors-rules.html">Where to put a connector's rules</a></div>
+                <div class="d">2027-01-02</div>
+                <div class="s">The server instructions are sent once. A short line in the tool result Claude is about to act on worked better for me.</div>
+            </li>
             <li>
                 <div class="t"><a href="/posts/the-ai-engineer-and-the-jevons-paradox.html">The AI engineer, the software developer role and the Jevons paradox</a></div>
                 <div class="d">2026-11-25</div>
