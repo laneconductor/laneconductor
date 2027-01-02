@@ -1,0 +1,16 @@
+**Marketing room, 2027-01-02.** Present: Head of marketing and the CEO adviser.
+
+**Where things stand**
+- **List item 1, the announcement (track DM-1):** 70% done, waiting on you. The post and photos are ready (DM-10 is done), but it has not gone out. It is due Monday 2027-01-04.
+- **List item 2, the order page (DM-2):** 60% done and still in the queue. It is due to go online 2027-01-08.
+- **List item 3, a second café (DM-3):** still in the Sales room, waiting on you, due 2027-01-11.
+- **Subscribers:** 12 on 2027-01-01, up from 7 on 2026-12-18, and the target is 40. The files don't say where the new five came from, since the announcement hasn't run yet.
+- **Still missing:** there is no `conductor/marketing.md`, so Marketing has no standing rules yet. No earlier decisions are waiting to be carried out.
+
+**Head of marketing:** The post is our only step toward 40 that's ready to go, and it's stuck on you. One catch is that it says "write to us", but the order page won't be live until the 8th, and DM-2 hasn't started moving again. I'd post on Monday anyway, as written, rather than lose a week waiting for a page that might slip.
+
+**CEO adviser:** I agree we post on Monday. If people write in, someone has to answer them that evening, as step 3 of the spec says. The files don't say who that is. If it's you, block out that evening now.
+
+**Question:** Will you post the announcement in the neighbourhood group on Monday 2027-01-04, with the current text ("write to us"), rather than wait for the order page?
+
+I've written and committed nothing, and won't until you say yes.
