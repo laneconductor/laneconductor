@@ -353,6 +353,10 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
   // A first visit has nothing of its own to show, so it shows how the office works.
   const isFirstVisit = !repo && !isChoosing && !signedIn && !query.has('repo');
 
+  // Said once: what ran out is forgotten, so that the page's links lead on.
+  const saysEnded = hasEnded && !query.has('terms');
+  useEffect(() => { if (saysEnded) forget(); }, [saysEnded]);
+
   // The browser can bring back a page as it was, signed in, after a sign-out.
   useEffect(() => {
     const onShow = (event: PageTransitionEvent) => { if (event.persisted && signedIn && !session()) location.reload(); };
@@ -364,7 +368,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
   const showsMasthead = !query.has('terms') && !hasEnded && query.get('demo') !== 'bakery' && (query.has('demo') || !repo);
   // A sign-in from a repository's page comes back to it; from any other it lands on My projects.
   const isOnRepository = repo && !query.has('terms') && !query.has('demo');
-  const back = hasEnded && !query.has('terms') ? null : isOnRepository ? addressOf(`${repo.owner}/${repo.name}`) : '/?choose';
+  const back = saysEnded ? null : isOnRepository ? addressOf(`${repo.owner}/${repo.name}`) : '/?choose';
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 text-[17px] leading-normal">

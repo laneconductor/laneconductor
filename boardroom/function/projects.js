@@ -42,7 +42,8 @@ async function whose(token, settings) {
     headers: asApp(settings),
     body: JSON.stringify({ access_token: token }),
   });
-  if (response.status === 404 || response.status === 422) return null;
+  // Only this says that the token is not this app's. Anything else, also 422 ("or the endpoint has been spammed"), ends no sign-in.
+  if (response.status === 404) return null;
   if (!response.ok) throw new Error('who');
   const id = (await response.json()).user?.id;
   return Number.isInteger(id) ? id : null;

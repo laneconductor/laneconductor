@@ -2,7 +2,8 @@
 // given fixed words: never a code, a token, an account, a repository or a file. The redaction is for a slip.
 import pino from 'pino';
 
-const SEVERITY = { trace: 'DEBUG', debug: 'DEBUG', info: 'INFO', warn: 'WARNING', error: 'ERROR', fatal: 'CRITICAL' };
+/** Cloud Logging's names of the three levels used here differ from Pino's in one only. */
+const severity = (level) => (level === 'warn' ? 'WARNING' : level.toUpperCase());
 const SECRET = ['code', 'verifier', 'token', 'access_token', 'refresh_token', 'client_secret', 'clientSecret', 'authorization', 'id', 'login', 'name', 'names', 'repo', 'repository', 'content', 'body'];
 
 /** @param destination where the lines go; the standard output when left out. */
@@ -11,7 +12,7 @@ export const logger = (destination) => pino({
   base: undefined,
   messageKey: 'message',
   timestamp: pino.stdTimeFunctions.isoTime,
-  formatters: { level: (label) => ({ severity: SEVERITY[label] ?? 'DEFAULT' }) },
+  formatters: { level: (label) => ({ severity: severity(label) }) },
   redact: { paths: [...SECRET, ...SECRET.map((key) => `*.${key}`)], censor: '[redacted]' },
 }, destination);
 

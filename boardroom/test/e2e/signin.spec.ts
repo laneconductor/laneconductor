@@ -190,6 +190,20 @@ test('TC-7: after the sign-in runs out, sign in again and come back to the same 
   expect(page.url()).toBe(`${address}/?repo=owner/repo`);
 });
 
+test('after the sign-in runs out, My projects at the top leads there', async ({ page }) => {
+  await github(page);
+  await signIn(page);
+  await page.evaluate(() => {
+    const session = JSON.parse(sessionStorage.getItem('boardroom-session')!) as { until: number };
+    sessionStorage.setItem('boardroom-session', JSON.stringify({ ...session, until: Date.now() - 1 }));
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Your sign-in has ended' })).toBeVisible();
+  await top(page).getByRole('link', { name: 'My projects' }).click();
+  await expect(page.getByRole('heading', { name: 'My projects' })).toBeVisible();
+  await expect(top(page).getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
+});
+
 test('TC-2: an account that is not listed is told so and gets nothing', async ({ page }) => {
   await github(page);
   user = { id: 8, login: 'somebody-else' };
@@ -289,9 +303,14 @@ const top = (page: Page) => page.getByRole('navigation', { name: 'My projects an
 
 test('TC-1: signed out, a first visit: the demo, with sign-in and My projects at the top', async ({ page }) => {
   await github(page);
-  await page.route(/^https:\/\/api\.github\.com\/repos\/laneconductor\//, (route) => route.fulfill({ status: 404, headers: CORS, body: '' }));
+  // The demo is a public repository, asked for without a token; the fake has one.
+  const open = await fakeGitHub(path.join(tmp, 'main'));
+  await page.route(/^https:\/\/(api\.github\.com|raw\.githubusercontent\.com)\/(repos\/)?laneconductor\//, async (route) => {
+    const answer = await open.fetch(route.request().url().replace('/laneconductor/laneconductor/', '/owner/repo/'));
+    await route.fulfill({ status: answer.status, headers: CORS, body: Buffer.from(await answer.arrayBuffer()) });
+  });
   await page.goto(address);
-  await expect(page.getByRole('link', { name: 'See a made-up bakery instead' })).toBeVisible();
+  await expect(page.getByText('See how it works on LaneConductor’s own project')).toBeVisible();
   await expect(top(page).getByRole('link', { name: 'My projects' })).toBeVisible();
   await expect(top(page).getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
 });
