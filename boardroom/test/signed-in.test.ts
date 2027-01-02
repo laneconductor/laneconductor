@@ -61,8 +61,8 @@ describe('a private repository, signed in', () => {
     const dir = await project('plan', Object.fromEntries([index(3, 'Read'), ['conductor/tracks/XX-3-t/plan.md', '## Phase 1\n']]));
     const { github, source } = await open(dir);
     const files = await readTrackFiles(source.read, 'XX-3-t');
-    expect(files.map((f) => [f.name, f.text === null])).toEqual([['plan.md', false], ['spec.md', true], ['test.md', true], ['index.md', false]]);
-    expect(files[0]!.text).toContain('## Phase 1');
+    expect(files.map((f) => [f.name, f.text === null])).toEqual([['index.md', false], ['plan.md', false], ['spec.md', true], ['test.md', true]]);
+    expect(files[1]!.text).toContain('## Phase 1');
     expect(github.raw).toEqual([]);
   });
 
