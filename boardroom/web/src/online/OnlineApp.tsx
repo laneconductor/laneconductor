@@ -114,7 +114,7 @@ function Start() {
         </li>
         <li>Open Claude Code in your repository and type <code>/laneconductor:setup</code>. For an empty folder, type <code>/laneconductor:new-project</code>.</li>
         <li>Commit and push the <code>conductor</code> folder. If setup kept your tracks out of git, tell Claude “commit my tracks”.</li>
-        <li>Come back here and show your repository. A private one needs the sign-in.</li>
+        <li>Come back here and show your repository.</li>
       </ol>
       <p className="mt-3"><a className="underline underline-offset-4" href="https://github.com/laneconductor/laneconductor" target="_blank" rel="noreferrer">More about LaneConductor on GitHub</a></p>
     </section>
@@ -218,7 +218,7 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
 
   if (!read) {
     return trouble
-      ? <div className="flex flex-col gap-5"><h1 className="break-words text-3xl font-extrabold">{name} could not be read</h1><Problem>{trouble}</Problem>
+      ? <div className="flex flex-col gap-5"><h1 className="break-words text-3xl font-extrabold">{name} {lacks === 'conductor' ? 'has no LaneConductor yet' : lacks === 'tracks' ? 'has no committed tracks yet' : 'could not be read'}</h1><Problem>{trouble}</Problem>
         {lacks === 'tracks' && <p className="max-w-prose">It has a <code>conductor</code> folder, but no tracks are committed in it. In Claude Code on your computer, say “commit my tracks”, then push: in a public repository they will be public. If there are none yet, type <code>/laneconductor:new</code>.</p>}
         {lacks && <div><SideButton onClick={() => void again()} disabled={busy}>{busy ? 'Reading…' : 'Try again'}</SideButton></div>}
         {lacks === 'conductor' && <Start />}

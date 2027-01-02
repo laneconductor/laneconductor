@@ -181,6 +181,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer, wai
     <div ref={office} tabIndex={-1} className="flex flex-col gap-4 outline-none">
       {header}
       <Problem>{problem}</Problem>
+      {away && <Missing hasGoal={goal !== null} hasList={list !== null} />}
       <div ref={card} tabIndex={-1} aria-label="The next step" role="group" className="outline-none">
         <NextLine
           onStay={() => setPicked(keyOf(step!))}
@@ -197,7 +198,6 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer, wai
       <div className="lg:mx-auto lg:w-full lg:max-w-[max(44rem,calc((100dvh-28rem)*16/9))]">
         <Office next={next} needs={needs} onOpen={(room) => go({ at: 'room', room })} />
       </div>
-      {away && <Missing hasGoal={goal !== null} hasList={list !== null} />}
       <nav aria-label="In the office" className="flex flex-wrap gap-3 lg:justify-center">
         {desk && (running ? <MainButton onClick={() => go({ at: 'meeting', id: running.id })}>Back to your meeting</MainButton>
           : <MainButton onClick={() => go({ at: 'start', room: 'Strategy' })}>Call the board meeting</MainButton>)}

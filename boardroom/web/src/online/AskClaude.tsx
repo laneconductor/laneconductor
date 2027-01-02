@@ -16,9 +16,10 @@ export function AskClaude({ message, label, name, main = false, small = false }:
       <>
         <Button onClick={() => setShown(!isShown)} aria-expanded={isShown} aria-label={name}>{label}</Button>
         {isShown && (
-          <p className="order-last w-full min-w-0 basis-full break-words rounded-xl bg-ground px-4 py-3 text-sm text-ink" role="region" aria-label="The message for Claude">
-            In your own project this opens Claude with your repository and this message: {message}
-          </p>
+          <div className="order-last flex w-full min-w-0 basis-full flex-col items-start gap-2 break-words rounded-xl bg-ground px-4 py-3 text-sm text-ink" role="region" aria-label="The message for Claude">
+            <p>In your own project this opens Claude with your repository and this message: {message}</p>
+            <Copy small asIs text={message} label="Copy the message" done="Copied, paste it in Claude" name={`Copy the message: ${what}`} />
+          </div>
         )}
       </>
     );

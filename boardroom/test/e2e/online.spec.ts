@@ -263,12 +263,12 @@ test('an empty whiteboard says how to set it up, and gives Claude the request', 
   expect(problems).toEqual([]);
 });
 
-for (const [what, folder, says] of [['LaneConductor', 'conductor', 'New to LaneConductor? Start here'], ['tracks', 'conductor/tracks', 'but no tracks are committed in it']] as const) {
+for (const [what, folder, says, heading] of [['LaneConductor', 'conductor', 'New to LaneConductor? Start here', 'owner/repo has no LaneConductor yet'], ['tracks', 'conductor/tracks', 'but no tracks are committed in it', 'owner/repo has no committed tracks yet']] as const) {
   test(`a repository without ${what} says what to do`, async ({ page }) => {
     await fs.rm(path.join(tmp, folder), { recursive: true });
     await github(page);
     await page.goto(`${address}/?repo=owner/repo`);
-    await expect(page.getByRole('heading', { name: 'owner/repo could not be read' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     await expect(page.getByText(says)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   });
@@ -282,6 +282,8 @@ test('what the repository does not have yet is named, each with its request for 
   await expect(page.getByRole('link', { name: 'Set a goal' })).toHaveAttribute('href', /&q=Set%20the%20goal/);
   await expect(page.getByRole('link', { name: 'Set up the whiteboard' })).toHaveAttribute('href', /&q=Set%20up%20the%20board/);
   await onlyWebControls(page, 'what is still to set up');
+  // It stands above the next step, so that it is seen first.
+  expect((await page.getByText('Still to set up').boundingBox())!.y).toBeLessThan((await page.getByRole('group', { name: 'The next step' }).boundingBox())!.y);
   await fs.writeFile(path.join(tmp, 'conductor/kpis.md'), '# KPIs\n\n| ID | Metric | Target |\n|---|---|---|\n| KPI-1 | Stars | 500 |\n');
   await fs.writeFile(path.join(tmp, 'conductor/boardroom.md'), '# Boardroom\nAgreed on 2027-01-02.\n\n## Now\n1. Ship it | KPI: none | By: none | Track: none\n');
   await gh.push();
