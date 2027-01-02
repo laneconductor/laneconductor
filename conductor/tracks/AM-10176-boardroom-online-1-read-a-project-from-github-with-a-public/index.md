@@ -1,9 +1,9 @@
 # Track AM-10176: Boardroom online 1: read a project from GitHub, with a public demo
 
-**Lane**: implement
-**Lane Status**: waiting
+**Lane**: review
+**Lane Status**: queue
 **Progress**: 95%
-**Phase**: Online; one test of the Claude link left
+**Phase**: Online; the owner tried a meeting button and it works
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
@@ -19,6 +19,4 @@ Limits to show honestly: only what was pushed is seen, and in a public repositor
 
 Moved here from REQ-4 and REQ-5 of AM-10164.
 **Summary**: The Boardroom reads project folders on one computer, so it cannot be used from a phone or by somebody who has not installed it. Wanted (owner, 2027-01-01): the app can read a project from its GitHub r
-**Waiting for reply**: yes
-**Waiting Reason**: Owner: try a button from your phone
-**Owner Action**: Phone test: at app.laneconductor.com tap a meeting button. In Claude, is the message already sent, or waiting in the box for you to press send? Tell Claude which
+**Waiting for reply**: no
