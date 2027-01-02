@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Fold, Problem, QuietButton, SideButton, SideLink } from '../parts.tsx';
+import { Fold, Problem, SideButton, SideLink, SmallButton } from '../parts.tsx';
 import type { App, Session } from './signin.ts';
 
 type Listed = { name: string; isPrivate: boolean; pushedAt: string };
@@ -27,7 +27,7 @@ async function repositories(session: Session): Promise<Listed[]> {
     .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
 }
 
-type Props = { app: App; session: Session; /** Already in My projects, and not listed again. */ mine: string[]; onOpen: (name: string) => void; onAdd: (name: string) => void; onEnded: () => void };
+type Props = { app: App; session: Session; /** The active ones, not listed again here. */ mine: string[]; onOpen: (name: string) => void; onAdd: (name: string) => void; onEnded: () => void };
 
 export function Repositories({ app, session, mine, onOpen, onAdd, onEnded }: Props) {
   const [list, setList] = useState<Listed[] | null>(null);
@@ -52,7 +52,7 @@ export function Repositories({ app, session, mine, onOpen, onAdd, onEnded }: Pro
         {others?.map((r) => (
           <li key={r.name} className="flex flex-wrap items-center gap-2">
             <SideButton onClick={() => onOpen(r.name)}><span className="[overflow-wrap:anywhere]">{r.name}{r.isPrivate ? ' (private)' : ''}</span></SideButton>
-            <QuietButton onClick={() => onAdd(r.name)} aria-label={`Add ${r.name} to my projects`}>Add</QuietButton>
+            <SmallButton onClick={() => onAdd(r.name)} aria-label={`Make ${r.name} active`}>Make active</SmallButton>
           </li>
         ))}
       </ul>
@@ -60,8 +60,8 @@ export function Repositories({ app, session, mine, onOpen, onAdd, onEnded }: Pro
     </div>
   );
   return (
-    <section aria-label="Your repositories" className="flex flex-col items-start gap-3">
-      <Fold title={mine.length > 0 ? 'Your other repositories on GitHub' : 'Your repositories on GitHub'} open={startsOpen}><div className="mt-3">{found}</div></Fold>
+    <section aria-label="My repositories" className="flex flex-col items-start gap-3">
+      <Fold title="My repositories" open={startsOpen}><div className="mt-3">{found}</div></Fold>
     </section>
   );
 }

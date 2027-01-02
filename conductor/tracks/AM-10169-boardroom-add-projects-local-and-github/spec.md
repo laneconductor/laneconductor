@@ -21,6 +21,8 @@ Owner, 2027-01-02: before a movie is made, the basic flow must work: sign in wit
 - 2027-01-02: install works without a caching service worker, so that no old copy can stick.
 - 2027-01-02: names added while signed out join the list of the next account that signs in on that browser (the Terms say so).
 
+- 2027-01-02: the two areas are called "Active repositories" (what the person works on now, public ones of others too, kept with the account) and "My repositories" (all the others the GitHub app was installed on), which is folded away as soon as one is active. Owner: installing the app on a private repository does not mean working on it; after signing in only the active ones should show.
+
 ## Open for the owner
 
 - The functions run as the project's shared account. An account of their own, which can read only their own secrets, would be tighter.

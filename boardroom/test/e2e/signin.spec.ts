@@ -37,7 +37,7 @@ let calls: string[];
 let lists: Map<number, string[]>;
 /** What the functions logged. */
 let lines: string[];
-/** Set to have the function for My projects not answer. */
+/** Set to have the function for the active repositories not answer. */
 let isListDown = false;
 
 type Function = (...args: unknown[]) => Promise<{ status: number; body: unknown }>;
@@ -190,7 +190,7 @@ test('TC-7: after the sign-in runs out, sign in again and come back to the same 
   expect(page.url()).toBe(`${address}/?repo=owner/repo`);
 });
 
-test('after the sign-in runs out, My projects at the top leads there', async ({ page }) => {
+test('after the sign-in runs out, the active repositories at the top leads there', async ({ page }) => {
   await github(page);
   await signIn(page);
   await page.evaluate(() => {
@@ -199,8 +199,8 @@ test('after the sign-in runs out, My projects at the top leads there', async ({ 
   });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Your sign-in has ended' })).toBeVisible();
-  await top(page).getByRole('link', { name: 'My projects' }).click();
-  await expect(page.getByRole('heading', { name: 'My projects' })).toBeVisible();
+  await top(page).getByRole('link', { name: 'Active repositories' }).click();
+  await expect(page.getByRole('heading', { name: 'Active repositories' })).toBeVisible();
   await expect(top(page).getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
 });
 
@@ -252,12 +252,12 @@ test('TC-9: a branch with changed tracks shows as waiting, in the office and in 
   await page.screenshot({ path: path.join(root, 'test-results/signed-in-phone.png'), fullPage: true });
 });
 
-test('my projects: chosen ones wait after a sign-out and a sign-in, and only for that account', async ({ page }) => {
+test('active repositories: chosen ones wait after a sign-out and a sign-in, and only for that account', async ({ page }) => {
   await github(page);
   await signIn(page);
-  const mine = page.getByRole('region', { name: 'My projects' });
+  const mine = page.getByRole('region', { name: 'Active repositories' });
   const chosen = mine.getByRole('button', { name: 'owner/repo', exact: true });
-  await page.getByRole('button', { name: 'Add owner/repo to my projects' }).click();
+  await page.getByRole('button', { name: 'Make owner/repo active' }).click();
   await expect(chosen).toBeVisible();
   // The list stays open while choosing, and is folded away from the next visit on.
   await expect(page.getByRole('link', { name: 'Add or remove repositories on GitHub' })).toBeVisible();
@@ -278,11 +278,11 @@ test('my projects: chosen ones wait after a sign-out and a sign-in, and only for
   // A new tab has no sign-in: it says that there are chosen ones, and names none.
   const other = await page.context().newPage();
   await other.goto(`${address}/?choose`);
-  await expect(other.getByRole('region', { name: 'My projects' })).toContainText('Sign in to see the ones you chose');
+  await expect(other.getByRole('region', { name: 'Active repositories' })).toContainText('Sign in to see the ones you chose');
   await expect(other.getByText('owner/repo')).toHaveCount(0);
   // Added there again by name, it is still listed once after the next sign-in.
   await other.getByRole('textbox', { name: /GitHub repository/ }).fill('Owner/Repo');
-  await other.getByRole('button', { name: 'Add to my projects' }).click();
+  await other.getByRole('button', { name: 'Make active' }).click();
   await expect(other.getByRole('button', { name: /^Remove / })).toHaveCount(1);
   await other.close();
 
@@ -292,16 +292,16 @@ test('my projects: chosen ones wait after a sign-out and a sign-in, and only for
   await chosen.click();
   await expect(page.getByText('Read from owner/repo')).toBeVisible();
   await page.goto(`${address}/?choose`);
-  await mine.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
+  await mine.getByRole('button', { name: 'Remove owner/repo from the active ones' }).click();
   await expect(chosen).toHaveCount(0);
   await expect.poll(async () => (await kept(page)).local).toEqual([['boardroom-projects', '[]']]);
   expect(lists.size).toBe(0);
   expect(problems).toEqual([]);
 });
 
-const top = (page: Page) => page.getByRole('navigation', { name: 'My projects and sign-in' });
+const top = (page: Page) => page.getByRole('navigation', { name: 'Active repositories and sign-in' });
 
-test('TC-1: signed out, a first visit: the demo, with sign-in and My projects at the top', async ({ page }) => {
+test('TC-1: signed out, a first visit: the demo, with sign-in and the active repositories at the top', async ({ page }) => {
   await github(page);
   // The demo is a public repository, asked for without a token; the fake has one.
   const open = await fakeGitHub(path.join(tmp, 'main'));
@@ -311,15 +311,15 @@ test('TC-1: signed out, a first visit: the demo, with sign-in and My projects at
   });
   await page.goto(address);
   await expect(page.getByText('See how it works on LaneConductor’s own project')).toBeVisible();
-  await expect(top(page).getByRole('link', { name: 'My projects' })).toBeVisible();
+  await expect(top(page).getByRole('link', { name: 'Active repositories' })).toBeVisible();
   await expect(top(page).getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
 });
 
-test('TC-2: every page has My projects and sign-in at the top; from the start it lands on My projects', async ({ page }) => {
+test('TC-2: every page has the active repositories and sign-in at the top; from the start it lands on them', async ({ page }) => {
   await github(page);
   for (const at of ['/?choose', '/?terms', '/?demo=bakery', '/?demo', '/?repo=owner/repo', '/?repo=nonsense']) {
     await page.goto(`${address}${at}`);
-    await expect(top(page).getByRole('link', { name: 'My projects' }), at).toBeVisible();
+    await expect(top(page).getByRole('link', { name: 'Active repositories' }), at).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in with GitHub' }), at).toHaveCount(1);
   }
   await page.goto(`${address}/?demo=bakery`);
@@ -329,8 +329,8 @@ test('TC-2: every page has My projects and sign-in at the top; from the start it
   await expect(top(page).getByText('Signed in as owner-of-test')).toBeVisible();
   await expect(page).toHaveURL(`${address}/?choose`);
   // Their projects are what they came for: on the first screen, with the office picture out of the way.
-  await expect(page.getByRole('heading', { name: 'My projects' })).toBeVisible();
-  expect((await page.getByRole('heading', { name: 'My projects' }).boundingBox())!.y).toBeLessThan(400);
+  await expect(page.getByRole('heading', { name: 'Active repositories' })).toBeVisible();
+  expect((await page.getByRole('heading', { name: 'Active repositories' }).boundingBox())!.y).toBeLessThan(400);
   await expect(page.getByRole('img', { name: /^The office from above/ })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
@@ -350,7 +350,7 @@ test('a sign-in from the page of a repository comes back to it, also when the ad
   await expect(page).toHaveURL(`${address}/?repo=owner/repo`);
 });
 
-test('TC-3: with projects in the list the app opens My projects, not the last repository', async ({ page }) => {
+test('TC-3: with projects in the list the app opens the active repositories, not the last repository', async ({ page }) => {
   await github(page);
   await page.goto(`${address}/?choose`);
   await page.evaluate(() => {
@@ -358,26 +358,26 @@ test('TC-3: with projects in the list the app opens My projects, not the last re
     localStorage.setItem('boardroom-projects', JSON.stringify([{ name: 'owner/repo' }]));
   });
   await page.goto(address);
-  const mine = page.getByRole('region', { name: 'My projects' });
+  const mine = page.getByRole('region', { name: 'Active repositories' });
   await expect(mine.getByRole('button', { name: 'owner/repo', exact: true })).toBeVisible();
   // Removing the last one does not send the person away from where they are.
-  await mine.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
+  await mine.getByRole('button', { name: 'Remove owner/repo from the active ones' }).click();
   await expect(mine).toContainText('None yet');
   expect(problems).toEqual([]);
 });
 
-const names = (page: Page) => page.getByRole('region', { name: 'My projects' }).getByRole('button', { name: /^Remove / });
-const listed = (page: Page, name: string) => page.getByRole('region', { name: 'My projects' }).getByRole('button', { name, exact: true });
+const names = (page: Page) => page.getByRole('region', { name: 'Active repositories' }).getByRole('button', { name: /^Remove / });
+const listed = (page: Page, name: string) => page.getByRole('region', { name: 'Active repositories' }).getByRole('button', { name, exact: true });
 const add = async (page: Page, name: string) => {
   await page.getByRole('textbox', { name: /GitHub repository/ }).fill(name);
-  await page.getByRole('button', { name: 'Add to my projects' }).click();
+  await page.getByRole('button', { name: 'Make active' }).click();
 };
 
 test('TC-4: a project added signed in is there in another browser with the same account, and a removal too', async ({ page, browser }) => {
   await github(page);
   await signIn(page);
   await expect(page.getByText('None yet.')).toBeVisible();
-  await page.getByRole('button', { name: 'Add owner/repo to my projects' }).click();
+  await page.getByRole('button', { name: 'Make owner/repo active' }).click();
   await add(page, 'owner/second');
   await expect.poll(() => lists.get(7)).toEqual(['owner/repo', 'owner/second']);
 
@@ -386,7 +386,10 @@ test('TC-4: a project added signed in is there in another browser with the same 
   await github(phone);
   await signIn(phone);
   await expect(names(phone)).toHaveCount(2);
-  await phone.getByRole('button', { name: 'Remove owner/second from my projects' }).click();
+  // A browser that had no list of its own: only the active ones are spread out, the others are folded away.
+  await expect(phone.getByText('My repositories', { exact: true })).toBeVisible();
+  await expect(phone.getByRole('link', { name: 'Add or remove repositories on GitHub' })).toBeHidden();
+  await phone.getByRole('button', { name: 'Remove owner/second from the active ones' }).click();
   await expect.poll(() => lists.get(7)).toEqual(['owner/repo']);
   await context.close();
 
@@ -439,13 +442,13 @@ test('TC-5: another account never sees the list', async ({ page }) => {
 test('when the account’s list cannot be reached, the browser’s is used and that is said; it is saved next time', async ({ page }) => {
   await github(page);
   await signIn(page);
-  await page.getByRole('button', { name: 'Add owner/repo to my projects' }).click();
+  await page.getByRole('button', { name: 'Make owner/repo active' }).click();
   await expect.poll(() => lists.get(7)).toEqual(['owner/repo']);
 
   isListDown = true;
   await add(page, 'owner/second');
   await expect(page.getByRole('alert')).toContainText('could not be reached');
-  await page.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
+  await page.getByRole('button', { name: 'Remove owner/repo from the active ones' }).click();
   await page.reload();
   await expect(page.getByRole('alert')).toContainText('could not be reached');
   await expect(names(page)).toHaveCount(1);
@@ -469,7 +472,7 @@ test('a token that GitHub no longer knows ends the sign-in', async ({ page }) =>
 test('TC-6: the lines of a sign-in, a saved list and a refused sign-in name no code, token or name', async ({ page }) => {
   await github(page);
   await signIn(page);
-  await page.getByRole('button', { name: 'Add owner/repo to my projects' }).click();
+  await page.getByRole('button', { name: 'Make owner/repo active' }).click();
   await expect.poll(() => lists.get(7)).toEqual(['owner/repo']);
   await page.getByRole('button', { name: 'Sign out' }).click();
   user = { id: 8, login: 'somebody-else' };
