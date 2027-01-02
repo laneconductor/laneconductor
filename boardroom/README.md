@@ -91,11 +91,12 @@ then "Add to Home Screen". There is no service worker, so no old copy can stick.
 
 When a newer build is online, an open page says so and offers a Reload button. It never reloads by itself.
 
-Every page has "Active repositories" and sign-in at the top. Signed in, that list is kept with your account, so a phone and a computer show the same one; signed out it
-stays in the browser. Below the active ones, "My repositories" holds every other repository the GitHub app was installed
-on, each with "Make active". Signing in lands on the active repositories, unless you signed in from a
-repository's page. Opening the page without a repository in the address shows the active ones when there are any, and otherwise
-the last repository, or on a first visit the demo.
+Every page has a menu at the top, and sign-in. A person has active repositories only after signing in: each GitHub account
+has its own list, kept on our side, so a phone and a computer show the same one. Signed in, the first page shows the active
+ones and nothing else, and a drop-down at the top goes from one to another. "Manage repositories" (`/?manage`) removes
+them, and under "My repositories" holds every other repository the GitHub app was installed on, each with "Make active".
+Signing in lands on the active repositories, unless you signed in from a repository's page. Opening the page without a
+repository in the address shows the active ones when there are any, and otherwise the last one you opened.
 
 A public repository needs no sign-in. For a private one you sign in with GitHub, through a GitHub app that can only read,
 and only the repositories you install it on. The sign-in stays in the browser tab and ends after 8 hours; what is read
