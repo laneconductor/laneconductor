@@ -20,7 +20,7 @@
       "author": {
         "name": "Asaf Meller"
       },
-      "version": "1.13.1"
+      "version": "1.13.2"
     },
     {
       "name": "laneconductor-board",
@@ -29,7 +29,7 @@
       "author": {
         "name": "Asaf Meller"
       },
-      "version": "1.14.1"
+      "version": "1.14.2"
     },
     {
       "name": "laneconductor-deploy",

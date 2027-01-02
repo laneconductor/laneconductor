@@ -23,7 +23,7 @@ under `conductor/`). Stdout is one JSON object and nothing else: `{ "page": "<di
 "root": "<dir>", "files": ["board.json", "ctx/overview.json", "docs/1.json", ...] }`. `board.html` is the page (identical
 every time, no data in it); `board.json` is the data (project, generated_at, tracks, attn); each
 `docs/<number>.json` holds the documents (index, plan, spec, tests) of one track that is not done,
-shown when a track is opened. Each `ctx/<key>.json` holds one project definition file (product, tech stack, workflow, quality gate, KPIs, guidelines, stories), shown under the Project button; it is read from the conductor folder when the board is built. Pass `page` as `file_path` and `root` as `root` to the Artifact tool,
+shown when a track is opened; those of finished tracks are published too, in `docs-done/<k>.json`. Each `ctx/<key>.json` holds one project definition file (product, tech stack, workflow, quality gate, KPIs, guidelines, stories), shown under the Project button; it is read from the conductor folder when the board is built. Pass `page` as `file_path` and `root` as `root` to the Artifact tool,
 and `files` as a map from each listed path to itself (`{"board.json": "board.json", "ctx/overview.json": "ctx/overview.json", "docs/1.json": "docs/1.json", ...}`; the
 sources resolve against `root`).
 
@@ -61,7 +61,7 @@ With no stored URL, look for this project's board before creating one, and never
    JSON and every other key as it was (create the file if it does not exist). The URL is private, so
    first make sure `.laneconductor.json` is listed in `.gitignore`; if it is not, say that you will add
    the line and ask first, because it changes a project file.
-4. After step 4 (show), say what the board holds: it is private, a snapshot, it includes the index, plan, spec and test documents of every track that is not done (name a few), what the privacy scan withheld (by track number and file), and that `board.include_docs: false` in the settings file turns the documents off.
+4. After step 4 (show), say what the board holds: it is private, a snapshot, it includes the index, plan, spec and test documents of the tracks, finished ones too (name a few), what the privacy scan withheld (by track number and file), and that `board.include_docs: false` in the settings file turns the documents off.
 
 ## 4. Show
 
@@ -74,7 +74,7 @@ covers this repo's project only). If `generated_at` is more than an hour old, su
 - Publish only what the script generated: `board.html`, `board.json` and the `ctx/*.json` and `docs/*.json` files it
   listed. Never add, edit or hand-write a file, and never put anything else on the board.
 - What the board holds: `board.json` has titles, lanes, status, progress, phase and check reasons.
-  The docs files hold the index, plan, spec and test text of every track that is not done (plus
+  The docs files hold the index, plan, spec and test text of the tracks, finished ones too (plus
   `conversation.md` only when the settings file has `board.include_conversation: true`; it is off
   by default). The `ctx/*.json` files hold the project definition files (product, tech stack, workflow, quality gate, KPIs, guidelines, stories, deployment) that exist and are not only the untouched scaffold text; `.laneconductor.json` is never one of them. `board.include_docs: false` turns all documents, project files included, off, and then the board is the header
   data only. Each document goes through a secret, email and phone scan first; a file with a match is
