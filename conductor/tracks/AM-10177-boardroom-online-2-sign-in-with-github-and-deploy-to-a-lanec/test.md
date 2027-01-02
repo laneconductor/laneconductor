@@ -24,5 +24,5 @@ In `boardroom/`: `npm run typecheck`, `npm test`, `npm run test:e2e`; the functi
 ### Phase 4
 - [ ] TC-11: Every public path requested without signing in - expected: no function runs except for `/api/token`
 - [x] TC-12: The page's requests in a real browser - expected: only the three allowed addresses, the token only to `api.github.com`
-- [ ] TC-13: The deploy command - expected: only this site and this function
+- [x] TC-13: The deploy command - expected: only this site and this function
 - [ ] TC-14: On a phone, after a Claude session - expected: waiting to be merged, then on the board after merging
