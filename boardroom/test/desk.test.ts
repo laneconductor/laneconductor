@@ -228,6 +228,7 @@ describe('how to do a step', () => {
     expect(mail).toContain('Send, change and delete no mail.');
     expect(mail).toContain('what comes next: http://127.0.0.1:5000/?project=Sample (');
     expect(mail).toContain('write only after my yes');
+    expect(mail).toContain('say in it that it comes from a mail');
   });
 });
 

@@ -101,9 +101,7 @@ A non-dev track has no branch, so a pass closes it as `done:success`: nothing to
      status separately.
    - While the gate itself is executing (a full suite, a deploy), the track is
      `quality-gate:running`.
-   - Write `**Verdict**` on every PASS/FAIL: the harness can tag the turn
-     `blocked` although this step already resolved a routable outcome, and the run's exit
-     handler reads `**Verdict**` first so a resolved result is routed, not parked. It is not
+   - Write `**Verdict**` on every PASS/FAIL, so that a resolved result is routed, not parked. It is not
      written for the KPI-miss exit, which has no code verdict and routes through `on_failure` itself.
 6. **Close** with the closing message of a lane. A non-dev track closed at `done:success` names `/laneconductor:next`, not merge.
 

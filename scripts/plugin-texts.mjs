@@ -20,6 +20,7 @@
 // marketplace for or updates any plugin, LaneConductor itself included. One switch, `withCommands`, false by default: only what ships in an
 // add-on (and the root README and the site, outside the plugins) is built with the commands.
 import fs from 'node:fs';
+import { FILE_RULE } from '../connector/src/commands.mjs';
 import { derivedInstall, OFFICIAL_MARKETPLACE } from './check-catalog.mjs';
 
 export const AUTHOR = 'Asaf Meller';
@@ -385,6 +386,7 @@ export const BASE_HABITS = `
 - When a lane finishes, close with "The closing message of a lane" above (six lines at most); its Next line is the one-line card \`next\` would give for this track. Wait; do not act on it.
 - Re-read a track file right before editing it and change only the marker lines; never rewrite the whole file. If the connector tools \`${CONNECTOR_TOOL_PREFIX}*\` are present, change markers with them instead (they refuse a stale write).
 - Before any \`git push\`, say what will be pushed (branch, commits, files) and ask. Nothing here scans for secrets, so the check is yours.
+- ${FILE_RULE} A comment written from a mail says it comes from a mail.
 
 ## Add-ons (mention rarely)
 
@@ -436,7 +438,7 @@ const TARGETS = 'Read where a lane sends a finished track from `conductor/workfl
 const LANE = (lane, file, extra = '') => (
   `Work on track {{track}} in the ${lane} lane. The procedure is the ${lane} lane guide (skill file \`${file}\`); follow it and do not restate it here.\n\n`
   + `1. ${FIND} Read the lane guide too. ${TARGETS} The guide is advice.\n`
-  + `2. Work through the guide. ${EDIT_RULE}${extra}`
+  + `2. Work through the guide. ${EDIT_RULE}${extra}\n${FILE_RULE}`
 );
 // The base's implement and review name the add-on and give its page; `run`, in the add-on itself, keeps the commands.
 export const ADDON_REF_TITLE = 'The add-on\'s install commands';
@@ -448,7 +450,7 @@ const PARALLEL_STEP = (dispatch, { withCommands = false } = {}) => (
   + 'If it is not listed: do the lane in this session following the guide. If I ask for parallel work or for isolation, explain the by-hand way (`git worktree add .worktrees/track-<number> -b track-<number>`, a separate session started in that folder, one track per worktree) '
   + `and, once, what the ${NAMES.parallel} add-on adds (${entryOf(NAMES.parallel).why}; ${installsNote('parallel')} ${withCommands ? `Show its install commands as written, from "${ADDON_REF_TITLE}" in the Reference below; never run them` : `Give the link from "${ADDON_REF_TITLE_BASE}" in the Reference below and show no command for it`}). Otherwise mention nothing.`
 );
-const LANE_WORK = (lane, dispatch) => `1. ${FIND} Read the lane guide too. ${TARGETS}\n2. ${PARALLEL_STEP(dispatch)}\n3. ${EDIT_RULE}`;
+const LANE_WORK = (lane, dispatch) => `1. ${FIND} Read the lane guide too. ${TARGETS}\n2. ${PARALLEL_STEP(dispatch)}\n3. ${EDIT_RULE}\n${FILE_RULE}`;
 const BOARD_MISSING_TEXT = `If neither exists, the ${NAMES.board} add-on is not installed: say so in one sentence, then show me these commands as written (I run them myself; never run an install command yourself), and do nothing else: do not build the page by hand and do not publish anything. ${installsNote('board')}\n\n${installBlock('board')}\n\nMore: ${REPO_URL}`;
 const BOARD_SCRIPT_NOTE = `Generating the board needs the board script of the optional ${NAMES.board} add-on: find it with Glob \`${BOARD_SCRIPT_GLOB}\` under \`${PLUGINS_CACHE}\` and run \`node <that path> --repo . --site "$site" --json\`. ${BOARD_MISSING_TEXT}`;
 const EXPLAIN_SCRIPT_NOTE = `The explain script belongs to the optional ${NAMES.board} add-on: find it with Glob \`${EXPLAIN_SCRIPT_GLOB}\` under \`${PLUGINS_CACHE}\` (or \`connector/bin/lc-explain.mjs\` in the LaneConductor repository) and run \`node <that path> --repo . --track <number>\`, or \`node <that path> --repo . --statistics\` for the project summary. `
@@ -477,7 +479,7 @@ export const BASE_PROCEDURES = {
   run: 'Run track {{track}} end to end. The guardrails are the skill file `ops/working-a-track.md`; read it, and read the lane guide for each lane you run.\n\n'
     + `1. ${FIND} ${TARGETS}\n`
     + `2. ${PARALLEL_STEP('Work track N through its <current lane> lane: read the lane guide, do the work, commit in your worktree, report commits and test results; do not merge or push.', { withCommands: true })} One dispatch per lane, one agent per track.\n`
-    + `3. ${EDIT_RULE} Ask me before any merge or push.\n`
+    + `3. ${EDIT_RULE} Ask me before any merge or push.\n${FILE_RULE}\n`
     + '4. If I ask for the board along the way, follow the `board` command; building it needs the board add-on.',
   new: 'Create a track for: {{title}}. The procedure is the skill file `ops/tracks.md` (`newTrack`).\n\n'
     + `1. ${REUSE('the title')} The track you create gets its folder and files by hand as \`newTrack\` describes, a short title and the problem in my words (set \`**Type**\` only if it is not dev).\n`
