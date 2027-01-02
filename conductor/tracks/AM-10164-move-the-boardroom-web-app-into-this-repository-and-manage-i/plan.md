@@ -14,4 +14,4 @@
 ## Phase 3: Retire the old repository
 - [x] Point the owner's settings at this repository only
 - [x] Move the old folder on the owner's computer to the trash
-- [ ] Delete or archive the old repository on GitHub (only if the owner says so)
+- [x] Delete or archive the old repository on GitHub (only if the owner says so)

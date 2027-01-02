@@ -1,9 +1,9 @@
 # Track AM-10164: Move the Boardroom web app into this repository and manage it here
 
-**Lane**: implement
-**Lane Status**: waiting
-**Progress**: 95%
-**Phase**: The old folder is in the trash; the old repository on GitHub is left
+**Lane**: done
+**Lane Status**: success
+**Progress**: 100%
+**Phase**: Done: the app lives in this repository and the old one is deleted
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
@@ -15,4 +15,3 @@ Wanted (owner, 2027-01-01): the app lives in this repository under the current l
 
 Before anything is pushed: a read-through of its files and history for private details, and a security check, because the app runs Claude against folders on the user's computer. Do the copy after the app's current changes are committed.
 **Summary**: The Boardroom web app is developed in its own repository, so every change to what it shares with the plugin has to be carried between two projects. Wanted (owner, 2027-01-01): the app lives in this re
-**Owner Action**: Delete the old private app repository on its GitHub settings page (you said yes; the sign-in on this computer may not delete)
