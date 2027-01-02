@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Where to put a connector's rules | LaneConductor</title>
+    <meta name="description" content="The server instructions are sent once. A short line in the tool result Claude is about to act on worked better for me." />
+    <link rel="canonical" href="https://laneconductor.com/posts/where-to-put-a-connectors-rules.html" />
+    <meta property="og:title" content="Where to put a connector's rules" />
+    <meta property="og:description" content="The server instructions are sent once. A short line in the tool result Claude is about to act on worked better for me." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://laneconductor.com/posts/where-to-put-a-connectors-rules.html" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --bg:#09090b; --bg-card:#111113; --border:rgba(255,255,255,.07); --ink:#f4f4f5; --ink-muted:#a1a1aa; --ink-faint:#52525b; --purple:#8b5cf6; --cyan:#22d3ee;
+                --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,system-ui,sans-serif; --font-mono:'Menlo','Monaco','Courier New',monospace; }
+        body { font-family:var(--font-body); background:var(--bg); color:var(--ink); line-height:1.7; -webkit-font-smoothing:antialiased; min-height:100vh; }
+        nav { border-bottom:1px solid var(--border); }
+        .nav-inner { max-width:880px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; }
+        .nav-links { display:flex; gap:22px; list-style:none; font-size:14px; }
+        a { color:var(--cyan); text-decoration:none; } a:hover { text-decoration:underline; }
+        main { max-width:720px; margin:0 auto; padding:48px 20px 80px; }
+        h1 { font-size:clamp(28px,5vw,40px); line-height:1.2; margin-bottom:8px; letter-spacing:-0.02em; }
+        .meta { color:var(--ink-faint); font-size:14px; margin-bottom:32px; }
+        p { margin-bottom:20px; color:var(--ink); }
+        ol, ul.body { margin:0 0 20px 22px; } ol li, ul.body li { margin-bottom:8px; }
+        main { overflow-wrap:break-word; }
+        code { font-family:var(--font-mono); font-size:.9em; color:var(--cyan); background:var(--bg-card); border:1px solid var(--border); border-radius:4px; padding:1px 5px; }
+        .note { margin-top:40px; padding-top:20px; border-top:1px solid var(--border); color:var(--ink-muted); font-size:15px; }
+        .post-list { list-style:none; } .post-list li { padding:20px 0; border-bottom:1px solid var(--border); }
+        .post-list .t { font-size:20px; font-weight:600; } .post-list .d { color:var(--ink-faint); font-size:14px; margin:4px 0 8px; } .post-list .s { color:var(--ink-muted); }
+        figure { margin: 8px 0 28px; } figure img { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:8px; }
+        figcaption { margin-top:8px; color:var(--ink-faint); font-size:13px; }
+        footer { max-width:720px; margin:0 auto; padding:0 20px 40px; color:var(--ink-faint); font-size:13px; }
+        @media (max-width:480px) { .nav-inner { flex-wrap:wrap; gap:8px; } .nav-links { gap:18px; } }
+    </style>
+    <script src="/analytics.js" defer></script>
+</head>
+<body>
+    <nav>
+        <div class="nav-inner">
+            <a href="/" class="nav-logo" style="display:flex;align-items:center;gap:10px;text-decoration:none;" aria-label="LaneConductor home"><img src="/logo-mark.png" alt="" width="69" height="34" style="height:34px;width:auto;" /><span style="font-weight:700;font-size:17px;letter-spacing:-0.2px;color:#f4f4f5;">LaneConductor</span></a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/wiki.html">Docs</a></li>
+                <li><a href="/posts/">Posts</a></li>
+                <li><a href="https://github.com/laneconductor/laneconductor">GitHub</a></li>
+            </ul>
+        </div>
+    </nav>
+    <main>
+        <article>
+            <h1>Where to put a connector's rules</h1>
+            <div class="meta">2027-01-02 &middot; notes from building the Otralingo connector</div>
+            <p>A connector isn't only a data pipe. It is a small server that speaks MCP to Claude and hands it three things: data, behaviour and actions. I call the layer around the app a PLUG, a persistent layer for user guidance: it remembers the person, steers the agent, and enforces what comes back.</p>
+            <p>Building the connector for Otralingo, my language-learning app, I learned that where you put a rule matters as much as what it says. The connector speaks to Claude in four places:</p>
+            <ol>
+                <li><strong>Tools</strong>: the actions. Each has a name, a description and a strict JSON Schema. Claude reads the description when it decides which tool to call.</li>
+                <li><strong>Server instructions</strong>: one block sent when the chat connects. I use it as a rulebook: every practice gets saved, and Claude says up front what is saved.</li>
+                <li><strong>Prompts</strong>: ready-made starting points. Otralingo has one, &ldquo;practice&rdquo;.</li>
+                <li><strong>Tool results</strong>: data, plus an instruction for this exact moment. When a save closes a round or a chat, the result itself can say: update the learner's profile note now, before you reply, without asking.</li>
+            </ol>
+            <p><strong>What I saw: the results worked better.</strong> These are observations from building it in November 2026, not guarantees.</p>
+            <ul class="body">
+                <li>The server instructions are sent once, at the start, and on their own they were not reliably followed.</li>
+                <li>In a long chat, Claude skipped a hint list it was supposed to show.</li>
+                <li>A short, direct line in the result Claude is about to act on did better. My guess is that it is the newest thing the model has read.</li>
+                <li>Not always: Claude once skipped that too, so the server now repeats the ask.</li>
+            </ul>
+            <p>So behaviour rules go in the server instructions, the practice prompt and the tool result. A tool description says what the tool does.</p>
+            <p><strong>The other half is the split.</strong> Claude judges: what you meant, whether a sentence is right, what the chat was about. The server enforces: it checks every call strictly (unknown fields are errors, ids are checked), stores it, and the app's rules decide what earns a mark. A wrong judgement in a chat does not take away a mark you already earned.</p>
+            <p>The connector makes no language-model call of its own, so the learner's own Claude plan pays for the thinking.</p>
+            <p>The limit: nothing forces the model to follow an instruction. The server's strictness is the safety net. Whatever Claude does, only valid, permitted writes get through. Valid is not the same as right: a judgement can still be wrong.</p>
+            <p class="note">These are personal projects and a pattern I am exploring, not a standard. Another of them is <a href="/?src=post-8">LaneConductor</a>. Questions or experience to share? Ask in <a href="https://github.com/laneconductor/laneconductor/discussions">GitHub Discussions</a> or find me on <a href="https://www.linkedin.com/in/asaf-meller-a59786/" rel="me noopener">LinkedIn</a>.</p>
+        </article>
+    </main>
+</body>
+</html>
