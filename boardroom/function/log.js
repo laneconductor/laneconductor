@@ -18,7 +18,7 @@ export const logger = (destination) => pino({
 
 /**
  * Writes the line for one answer. Refused is what the person or the page did; failed is what did not work on our side or GitHub's.
- * @param answer `{ status, body }` as sent, and `detail`, a number of the database's own error.
+ * @param answer `{ status, body }` as sent, and `detail`, the database's or the network's code for an error.
  */
 export function record(log, event, { status, body, detail }) {
   const outcome = status < 400 ? 'ok' : status < 500 ? 'refused' : 'failed';

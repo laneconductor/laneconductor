@@ -1,19 +1,22 @@
 /**
- * The online Boardroom's functions, database and hosting on this computer, with a stand-in for GitHub, under a made-up
+ * The online Boardroom's functions and hosting on this computer, with a Postgres database of this computer, with a stand-in for GitHub, under a made-up
  * project, so that nothing real can be reached. `npm run emulators` keeps them running; `npm run test:emulators` runs the
- * tests against them and stops them. It needs Java and the `firebase` command line tool.
+ * tests against them and stops them. It needs Java, the `firebase` command
+ * line tool and a Postgres server on this computer (test/emulator/database.js says where).
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import app from '../function/app.json' with { type: 'json' };
+import { DATABASE, prepare } from '../function/test/emulator/database.js';
 import { PORT, SECRET, standInGitHub } from './stand-in-github.ts';
 
 const root = path.join(import.meta.dirname, '..');
 // Made-up values, written anew each time, as the tests go by them. Git leaves both files alone.
-fs.writeFileSync(path.join(root, 'function/.env.demo-boardroom'), `BOARDROOM_ALLOWED_IDS=7,9\nBOARDROOM_DATABASE=boardroom\nBOARDROOM_GITHUB_STANDIN=http://127.0.0.1:${PORT}\n`);
-fs.writeFileSync(path.join(root, 'function/.secret.local'), `BOARDROOM_GITHUB_CLIENT_SECRET=${SECRET}\n`);
+fs.writeFileSync(path.join(root, 'function/.env.demo-boardroom'), `BOARDROOM_ALLOWED_IDS=7,9\nBOARDROOM_GITHUB_STANDIN=http://127.0.0.1:${PORT}\n`);
+fs.writeFileSync(path.join(root, 'function/.secret.local'), `BOARDROOM_GITHUB_CLIENT_SECRET=${SECRET}\nBOARDROOM_DATABASE_URL=${DATABASE}\n`);
 
+await prepare();
 const github = standInGitHub(app.clientId);
 await new Promise<void>((resolve, reject) => { github.once('error', reject); github.listen(PORT, '127.0.0.1', resolve); });
 

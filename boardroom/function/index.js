@@ -5,12 +5,12 @@ import { exchange } from './exchange.js';
 import { reach } from './github.js';
 import { logger } from './log.js';
 import { projects } from './projects.js';
-import { firestoreStore } from './store.js';
+import { postgresStore } from './store.js';
 
-// Set by the owner, never in the repository: the secret with `firebase functions:secrets:set`, the list at the first deploy.
+// Set by the owner, never in the repository: the two secrets in Secret Manager, the list at the first deploy.
 const clientSecret = defineSecret('BOARDROOM_GITHUB_CLIENT_SECRET');
 const allowed = defineString('BOARDROOM_ALLOWED_IDS', { description: 'GitHub account ids that may sign in, as numbers with commas between them' });
-const database = defineString('BOARDROOM_DATABASE', { default: 'boardroom', description: 'The id of the Firestore database that keeps My projects' });
+const databaseUrl = defineSecret('BOARDROOM_DATABASE_URL');
 
 const log = logger();
 
@@ -38,7 +38,8 @@ export const boardroomToken = onRequest(OPTIONS, async (request, response) => {
 
 let store;
 
-export const boardroomProjects = onRequest(OPTIONS, async (request, response) => {
+// Only this one is given the database's address.
+export const boardroomProjects = onRequest({ ...OPTIONS, secrets: [clientSecret, databaseUrl] }, async (request, response) => {
   const asked = { ...seen(request), site: request.get('sec-fetch-site'), authorization: request.get('authorization') };
-  send(response, await projects(asked, { ...settings(), store: (store ??= firestoreStore(database.value())) }));
+  send(response, await projects(asked, { ...settings(), store: (store ??= postgresStore(() => databaseUrl.value())) }));
 });
