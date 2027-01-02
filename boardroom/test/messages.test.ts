@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { ROOMS } from '../shared/api.ts';
-import { claudeWebLink, commandMessage, itemMessage, meetingMessage, moveMessage, stepMessage } from '../web/src/online/messages.ts';
+import { boardMessage, claudeWebLink, commandMessage, doneMessage, goalMessage, itemMessage, meetingMessage, moveMessage, stepMessage } from '../web/src/online/messages.ts';
 
 const NUMBER = 999_999_999;
 const LANE = 'a'.repeat(30);
@@ -8,7 +8,7 @@ const REPO = `${'o'.repeat(39)}/${'r'.repeat(100)}`;
 
 describe('the messages of the online page', () => {
   test('TC-11: the longest of each is under 2,000 characters, in a link too', () => {
-    const messages = [...ROOMS.map(meetingMessage), stepMessage(NUMBER), itemMessage(NUMBER), moveMessage(NUMBER, LANE), commandMessage(NUMBER, `/laneconductor:move ${NUMBER} ${LANE}:success`)];
+    const messages = [...ROOMS.map(meetingMessage), boardMessage, goalMessage, doneMessage(NUMBER), stepMessage(NUMBER), itemMessage(NUMBER), moveMessage(NUMBER, LANE), commandMessage(NUMBER, `/laneconductor:move ${NUMBER} ${LANE}:success`)];
     for (const message of messages) {
       expect(message).toContain('before my yes');
       expect(claudeWebLink(REPO, message).length).toBeLessThan(2000);

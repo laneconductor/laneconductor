@@ -147,7 +147,7 @@ describe('TC-9: vendored cloud/functions/collector-manifest.js is current', () =
 describe('TC-10: firebase.json wires the vendor generator as a predeploy hook', () => {
   it('functions.predeploy invokes vendor-collector-manifest.mjs', () => {
     const firebaseJson = JSON.parse(readFileSync(join(repoRoot, 'firebase.json'), 'utf8'));
-    const predeploy = firebaseJson.functions?.predeploy ?? [];
+    const predeploy = [firebaseJson.functions].flat().find((f) => (f.codebase ?? 'default') === 'default')?.predeploy ?? [];
     assert.ok(
       predeploy.some((cmd) => cmd.includes('vendor-collector-manifest.mjs')),
       `expected a predeploy command invoking vendor-collector-manifest.mjs, got: ${JSON.stringify(predeploy)}`,

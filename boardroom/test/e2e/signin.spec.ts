@@ -1,0 +1,218 @@
+/** Signing in on the page that is put online: the built files under the hosting's headers, the real sign-in function, and GitHub made up. */
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+// @ts-expect-error The function is plain JavaScript.
+import { exchange } from '../../function/exchange.js';
+import { fakeGitHub } from '../fake-github.ts';
+
+const root = path.join(import.meta.dirname, '../..');
+const hosting = (JSON.parse(await fs.readFile(path.join(root, '../firebase.json'), 'utf8')) as {
+  hosting: { target: string; headers: { source: string; headers: { key: string; value: string }[] }[] }[];
+}).hosting.find((h) => h.target === 'app')!;
+const headers = Object.fromEntries(hosting.headers.find((h) => h.source === '**')!.headers.map((h) => [h.key, h.value]));
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+
+const TOKEN = 'ghu_token_of_the_browser_test';
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, accept' };
+
+let server: http.Server;
+let address: string;
+let tmp: string;
+let problems: string[];
+let asked: string[];
+/** Set to build the page for another address than the one it is served at. */
+let otherOrigin: string | null = null;
+/** Who GitHub says has signed in. */
+let user = { id: 7, login: 'owner-of-test' };
+let calls: string[];
+
+/** The function's GitHub: it answers the exchange as for the code the fake page of GitHub gives. */
+const githubForFunction = async (url: string) => {
+  if (url === 'https://github.com/login/oauth/access_token') return Response.json({ access_token: TOKEN, expires_in: 28800 });
+  if (url === 'https://api.github.com/user') return Response.json(user);
+  return new Response(null, { status: 204 });
+};
+
+test.beforeAll(async () => {
+  server = http.createServer(async (request, response) => {
+    const { pathname } = new URL(request.url!, 'http://localhost');
+    if (pathname === '/api/token') {
+      calls.push(request.method!);
+      let body = '';
+      for await (const part of request) body += part;
+      const answer = await (exchange as (...args: unknown[]) => Promise<{ status: number; body: unknown }>)(
+        { method: request.method, path: pathname, origin: request.headers.origin, type: request.headers['content-type'], size: Buffer.byteLength(body), body: JSON.parse(body || '{}') },
+        { clientId: 'Iv1.test', clientSecret: 'secret-of-the-test', allowedIds: [7], origin: address, fetch: githubForFunction },
+      );
+      response.writeHead(answer.status, { 'Content-Type': 'application/json' });
+      return response.end(JSON.stringify(answer.body));
+    }
+    const dist = path.join(root, 'dist-online');
+    const file = path.join(dist, pathname);
+    const found = pathname !== '/' && await fs.stat(file).then((s) => s.isFile(), () => false);
+    const served = found ? file : path.join(dist, 'index.html');
+    let content: Buffer | string = await fs.readFile(served);
+    // As built for a GitHub app that is set up.
+    if (served.endsWith('index.html')) content = content.toString().replace(/<meta name="github-app"[^>]*>/, `<meta name="github-app" data-client-id="Iv1.test" data-slug="lc-boardroom-test" data-origin="${otherOrigin ?? address}">`);
+    response.writeHead(200, { ...headers, 'Content-Type': TYPES[path.extname(served)] ?? 'application/octet-stream' });
+    response.end(content);
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+test.afterAll(() => { server.close(); });
+
+test.beforeEach(async ({ page }) => {
+  tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'boardroom-signin-'));
+  await fs.cp(path.join(root, 'test/fixtures/sample-project'), path.join(tmp, 'main'), { recursive: true });
+  user = { id: 7, login: 'owner-of-test' };
+  otherOrigin = null;
+  problems = [];
+  asked = [];
+  calls = [];
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('request', (r) => { if (!r.url().startsWith(address) && !r.url().startsWith('data:')) asked.push(r.url()); });
+});
+test.afterEach(async () => { await fs.rm(tmp, { recursive: true, force: true }); });
+
+/** GitHub for the browser: its sign-in page, which sends straight back, and its API for one private repository. */
+async function github(page: Page, branches: { name: string; dir: string; at: string }[] = []) {
+  const fake = await fakeGitHub(path.join(tmp, 'main'), { token: TOKEN, branches });
+  const authorize: URLSearchParams[] = [];
+  await page.route(/^https:\/\/github\.com\/login\/oauth\/authorize/, async (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    authorize.push(query);
+    const back = `${query.get('redirect_uri')}?code=code-of-the-test&state=${query.get('state')}`;
+    await route.fulfill({ contentType: 'text/html', body: `<meta http-equiv="refresh" content="0;url=${back}">` });
+  });
+  await page.route(/^https:\/\/(api\.github\.com|raw\.githubusercontent\.com)\//, async (route) => {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const url = request.url();
+    const { pathname } = new URL(url);
+    if (pathname === '/user/installations') return route.fulfill({ headers: CORS, json: { installations: [{ id: 5 }] } });
+    if (pathname === '/user/installations/5/repositories') return route.fulfill({ headers: CORS, json: { repositories: [{ full_name: 'owner/repo', private: true, pushed_at: '2027-01-02T00:00:00Z' }] } });
+    const answer = await fake.fetch(url, { headers: request.headers(), body: request.postData() ?? undefined });
+    await route.fulfill({ status: answer.status, headers: CORS, body: Buffer.from(await answer.arrayBuffer()) });
+  });
+  return { fake, authorize };
+}
+
+const kept = (page: Page) => page.evaluate(async () => ({
+  session: Object.entries(sessionStorage),
+  local: Object.entries(localStorage),
+  caches: (await Promise.all((await caches.keys()).map(async (name) => (await (await caches.open(name)).keys()).length))).reduce((a, b) => a + b, 0),
+}));
+
+async function signIn(page: Page) {
+  await page.goto(`${address}/?choose`);
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
+  await expect(page.getByText('Signed in as owner-of-test')).toBeVisible();
+}
+
+test('TC-5: sign in, choose an installed repository and read it', async ({ page }) => {
+  const { fake, authorize } = await github(page);
+  await signIn(page);
+  expect(page.url()).toBe(`${address}/?choose`);
+  expect(authorize[0]!.get('client_id')).toBe('Iv1.test');
+  expect(authorize[0]!.get('code_challenge_method')).toBe('S256');
+  expect(authorize[0]!.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  expect(authorize[0]!.get('scope')).toBeNull();
+
+  await expect(page.getByRole('link', { name: 'Add or remove repositories on GitHub' })).toHaveAttribute('href', 'https://github.com/apps/lc-boardroom-test/installations/new');
+  await page.getByRole('button', { name: 'owner/repo (private)' }).click();
+  await expect(page.getByRole('button', { name: 'Call the board meeting' })).toBeVisible();
+  await expect(page.getByText('Read from owner/repo')).toBeVisible();
+
+  // TC-12: GitHub's API only, with the token, and nothing of the repository left on the disk.
+  expect(asked.every((u) => u.startsWith('https://api.github.com/') || u.startsWith('https://github.com/login/oauth/authorize'))).toBe(true);
+  expect(fake.raw).toEqual([]);
+  const here = await kept(page);
+  expect(here.caches).toBe(0);
+  expect(here.local).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
+test('TC-8: signing out leaves nothing', async ({ page }) => {
+  await github(page);
+  await signIn(page);
+  await page.getByRole('button', { name: 'owner/repo (private)' }).click();
+  await expect(page.getByRole('button', { name: 'Call the board meeting' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
+  expect(await kept(page)).toEqual({ session: [], local: [], caches: 0 });
+  await page.goto(`${address}/?repo=owner/repo`);
+  await expect(page.getByRole('heading', { name: 'owner/repo could not be read' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
+});
+
+test('TC-7: after the sign-in runs out, sign in again and come back to the same place', async ({ page }) => {
+  await github(page);
+  await signIn(page);
+  await page.getByRole('button', { name: 'owner/repo (private)' }).click();
+  await expect(page.getByRole('button', { name: 'Call the board meeting' })).toBeVisible();
+
+  await page.evaluate(() => {
+    const session = JSON.parse(sessionStorage.getItem('boardroom-session')!) as { until: number };
+    sessionStorage.setItem('boardroom-session', JSON.stringify({ ...session, until: Date.now() - 1 }));
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Your sign-in has ended' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
+  await expect(page.getByText('Read from owner/repo')).toBeVisible();
+  expect(page.url()).toBe(`${address}/?repo=owner/repo`);
+});
+
+test('TC-2: an account that is not listed is told so and gets nothing', async ({ page }) => {
+  await github(page);
+  user = { id: 8, login: 'somebody-else' };
+  await page.goto(`${address}/?choose`);
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
+  await expect(page.getByText('The GitHub account somebody-else may not sign in here yet.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
+  expect((await kept(page)).session).toEqual([]);
+});
+
+test('TC-3: a link with a code that this tab did not ask for does not reach the function', async ({ page }) => {
+  await github(page);
+  for (const query of ['code=someone-elses&state=made-up', 'code=without-a-state']) {
+    await page.goto(`${address}/?${query}`);
+    await expect(page.getByText('This sign-in did not start here.')).toBeVisible();
+    expect(page.url()).toBe(`${address}/?choose`);
+  }
+  expect(calls).toEqual([]);
+});
+
+test('there is no sign-in button at an address GitHub would not send people back to', async ({ page }) => {
+  otherOrigin = 'https://app.laneconductor.com';
+  await page.goto(`${address}/?choose`);
+  await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toHaveCount(0);
+});
+
+test('TC-9: a branch with changed tracks shows as waiting, in the office and in its room', async ({ page }) => {
+  const branch = path.join(tmp, 'branch');
+  await fs.cp(path.join(tmp, 'main'), branch, { recursive: true });
+  await fs.mkdir(path.join(branch, 'conductor/tracks/XX-99-new'));
+  await fs.writeFile(path.join(branch, 'conductor/tracks/XX-99-new/index.md'), '# Track XX-99: New\n\n**Lane**: plan\n**Lane Status**: queue\n');
+  await github(page, [{ name: 'claude/new-track', dir: branch, at: '2027-01-02T00:00:00Z' }]);
+  await signIn(page);
+  await page.getByRole('button', { name: 'owner/repo (private)' }).click();
+
+  const waiting = page.getByRole('region', { name: 'Waiting to be merged' });
+  await expect(waiting.getByText('claude/new-track')).toBeVisible();
+  await expect(waiting.getByText('Track 99: new (not on the board)')).toBeVisible();
+  await expect(waiting.getByRole('link')).toHaveAttribute('href', 'https://github.com/owner/repo/compare/main...claude/new-track');
+  expect(problems).toEqual([]);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(waiting).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: path.join(root, 'test-results/signed-in-phone.png'), fullPage: true });
+});

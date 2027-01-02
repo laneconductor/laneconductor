@@ -55,7 +55,8 @@ async function github(page: Page) {
   await page.route(/^https:\/\/(api\.github\.com|raw\.githubusercontent\.com)\//, async (route) => {
     const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'x-ratelimit-remaining, x-ratelimit-reset' };
     if (limited) return route.fulfill({ status: 403, headers: { ...cors, 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(Math.floor(Date.now() / 1000) + 600) }, body: '' });
-    const answer = await fake.fetch(route.request().url());
+    // The demo asks for this project by its name; the fake has one repository.
+    const answer = await fake.fetch(route.request().url().replace('/laneconductor/laneconductor/', '/owner/repo/'));
     await route.fulfill({ status: answer.status, headers: cors, body: Buffer.from(await answer.arrayBuffer()) });
   });
   return {
@@ -74,8 +75,10 @@ const track = async (number: number, title: string, lines: string[]) => {
 
 const claudeLinks = (page: Page) => page.locator('a[href^="https://claude.ai/"]').evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
 
-test('the first page: a repository, the limits and the demo, and nothing asked of anyone', async ({ page }) => {
-  await page.goto(address);
+test('the page for choosing: how to start, a repository, the limits and the demo, and nothing asked of anyone', async ({ page }) => {
+  await page.goto(`${address}/?choose`);
+  await expect(page.getByRole('heading', { name: 'New to LaneConductor? Start here' })).toBeVisible();
+  await expect(page.getByText('claude plugin install laneconductor@laneconductor', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
   await expect(page.getByText('only what is in the default branch')).toBeVisible();
   await page.getByLabel('A public GitHub repository').fill('not a repository');
@@ -86,7 +89,7 @@ test('the first page: a repository, the limits and the demo, and nothing asked o
 });
 
 test('TC-13: the demo has a next step, rooms and boards, asks nothing outside and opens nothing', async ({ page }) => {
-  await page.goto(`${address}/?demo`);
+  await page.goto(`${address}/?demo=bakery`);
   await expect(page.getByRole('heading', { name: 'Crumb and Copper' })).toBeVisible();
   const next = page.getByRole('region', { name: 'Next step' });
   await expect(next).toBeVisible();
@@ -100,10 +103,34 @@ test('TC-13: the demo has a next step, rooms and boards, asks nothing outside an
   expect(problems).toEqual([]);
 });
 
+test('a first visit shows LaneConductor’s own project: read from GitHub, its buttons open nothing, and it is not remembered', async ({ page }) => {
+  await github(page);
+  await page.goto(address);
+  await expect(page.getByRole('heading', { name: 'laneconductor', exact: true })).toBeVisible();
+  await expect(page.getByText('See how it works on LaneConductor’s own project')).toBeVisible();
+  await page.getByRole('button', { name: /^(Meet in |Call the board meeting)/ }).first().click();
+  await expect(page.getByRole('region', { name: 'The message for Claude' })).toContainText('Hold a short meeting of the');
+  expect(await claudeLinks(page)).toEqual([]);
+  expect(asked.length).toBeGreaterThan(0);
+  expect(asked.filter((url) => !url.includes('/laneconductor/laneconductor'))).toEqual([]);
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  await page.getByRole('link', { name: 'Try it with your project' }).first().click();
+  await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('when GitHub does not answer the demo, a made-up bakery stands in', async ({ page }) => {
+  (await github(page)).limit();
+  await page.goto(`${address}/?demo`);
+  await expect(page.getByRole('heading', { name: 'laneconductor/laneconductor could not be read' })).toBeVisible();
+  await page.getByRole('link', { name: 'See a made-up bakery instead' }).click();
+  await expect(page.getByRole('heading', { name: 'Crumb and Copper' })).toBeVisible();
+});
+
 test('TC-8, TC-12: a repository is read in the browser; its buttons open Claude with that repository and a fixed message', async ({ page, context }) => {
   const gh = await github(page);
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto(address);
+  await page.goto(`${address}/?choose`);
   await page.getByLabel('A public GitHub repository').fill('https://github.com/owner/repo');
   await page.getByRole('button', { name: 'Show it' }).click();
   await expect(page.getByRole('heading', { name: 'repo', exact: true })).toBeVisible();
@@ -175,7 +202,7 @@ test('TC-7: a repository that is not there gets a plain message', async ({ page 
 for (const [size, viewport] of [['phone', { width: 375, height: 800 }], ['desktop', { width: 1280, height: 900 }]] as const) {
   test(`TC-14: the demo fits a ${size}`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto(`${address}/?demo`);
+    await page.goto(`${address}/?demo=bakery`);
     await expect(page.getByRole('heading', { name: 'Crumb and Copper' })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
     await page.screenshot({ path: `test-results/online-${size}.png`, fullPage: true });
@@ -193,7 +220,7 @@ async function onlyWebControls(page: Page, where: string) {
 }
 
 test('TC-8: every screen of the online page has web controls only', async ({ page }) => {
-  await page.goto(`${address}/?demo`);
+  await page.goto(`${address}/?demo=bakery`);
   await expect(page.getByRole('heading', { name: 'Crumb and Copper' })).toBeVisible();
   await onlyWebControls(page, 'the office');
   for (const thing of ['Whiteboard', 'Calendar', 'Score', 'Files']) {
@@ -204,7 +231,7 @@ test('TC-8: every screen of the online page has web controls only', async ({ pag
   }
   await page.getByText('All rooms:').click();
   for (const room of ['Marketing', 'Engineering', 'Sales']) {
-    await page.goto(`${address}/?demo`);
+    await page.goto(`${address}/?demo=bakery`);
     await page.getByRole('button', { name: new RegExp(`^${room}`) }).first().click();
     await onlyWebControls(page, room);
   }
@@ -223,6 +250,59 @@ test('TC-8: when a board meeting is due, the one button for it opens Claude', as
   await expect(page.getByRole('button', { name: 'Meet now', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Meet now' })).toHaveAttribute('href', /^https:\/\/claude\.ai\/code\/new\?repo=owner\/repo&q=/);
   await onlyWebControls(page, 'the whiteboard with a list');
+  expect(problems).toEqual([]);
+});
+
+test('an empty whiteboard says how to set it up, and gives Claude the request', async ({ page }) => {
+  await github(page);
+  await page.goto(`${address}/?repo=owner/repo`);
+  await page.getByRole('navigation', { name: 'In the office' }).getByRole('button', { name: /^Whiteboard/ }).click();
+  await expect(page.getByText('Merge Claude’s branch on GitHub.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Set up the whiteboard' })).toHaveAttribute('href', /^https:\/\/claude\.ai\/code\/new\?repo=owner\/repo&q=Set%20up/);
+  await onlyWebControls(page, 'the empty whiteboard');
+  expect(problems).toEqual([]);
+});
+
+for (const [what, folder, says, heading] of [['LaneConductor', 'conductor', 'New to LaneConductor? Start here', 'owner/repo has no LaneConductor yet'], ['tracks', 'conductor/tracks', 'but no tracks are committed in it', 'owner/repo has no committed tracks yet']] as const) {
+  test(`a repository without ${what} says what to do`, async ({ page }) => {
+    await fs.rm(path.join(tmp, folder), { recursive: true });
+    await github(page);
+    await page.goto(`${address}/?repo=owner/repo`);
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    await expect(page.getByText(says)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  });
+}
+
+test('what the repository does not have yet is named, each with its request for Claude, and goes once it is there', async ({ page }) => {
+  await fs.rm(path.join(tmp, 'conductor/kpis.md'), { force: true });
+  const gh = await github(page);
+  await page.goto(`${address}/?repo=owner/repo`);
+  await page.getByText('Still to set up: goal and whiteboard').click();
+  await expect(page.getByRole('link', { name: 'Set a goal' })).toHaveAttribute('href', /&q=Set%20the%20goal/);
+  await expect(page.getByRole('link', { name: 'Set up the whiteboard' })).toHaveAttribute('href', /&q=Set%20up%20the%20board/);
+  await onlyWebControls(page, 'what is still to set up');
+  // It stands above the next step, so that it is seen first.
+  expect((await page.getByText('Still to set up').boundingBox())!.y).toBeLessThan((await page.getByRole('group', { name: 'The next step' }).boundingBox())!.y);
+  await fs.writeFile(path.join(tmp, 'conductor/kpis.md'), '# KPIs\n\n| ID | Metric | Target |\n|---|---|---|\n| KPI-1 | Stars | 500 |\n');
+  await fs.writeFile(path.join(tmp, 'conductor/boardroom.md'), '# Boardroom\nAgreed on 2027-01-02.\n\n## Now\n1. Ship it | KPI: none | By: none | Track: none\n');
+  await gh.push();
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(page.getByText('Goal: Stars: 500')).toBeVisible();
+  await expect(page.getByText('Still to set up')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('what waits for the owner can be recorded as done, with a request that starts no other work', async ({ page }) => {
+  await track(9, 'Try the button', ['**Lane**: implement', '**Lane Status**: waiting', '**Waiting for reply**: yes', '**Owner Action**: Try the button']);
+  await github(page);
+  await page.goto(`${address}/?repo=owner/repo`);
+  await page.getByRole('button', { name: /^Go to / }).click();
+  const done = page.getByRole('link', { name: /^(I’ve done|Answer) track \d+$/ });
+  await expect(done).toHaveAttribute('href', /&q=I%20have%20done/);
+  expect(decodeURIComponent((await done.getAttribute('href'))!)).toContain('Do nothing else');
+  await expect(page.getByRole('link', { name: /^Work on it with Claude, track/ })).toBeVisible();
+  await onlyWebControls(page, 'the step that waits for the owner');
   expect(problems).toEqual([]);
 });
 

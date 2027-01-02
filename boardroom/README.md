@@ -76,15 +76,44 @@ page, and then you open the address that the terminal shows.
 
 ## Online
 
-The same office is a web page at [app.laneconductor.com](https://app.laneconductor.com). It reads a public GitHub
-repository that has LaneConductor tracks, straight from your browser: nothing passes through a server of ours, and nothing
-is written. It shows only what is in the default branch, and none of what is kept on your computer (meetings, the goal and
-rooms from the settings). The talking happens in Claude: a button opens Claude on the web with the repository and a fixed
-message, and offers the same message to copy. A demo with a made-up bakery needs no repository.
+The same office is a web page at [app.laneconductor.com](https://app.laneconductor.com). It reads a GitHub repository that
+has LaneConductor tracks, straight from your browser: its files never pass through a server of ours, and nothing is
+written. It shows what is in the default branch, and none of what is kept on your computer (meetings, the goal and rooms
+from the settings). The talking happens in Claude: a button opens Claude on the web with the repository and a fixed
+message, and offers the same message to copy. The demo (`?demo`) is this project's own repository: its buttons only show what
+they would say to Claude. If GitHub does not answer, a made-up bakery (`?demo=bakery`) stands in.
 
-`npm run dev:online` runs that page here, `npm run build:online` builds it into `dist-online/`, and
+A public repository needs no sign-in. For a private one you sign in with GitHub, through a GitHub app that can only read,
+and only the repositories you install it on. The sign-in stays in the browser tab and ends after 8 hours; what is read
+with it is not written to your disk. Signed in, the page also shows the branches whose tracks wait to be merged.
+
+`npm run dev:online` runs that page here (without sign-in), `npm run build:online` builds it into `dist-online/`, and
 `npm run deploy:online` puts it online. Its hosting, with the rules for what the page may load and talk to, is the `app`
 target of [../firebase.json](../firebase.json).
+
+The one server part is [function/](function/): it trades the code GitHub gives at sign-in for a token, which takes the
+app's secret. It stores nothing and logs nothing.
+
+### Setting up the sign-in (once)
+
+Before the first deploy, signed in to `firebase`, run from `boardroom/`:
+
+    node scripts/register-github-app.ts
+
+It opens a page on your computer with one button. GitHub then shows the new app's name, which you confirm. GitHub makes
+the client secret, and it goes straight into Secret Manager: it is not shown and not written to a file. The script also
+fills [function/app.json](function/app.json) with the app's client id and slug, which are public, and starts the sign-in
+list with your account in `function/.env.laneconductor-site` (not in the repository; the checkout that deploys needs it).
+The app is public, so you can also install it on an organisation's repositories; who may sign in is the list.
+
+Then:
+
+- On the app's settings page check: "Expire user authorization tokens" on, "Enable Device Flow" off, the webhook's
+  "Active" off. The first one is why a sign-in ends after 8 hours, so check it before deploying.
+- Set a budget alert in Google Cloud Billing, and after the deploy install the app on the repositories you want to see.
+
+To let someone else sign in, add their numeric GitHub account id to `BOARDROOM_ALLOWED_IDS`, with commas between ids
+(`gh api user --jq .id` gives yours).
 
 ## Work on it
 

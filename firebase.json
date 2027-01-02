@@ -25,6 +25,13 @@
       ],
       "rewrites": [
         {
+          "source": "/api/token",
+          "function": {
+            "functionId": "boardroomToken",
+            "region": "us-central1"
+          }
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }
@@ -35,7 +42,7 @@
           "headers": [
             {
               "key": "Content-Security-Policy",
-              "value": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+              "value": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
             },
             {
               "key": "Referrer-Policy",
@@ -63,15 +70,30 @@
       ]
     }
   ],
-  "functions": {
-    "source": "cloud/functions",
-    "runtime": "nodejs20",
-    "predeploy": [],
-    "ignore": [
-      "node_modules",
-      ".git",
-      "firebase-debug.log",
-      "firebase-functions-debug.log"
-    ]
-  }
+  "functions": [
+    {
+      "codebase": "default",
+      "source": "cloud/functions",
+      "runtime": "nodejs20",
+      "predeploy": [],
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-functions-debug.log"
+      ]
+    },
+    {
+      "codebase": "boardroom",
+      "source": "boardroom/function",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "test",
+        "firebase-debug.log",
+        "firebase-functions-debug.log"
+      ]
+    }
+  ]
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { DeskAnswer, FilesAnswer, ProjectAnswer, Room, Step, TypeCount } from '../../shared/api.ts';
+import type { Waiting } from '../../shared/read/waiting.ts';
 import type { Act, Result } from './api.ts';
 import { useAway } from './away.ts';
 import { ProjectFiles } from './desk/ProjectFiles.tsx';
@@ -9,11 +10,13 @@ import { Start } from './meeting/Start.tsx';
 import { BoardList } from './office/BoardList.tsx';
 import { ComingUp } from './office/ComingUp.tsx';
 import { FollowUp } from './office/FollowUp.tsx';
+import { Missing } from './office/Missing.tsx';
 import { NextLine, NextStep } from './office/NextStep.tsx';
 import { NotWritten, unwrittenCount } from './office/NotWritten.tsx';
 import { Office, RoomPicture } from './office/Office.tsx';
 import { RoomWall } from './office/RoomWall.tsx';
 import { notes, Things, THINGS, type Thing } from './office/Things.tsx';
+import { WaitingMerge } from './office/WaitingMerge.tsx';
 import { AskClaude, Trust } from './online/AskClaude.tsx';
 import { meetingMessage } from './online/messages.ts';
 import { day, Fold, MainButton, Problem, SideButton, ViewTitle } from './parts.tsx';
@@ -59,10 +62,12 @@ type Props = {
   readFiles: () => Promise<Result<FilesAnswer>>;
   /** Says when it was read, and how it is read again. */
   footer: ReactNode;
+  /** Changes in branches that are not merged. null where they are not looked for, and while they are not read yet. */
+  waiting?: Waiting | null;
 };
 
 /** One project: the office, its rooms and the things in it. */
-export function ProjectView({ answer, desk, problem, act, readFiles, footer }: Props) {
+export function ProjectView({ answer, desk, problem, act, readFiles, footer, waiting = null }: Props) {
   const { project, folder, stamp, kpis, goal, open, inBacklog, byType, steps, tracks, waitingWithoutReason, progress, dates, list, wall } = answer;
   /** The step the owner picked; when it is done or says something else, the first one counts again. */
   const [picked, setPicked] = useState<string | null>(null);
@@ -136,6 +141,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer }: P
         </div>
         <Problem>{problem}</Problem>
         {todo && <NextStep key={keyOf(todo)} where={{ project, folder }} list={list} isNext={todo === step && next === room} steps={steps} step={todo} onStay={() => setPicked(keyOf(todo))} hasGoal={goal !== null} withoutReason={waitingWithoutReason} />}
+        {waiting && <WaitingMerge waiting={waiting} tracks={tracks} room={room} />}
         <RoomWall key={room} room={room} tracks={tracks} wall={wall} progress={progress} where={{ project, folder }} />
       </div>
     );
@@ -175,6 +181,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer }: P
     <div ref={office} tabIndex={-1} className="flex flex-col gap-4 outline-none">
       {header}
       <Problem>{problem}</Problem>
+      {away && <Missing hasGoal={goal !== null} hasList={list !== null} />}
       <div ref={card} tabIndex={-1} aria-label="The next step" role="group" className="outline-none">
         <NextLine
           onStay={() => setPicked(keyOf(step!))}
@@ -183,7 +190,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer }: P
           isQuiet={isQuiet}
           steps={steps}
           at={at}
-          onSkip={() => { setPicked(keyOf(steps[(at + 1) % steps.length]!)); card.current?.focus(); }}
+          onMove={(by) => { setPicked(keyOf(steps[(at + by + steps.length) % steps.length]!)); card.current?.focus(); }}
           withoutReason={waitingWithoutReason}
         />
       </div>
@@ -198,6 +205,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer }: P
         {away && <div className="w-full"><Trust /></div>}
         <Things said={notes(list, dates, desk ? unwrittenCount(desk.meetings) : 0)} onOpen={(at) => go({ at })} without={away ? 'meetings' : undefined} />
       </nav>
+      {waiting && <WaitingMerge waiting={waiting} tracks={tracks} />}
       <section aria-label="All open tracks" className="mt-4">
         <Fold title={`All rooms: ${open} open ${open === 1 ? 'track' : 'tracks'}, ${inBacklog} of them in the backlog`}>
           {byType.length > 0 && <Types byType={byType} />}

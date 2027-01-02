@@ -12,9 +12,9 @@
     "build": "vite build",
     "build:online": "vite build -c vite.online.config.ts",
     "dev:online": "vite -c vite.online.config.ts",
-    "deploy:online": "npm run build:online && firebase deploy --project laneconductor-site --only hosting:app",
+    "deploy:online": "npm run build:online && npm --prefix function ci && firebase deploy --project laneconductor-site --only functions:boardroom,hosting:app",
     "typecheck": "tsc -p tsconfig.server.json && tsc -p tsconfig.web.json && tsc -p tsconfig.test.json",
-    "test": "vitest run",
+    "test": "vitest run && npm test --prefix function",
     "test:e2e": "vite build --logLevel warn && vite build -c vite.online.config.ts --logLevel warn && playwright test"
   },
   "dependencies": {
