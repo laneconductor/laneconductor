@@ -14,7 +14,7 @@ import { demoSource } from './demo.ts';
 import { Dropdown, entry } from './Dropdown.tsx';
 import { Install } from './Install.tsx';
 import { browserKept, memoryKept } from './kept.ts';
-import { addProject, hasHidden, myProjects, removeProject, syncProjects, type Synced } from './mine.ts';
+import { addProject, forgetNobodys, hasHidden, myProjects, removeProject, syncProjects, type Synced } from './mine.ts';
 import { Brand } from '../Brand.tsx';
 import { Masthead } from './Masthead.tsx';
 import { MyProjects } from './MyProjects.tsx';
@@ -315,7 +315,7 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
 }
 
 /** The person's active repositories: what this browser has, and then the account's list once it is in. */
-function useActive(signedIn: Session | null, onEnded: () => void) {
+function useActive(signedIn: Session | null, onEnded: () => void, isListed: boolean) {
   const login = signedIn?.login ?? null;
   const [mine, setMine] = useState(() => myProjects(login));
   /** How the last exchange with the account's list went; none while the first is under way. */
@@ -332,12 +332,14 @@ function useActive(signedIn: Session | null, onEnded: () => void) {
 
   useEffect(() => {
     setMine(myProjects(login));
+    // A page that only has the drop-down makes do with this browser's copy, once there is one: the database can sleep.
+    if (!isListed && myProjects(login).length > 0) return;
     void sync();
     // Another device may have changed the account's list meanwhile.
     const onReturn = () => { if (!document.hidden && Date.now() - askedAt.current > AGAIN_AFTER_MS) void sync(); };
     document.addEventListener('visibilitychange', onReturn);
     return () => document.removeEventListener('visibilitychange', onReturn);
-  }, [login, sync]);
+  }, [login, sync, isListed]);
 
   const add = (name: string) => { setMine(addProject(name, login)); void sync(); };
   const remove = (name: string) => { setMine(removeProject(name, login)); void sync(); };
@@ -391,10 +393,10 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
   const [signedIn, setSignedIn] = useState(session);
   const [hasEnded, setEnded] = useState(hasRunOut);
   const onEnded = useCallback(() => { forget(); setSignedIn(null); setEnded(true); }, []);
-  const active = useActive(signedIn, onEnded);
   const isManaging = query.has('manage');
   // Settled when the page opens: removing the last project there does not send the person elsewhere.
   const [{ repo, isChoosing }] = useState(() => {
+    if (app) forgetNobodys();
     const asked = query.get('repo');
     const login = session()?.login ?? null;
     // Without a repository in the address, the active repositories open when there are any, also ones that wait for a sign-in.
@@ -418,6 +420,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
 
   // These pages list the active repositories themselves.
   const listsThem = !repo && !query.has('terms') && !query.has('demo') && !hasEnded;
+  const active = useActive(signedIn, onEnded, listsThem);
   // A sign-in from a repository's page comes back to it; from any other it lands on the active repositories. The page where
   // one chooses has its own button.
   const isOnRepository = repo && !query.has('terms') && !query.has('demo');

@@ -319,6 +319,9 @@ test('TC-1: signed out, a first visit: the demo, with sign-in and the menu at th
   await expect(page.getByText('See how it works on LaneConductor’s own project')).toBeVisible();
   await expect(top(page).getByRole('button', { name: 'Menu' })).toBeVisible();
   await expect(top(page).getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: path.join(root, 'test-results/first-visit-phone.png') });
 });
 
 test('TC-2: every page has the menu and one sign-in; signing in lands on the active repositories', async ({ page }) => {
@@ -425,6 +428,7 @@ test('signed out there is no list, and what nobody signed in had added joins no 
   await expect(listed(page, 'owner/nobody-added')).toHaveCount(0);
   expect(lists.get(7)).toEqual(['owner/there']);
   expect((await kept(page)).local[0]![1]).toContain('owner/theirs');
+  expect((await kept(page)).local[0]![1]).not.toContain('owner/nobody-added');
   expect(problems).toEqual([]);
 });
 
@@ -443,6 +447,12 @@ test('signed in, the first page has the active ones only; a drop-down goes betwe
   await listed(page, 'owner/repo').click();
   await expect(page.getByText('Read from owner/repo')).toBeVisible();
   await expect(switcher).toContainText('owner/repo');
+  // The drop-down is filled from this browser's copy: the account's list is not asked for again.
+  let reads = 0;
+  page.on('request', (r) => { if (r.url().endsWith('/api/projects')) reads += 1; });
+  await page.reload();
+  await expect(page.getByText('Read from owner/repo')).toBeVisible();
+  expect(reads).toBe(0);
   await switcher.click();
   await expect(top(page).getByRole('link', { name: 'owner/repo' })).toHaveAttribute('aria-current', 'page');
 
@@ -530,4 +540,9 @@ test('long names fit a phone', async ({ page }) => {
   await page.goto(`${address}/?manage`);
   await expect(names(page)).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  // On such a repository's page the drop-down keeps to the screen too.
+  await page.goto(`${address}/?repo=an-organisation-with-a-long-name/${'a-very-long-repository-name-'.repeat(3)}x`);
+  await expect(top(page).getByRole('button', { name: /^Active repository:/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.screenshot({ path: path.join(root, 'test-results/long-name-phone.png') });
 });

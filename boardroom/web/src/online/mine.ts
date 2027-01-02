@@ -45,6 +45,12 @@ export const myProjects = (login: string | null): string[] => oneOfEach(all().fi
 /** Whether some that were added signed in wait for a sign-in. Their names are not given. */
 export const hasHidden = (login: string | null) => login === null && all().some((k) => k.of !== undefined && !k.gone);
 
+/** Where one can sign in, what nobody added belongs to no account, and nothing would show it: it is forgotten. */
+export function forgetNobodys() {
+  const list = all();
+  if (list.some((k) => k.of === undefined)) keep(list.filter((k) => k.of !== undefined));
+}
+
 export function addProject(name: string, login: string | null): string[] {
   const list = all().filter((k) => !(k.gone && k.of === login && isSame(name)(k)));
   keep(list.some((k) => shownTo(login)(k) && isSame(name)(k)) ? list : [...list, login === null ? { name } : { name, of: login }]);
