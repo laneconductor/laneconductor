@@ -37,7 +37,7 @@ A film of about 45 seconds, made from real recordings of the running app on its 
 | 5-11 s | The "Do this next" card | It shows what needs you now. |
 | 11-19 s | Into the Marketing room | Every room holds its own work. |
 | 19-28 s | The button and the message it copies | One button writes the request for Claude. |
-| 28-39 s | A real meeting: head of marketing and CEO adviser | Two roles, two views. You decide. Claude does the work. |
+| 28-39 s | A real meeting: head of marketing and CEO adviser | Each role sees something else. You decide. Claude does the work. |
 | 39-45 s | Logo and address | Try the demo: app.laneconductor.com |
 
 ## Acceptance Criteria
