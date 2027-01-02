@@ -17,6 +17,22 @@ Claude.
   it works only once, so two devices would knock each other out. After 8 hours the person signs in again.
 - **Waiting changes are found from branches**, which needs no more permissions than Contents read.
 
+## Decisions (2027-01-02)
+
+- **Signed-in files come from GitHub's GraphQL API, by hash, in batches.** The file server used for public repositories
+  refuses a request that carries a token from a web page (preflight answered 403, observed 2027-01-02). That GraphQL
+  gives a user token the text of a private file is still to be checked with a real sign-in.
+- **Nothing read while signed in is written to the disk.** It is kept in the page's memory only, and the chosen
+  repository in the tab. A reload downloads it again, a few requests. This replaces removing a cache at sign-out.
+- **The function stays.** GitHub's sign-in addresses refuse requests from web pages (preflight answered 404 for both the
+  device flow and the token exchange, observed 2027-01-02).
+- **Who checks what.** The page compares `state`. The function checks method, path, origin, size and shape before it
+  calls GitHub. GitHub checks the PKCE verifier. The function stores nothing, so it cannot check `state` itself.
+- **The list of who may sign in holds GitHub's numeric account ids**, not names, which can change and be taken over. It
+  is set at deploy and is not in the repository.
+- **A waiting change** is a file under `conductor/` that differs between a branch and the default branch as both are
+  now, so a change merged by squash is not listed.
+
 ## Requirements
 
 - REQ-1: "Sign in with GitHub" and "Sign out". After signing in, the person chooses among the repositories the app was
@@ -24,8 +40,8 @@ Claude.
 - REQ-2: One function at the exact path `/api/token` exchanges the code, with `state` and PKCE. It returns the access
   token only and logs neither code nor token. The client secret is in Secret Manager, never in the repository.
 - REQ-3: Only listed GitHub accounts may sign in (at first the owner's). The function checks this and revokes the token
-  of anyone else.
-- REQ-4: Private files are read in batches from the browser. Sign-out removes the token and every cached file.
+  of anyone else; if revoking fails, it still refuses.
+- REQ-4: Private files are read in batches from the browser. Sign-out removes the token and everything read with it.
 - REQ-5: A room, and the front page, show changes waiting to be merged: branches whose `conductor/` files differ from
   the default branch, with a link to GitHub's compare page. At most 20 branches are checked, and the page says when
   there are more.
@@ -33,7 +49,7 @@ Claude.
   none kept warm. Visiting or crawling the site wakes no function. (The old cloud API was switched off because
   automated traffic ran up costs.)
 - REQ-7: The content security policy lets the page talk only to itself, `api.github.com` and
-  `raw.githubusercontent.com`.
+  `raw.githubusercontent.com`. The token is sent to `api.github.com` only.
 - REQ-8: Its own functions codebase and a deploy scoped to this site and function. It deploys neither the old cloud API
   nor the other sites. The owner approves every deploy.
 
