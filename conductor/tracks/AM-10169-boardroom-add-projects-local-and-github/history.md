@@ -6,3 +6,4 @@
 - 2027-01-02 13:39Z 🚀 My projects merged and deployed to app.laneconductor.com on the owner's word (review and quality gate lanes skipped).
 - 2027-01-02 14:37Z ℹ️ Owner: "Let's finish the basic flow before we are doing the movie" (sign in with GitHub, add your project, see your projects and pick the one to use). The movie, track 10179, waits for this.
 - 2027-01-02 15:12Z ✅ Basic flow, install, newer-version notice, logs and saved list built on branch boardroom-basics (ddebdebd..af5683a7). Typecheck, unit, emulator and browser tests passed. Not merged, pushed or deployed.
+- 2027-01-02 15:43Z ✅ Merged to main and deployed to app.laneconductor.com on the owner's yes, with My projects in Postgres (49252036). Live: page matches the build, made-up token refused (401), one log line per call. No signed-in read or write yet.
