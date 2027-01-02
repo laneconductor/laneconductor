@@ -45,12 +45,12 @@ every project and goes stale).
   load. Refresh is on a button and on returning to the page, never on a timer.
 - REQ-3: The page says what it cannot show: only what is pushed to the default branch, no meetings of its own, no
   settings from the computer (goal, room choices), and the boardroom list only when the repository commits it.
-- REQ-4: Buttons for a room meeting, the next step and a move open `https://claude.ai/code/new?repo=..&q=..`, with the
-  same message available to copy. The message follows the decision above, stays under 2,000 characters, and works
+- REQ-4: Buttons for a room meeting, the next step and a move copy their message to the clipboard; they open nothing
+  (decision of 2027-01-02, below). The message follows the decision above, stays under 2,000 characters, and works
   without the LaneConductor plugin (it names the files to read and says to ask before writing).
-- REQ-5: Beside the buttons: Claude will read this repository's files, so open it only for a repository you trust.
-- REQ-6: A public demo shows this project's own repository, also as the first page. Its buttons show the message and
-  open nothing, and it is not remembered.
+- REQ-5: Beside the buttons: Claude will read this repository's files, so do this only for a repository you trust.
+- REQ-6: A public demo shows this project's own repository, also as the first page. Its buttons copy their message
+  like any other, open nothing, and it is not remembered.
 - REQ-7: A repository without `conductor/tracks`, not found, or over the request limit gives a plain message.
 - REQ-8: The local app behaves as before; its unit and browser tests stay green.
 - REQ-9: A repository without `conductor` shows how to install LaneConductor and set it up in Claude Code on the
@@ -63,6 +63,12 @@ every project and goes stale).
 
 Sign-in, private repositories, the list of changes waiting to be merged (AM-10177). Writing to a repository from the app.
 The local app's desk: meetings, decisions to approve, the owner's profile, adding and removing projects.
+
+## Decisions (2027-01-02, owner)
+
+- **The buttons copy; they no longer open Claude** (replaces the link of 2027-01-01). A Claude opened from a link has
+  none of the owner's plugins, and the message spread over the page looked like something to copy by hand. The owner
+  pastes in a Claude session of their own, where the repository is open.
 
 ## The Claude link: what a test showed (2027-01-02, run by the owner on this repository)
 
@@ -88,5 +94,5 @@ Building does not wait for these: the message works without the plugin (REQ-4).
 
 - [ ] On a phone, `app.laneconductor.com` shows this project's office, its rooms and a board, and the way to one's own
 - [ ] Typing a public repository shows its tracks in the same rooms and lanes as the local app
-- [ ] A room's button opens Claude with the repository chosen and the message ready to send
+- [ ] A room's button puts its message in the clipboard, ready to paste in Claude
 - [ ] The local app is unchanged

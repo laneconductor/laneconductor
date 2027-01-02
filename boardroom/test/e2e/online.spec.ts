@@ -265,7 +265,7 @@ test('an empty whiteboard says how to set it up, and gives Claude the request', 
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByRole('navigation', { name: 'In the office' }).getByRole('button', { name: /^Whiteboard/ }).click();
-  await expect(page.getByText('Merge Claude’s branch on GitHub.')).toBeVisible();
+  await expect(page.getByText('Get the change to GitHub: push it, or merge the branch Claude made.')).toBeVisible();
   await onlyWebControls(page, 'the empty whiteboard');
   expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Set up the whiteboard' }))).toMatch(/^Set up/);
   expect(problems).toEqual([]);
