@@ -13,7 +13,7 @@ export function ReadPlan({ id, number, title }: { id: string; number: number; ti
   const dialog = useRef<HTMLDialogElement>(null);
   const [files, setFiles] = useState<ProjectFile[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [picked, setPicked] = useState('plan.md');
+  const [picked, setPicked] = useState('index.md');
   // Nothing of it is on the page while it is closed, so its title is not found beside the card's.
   const [isOpen, setOpen] = useState(false);
   if (!read) return null;

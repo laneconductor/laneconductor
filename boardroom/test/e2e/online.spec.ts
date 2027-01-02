@@ -94,7 +94,7 @@ test('the page for choosing: how to start, a repository, the limits and the demo
   await page.goto(`${address}/?choose`);
   await expect(page.getByRole('heading', { name: 'New to LaneConductor? Start here' })).toBeVisible();
   await expect(page.getByText('claude plugin install laneconductor@laneconductor', { exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Your LaneConductor tracks as an office' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Run your business like a game' })).toBeVisible();
   await expect(page.getByText('only what is in the default branch')).toBeVisible();
   await page.getByLabel('A public GitHub repository').fill('not a repository');
   await page.getByRole('button', { name: 'Show it' }).click();
@@ -127,7 +127,7 @@ test('a first visit shows LaneConductor’s own project: read from GitHub, its b
   expect(asked.filter((url) => !url.includes('/laneconductor/laneconductor'))).toEqual([]);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
   await page.getByRole('link', { name: 'Try it with your project' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Your LaneConductor tracks as an office' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Run your business like a game' })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -414,7 +414,7 @@ test('TC-7: a newer build is live: a notice, whose button loads the page again',
   newerBuild = null;
   await page.getByRole('button', { name: 'Reload' }).click();
   await expect.poll(() => page.evaluate(() => (window as { old?: boolean }).old ?? false).catch(() => true)).toBe(false);
-  await expect(page.getByRole('heading', { name: 'Your LaneConductor tracks as an office' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Run your business like a game' })).toBeVisible();
   await expect(notice).toHaveCount(0);
   expect(problems).toEqual([]);
 });

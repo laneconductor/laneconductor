@@ -27,7 +27,7 @@ export const readFiles = (read: Read): Promise<ProjectFile[]> =>
   Promise.all(FILES.map(async ([name, title]) => ({ name, title, text: await read('conductor', name) })));
 
 /** A track's own files, in the order they are read. */
-const OF_A_TRACK: [name: string, title: string][] = [['plan.md', 'Plan'], ['spec.md', 'Spec'], ['test.md', 'Tests'], ['index.md', 'About']];
+const OF_A_TRACK: [name: string, title: string][] = [['index.md', 'About'], ['plan.md', 'Plan'], ['spec.md', 'Spec'], ['test.md', 'Tests']];
 
 /** `folder` is the track's folder under conductor/tracks; the caller has checked that it is a plain name. */
 export const readTrackFiles = (read: Read, folder: string): Promise<ProjectFile[]> =>

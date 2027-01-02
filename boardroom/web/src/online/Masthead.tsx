@@ -8,8 +8,8 @@ export function Masthead({ children, withOffice = false }: { children?: ReactNod
   return (
     <header className={withOffice ? 'grid items-center gap-8 border-b-4 border-night pb-8 lg:grid-cols-[1fr_1.2fr] dark:border-lampEdge' : 'border-b-4 border-night pb-6 dark:border-lampEdge'}>
       <div>
-        <Name className={`font-extrabold tracking-tight ${withOffice ? 'text-3xl sm:text-4xl' : 'text-2xl'}`}>Your LaneConductor tracks as an office</Name>
-        <p className="mt-3 max-w-prose text-lg">What needs you, room by room. The talking happens in Claude.</p>
+        <Name className={`font-extrabold tracking-tight ${withOffice ? 'text-3xl sm:text-4xl' : 'text-2xl'}`}>Run your business like a game</Name>
+        <p className="mt-3 max-w-prose text-lg">For one person or a small team. Your LaneConductor tracks become an office that shows what needs you, room by room, and a board meeting brings opinions you did not think of. The talking happens in Claude.</p>
         {children}
       </div>
       {withOffice && (

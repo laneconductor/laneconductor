@@ -234,7 +234,7 @@ test('TC-3: a link with a code that this tab did not ask for does not reach the 
 test('there is no sign-in button at an address GitHub would not send people back to', async ({ page }) => {
   otherOrigin = 'https://app.laneconductor.com';
   await page.goto(`${address}/?choose`);
-  await expect(page.getByRole('heading', { name: 'Your LaneConductor tracks as an office' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Run your business like a game' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toHaveCount(0);
 });
 

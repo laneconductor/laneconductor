@@ -1,7 +1,7 @@
 {
   "name": "LC Boardroom",
   "short_name": "Boardroom",
-  "description": "Your LaneConductor tracks as an office.",
+  "description": "Run your business like a game: your LaneConductor tracks as an office.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
