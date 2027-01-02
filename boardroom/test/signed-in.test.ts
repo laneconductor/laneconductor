@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readTrackFiles } from '../shared/read/docs.ts';
 import { githubSource } from '../shared/read/github.ts';
 import { summarize } from '../shared/read/summary.ts';
 import { readProject } from '../server/projects/local.ts';
@@ -54,6 +55,15 @@ describe('a private repository, signed in', () => {
     await summarize({ name: 'Sample' }, source);
     await source.waiting!();
     expect(github.sent.every(([url, authorization]) => url.startsWith('https://api.github.com/') && authorization === `Bearer ${TOKEN}`)).toBe(true);
+  });
+
+  it('reads a track’s own files, through the API only', async () => {
+    const dir = await project('plan', Object.fromEntries([index(3, 'Read'), ['conductor/tracks/XX-3-t/plan.md', '## Phase 1\n']]));
+    const { github, source } = await open(dir);
+    const files = await readTrackFiles(source.read, 'XX-3-t');
+    expect(files.map((f) => [f.name, f.text === null])).toEqual([['plan.md', false], ['spec.md', true], ['test.md', true], ['index.md', false]]);
+    expect(files[0]!.text).toContain('## Phase 1');
+    expect(github.raw).toEqual([]);
   });
 
   it('asks for a file on its own when a batch does not give its text', async () => {
