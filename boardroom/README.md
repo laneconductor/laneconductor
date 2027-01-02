@@ -90,6 +90,9 @@ A public repository needs no sign-in. For a private one you sign in with GitHub,
 and only the repositories you install it on. The sign-in stays in the browser tab and ends after 8 hours; what is read
 with it is not written to your disk. Signed in, the page also shows the branches whose tracks wait to be merged.
 
+What a visitor agrees to is at `/?terms` ([web/src/online/Terms.tsx](web/src/online/Terms.tsx)). It says what the code does,
+so change both together.
+
 `npm run dev:online` runs that page here (without sign-in), `npm run build:online` builds it into `dist-online/`, and
 `npm run deploy:online` puts it online. Its hosting, with the rules for what the page may load and talk to, is the `app`
 target of [../firebase.json](../firebase.json).

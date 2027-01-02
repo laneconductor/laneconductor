@@ -11,6 +11,9 @@ import { ReadPlan } from './ReadPlan.tsx';
 import { ToClaude } from './ToClaude.tsx';
 import { Copy, Fold, MainButton, runsTooLong, SideButton } from '../parts.tsx';
 
+/** Where an owner action breaks into its parts: at "; ", and not inside brackets. */
+const PARTS = /; (?![^()]*\))/;
+
 const soonBy = (s: Step) => isSoon(s, today()) ? s.due : null;
 const sameRank = (a: Step, b: Step) => soonBy(a) === soonBy(b) && a.servesGoal === b.servesGoal && a.blocked === b.blocked && a.behind === b.behind;
 const others = (n: number, one: string, many: string) => `${n} other ${n === 1 ? `track ${one}` : `tracks ${many}`}`;
@@ -83,7 +86,7 @@ export function NextLine({ list, isQuiet, steps, at, onGo, onStay, onMove, witho
       <div className="min-w-0 grow basis-80 break-words">
         <h2 className="text-2xl font-extrabold">Do this next, in {room ?? 'Strategy'}</h2>
         {due && <p className="mt-1 font-bold">By {dayName(due)}, {inWords(daysUntil(due, today()))}</p>}
-        <p className="mt-1 line-clamp-2 text-lg" dir="auto">{todo.split('; ')[0]}</p>
+        <p className="mt-1 line-clamp-2 text-lg" dir="auto">{todo.split(PARTS)[0]}</p>
         {runningSince && <p className="mt-1 font-semibold">{runsTooLong(runningSince)}</p>}
       </div>
       <div className="flex flex-wrap gap-3">
@@ -111,7 +114,7 @@ export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, wi
   const silent = silentOf(withoutReason);
   const { room, todo, howTo, texts, due, number, forClaude, listed, runningSince } = step;
   const isQuestion = todo.trimEnd().endsWith('?');
-  const [first, ...rest] = todo.split('; ');
+  const [first, ...rest] = todo.split(PARTS);
   const ready = texts.filter((t) => t.text !== null).length;
   return (
     <section ref={card} tabIndex={-1} aria-label={isNext ? 'Next step' : `To do in ${room ?? 'Strategy'}`} className="rounded-2xl bg-card p-6 outline-none sm:px-8">

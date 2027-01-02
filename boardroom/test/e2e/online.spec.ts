@@ -293,6 +293,21 @@ test('what the repository does not have yet is named, each with its request for 
   expect(problems).toEqual([]);
 });
 
+test('the terms are linked from every page, and open', async ({ page }) => {
+  await github(page);
+  for (const at of ['/', '/?choose', '/?demo=bakery', '/?repo=owner/repo']) {
+    await page.goto(`${address}${at}`);
+    await expect(page.getByRole('link', { name: 'Terms and privacy' })).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'Terms and privacy' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms and privacy' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your data' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to LC Boardroom' }).click();
+  await expect(page.getByRole('link', { name: 'Terms and privacy' })).toBeVisible();
+  expect(asked.filter((url) => !/^https:\/\/(api\.github\.com|raw\.githubusercontent\.com)\//.test(url))).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
 test('a track’s plan is read from GitHub, as text only', async ({ page }) => {
   await track(9, 'Read me', ['**Lane**: implement', '**Lane Status**: waiting', '**Waiting for reply**: yes', '**Owner Action**: Read the plan']);
   await fs.writeFile(path.join(tmp, 'conductor/tracks/XX-9-added/plan.md'), `## Phase 1\n\n- [ ] ${HOSTILE}\n`);
