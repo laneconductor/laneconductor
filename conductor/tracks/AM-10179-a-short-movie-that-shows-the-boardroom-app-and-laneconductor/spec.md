@@ -44,4 +44,4 @@ A film of about 45 seconds, made from real recordings of the running app on its 
 
 - [ ] Somebody who watches with the sound off can say what the app does and where the talking happens.
 - [ ] The film meets REQ-1 and shows only what REQ-3 and REQ-4 allow.
-- [ ] The owner has watched it and approved it.
+- [x] The owner has watched it and approved it.

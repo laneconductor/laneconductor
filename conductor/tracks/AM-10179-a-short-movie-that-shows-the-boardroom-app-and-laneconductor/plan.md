@@ -26,7 +26,7 @@
 **Problem**: Only the owner decides what goes out.
 **Solution**: The owner watches, changes, posts.
 
-- [ ] The owner watches the film and approves it
-- [ ] On the landing page and the app's front page, deployed only on the owner's yes
+- [x] The owner watches the film and approves it
+- [x] On the landing page and the app's front page, deployed only on the owner's yes
 
 **Impact**: The film is out and measured.
