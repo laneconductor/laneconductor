@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Problem, SideButton, SideLink } from '../parts.tsx';
+import { Fold, Problem, QuietButton, SideButton, SideLink } from '../parts.tsx';
 import type { App, Session } from './signin.ts';
 
 type Listed = { name: string; isPrivate: boolean; pushedAt: string };
@@ -27,9 +27,13 @@ async function repositories(session: Session): Promise<Listed[]> {
     .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt));
 }
 
-export function Repositories({ app, session, onOpen, onEnded }: { app: App; session: Session; onOpen: (name: string) => void; onEnded: () => void }) {
+type Props = { app: App; session: Session; /** Already in My projects, and not listed again. */ mine: string[]; onOpen: (name: string) => void; onAdd: (name: string) => void; onEnded: () => void };
+
+export function Repositories({ app, session, mine, onOpen, onAdd, onEnded }: Props) {
   const [list, setList] = useState<Listed[] | null>(null);
   const [isWrong, setWrong] = useState(false);
+  // Once some are chosen, the rest are looked up, not read through every time. Adding one does not close the list.
+  const [startsOpen] = useState(() => mine.length === 0);
   useEffect(() => {
     repositories(session).then(setList, (error: unknown) => {
       if (error instanceof Error && error.message === 'status 401') onEnded();
@@ -37,16 +41,27 @@ export function Repositories({ app, session, onOpen, onEnded }: { app: App; sess
     });
   }, [session, onEnded]);
   const install = app.slug && <SideLink href={`https://github.com/apps/${encodeURIComponent(app.slug)}/installations/new`}>Add or remove repositories on GitHub</SideLink>;
-  return (
-    <section aria-label="Your repositories" className="flex flex-col items-start gap-3">
-      <h2 className="text-2xl font-extrabold">Your repositories</h2>
+  const chosen = new Set(mine.map((name) => name.toLowerCase()));
+  const others = list?.filter((r) => !chosen.has(r.name.toLowerCase()));
+  const found = (
+    <div className="flex flex-col items-start gap-3">
       {isWrong && <Problem>GitHub did not give the list. Reload the page to try again.</Problem>}
       {!list && !isWrong && <p role="status">Asking GitHub…</p>}
       {list?.length === 0 && <p className="max-w-prose">The Boardroom sees none yet. Install its GitHub app on the repositories you want to see here.</p>}
-      <ul className="flex flex-wrap gap-3">
-        {list?.map((r) => <li key={r.name}><SideButton onClick={() => onOpen(r.name)}>{r.name}{r.isPrivate ? ' (private)' : ''}</SideButton></li>)}
+      <ul className="flex flex-wrap gap-x-6 gap-y-3">
+        {others?.map((r) => (
+          <li key={r.name} className="flex items-center gap-2">
+            <SideButton onClick={() => onOpen(r.name)}>{r.name}{r.isPrivate ? ' (private)' : ''}</SideButton>
+            <QuietButton onClick={() => onAdd(r.name)} aria-label={`Add ${r.name} to my projects`}>Add</QuietButton>
+          </li>
+        ))}
       </ul>
       {install}
+    </div>
+  );
+  return (
+    <section aria-label="Your repositories" className="flex flex-col items-start gap-3">
+      <Fold title={mine.length > 0 ? 'Your other repositories on GitHub' : 'Your repositories on GitHub'} open={startsOpen}><div className="mt-3">{found}</div></Fold>
     </section>
   );
 }
