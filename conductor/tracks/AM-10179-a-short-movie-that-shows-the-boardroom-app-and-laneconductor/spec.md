@@ -29,6 +29,17 @@ A film of about 45 seconds, made from real recordings of the running app on its 
 
 - Sound. Default: none. Music only if the owner gives a track they may use.
 
+## The film
+
+| Time | On screen | Caption |
+|------|-----------|---------|
+| 0-5 s | The office | Run your business like a game. |
+| 5-11 s | The "Do this next" card | It shows what needs you now. |
+| 11-19 s | Into the Marketing room | Every room holds its own work. |
+| 19-28 s | The button and the message it copies | One button writes the request for Claude. |
+| 28-39 s | A real meeting: head of marketing and CEO adviser | Two roles, two views. You decide. Claude does the work. |
+| 39-45 s | Logo and address | Try the demo: app.laneconductor.com |
+
 ## Acceptance Criteria
 
 - [ ] Somebody who watches with the sound off can say what the app does and where the talking happens.

@@ -5,8 +5,8 @@
 **Problem**: There are no recordings.
 **Solution**: Record the running app and one real Claude run.
 
-- [ ] A script in `video/` that records the bakery demo along the storyboard at 1920x1080, drawn on the graphics card (REQ-1, REQ-4)
-- [ ] One real Claude Code run on the bakery's files in a temporary folder; keep its text as it came (REQ-3)
+- [x] A script in `video/` that records the bakery demo along the storyboard at 1920x1080, drawn on the graphics card (REQ-1, REQ-4)
+- [x] One real Claude Code run on the bakery's files in a temporary folder; keep its text as it came (REQ-3)
 
 **Impact**: Every shot of the storyboard exists as a file.
 
@@ -15,9 +15,9 @@
 **Problem**: Shots are not a film.
 **Solution**: Captions, an end card and ffmpeg.
 
-- [ ] Captions and the end card, drawn in the browser from the storyboard's words (REQ-2, REQ-5)
-- [ ] A cutting script that writes one MP4 (REQ-1)
-- [ ] Check the file and read a contact sheet of it frame by frame (test.md)
+- [x] Captions and the end card, drawn in the browser from the storyboard's words (REQ-2, REQ-5)
+- [x] A cutting script that writes one MP4 (REQ-1)
+- [x] Check the file and read a contact sheet of it frame by frame (test.md)
 
 **Impact**: A film the owner can watch.
 
