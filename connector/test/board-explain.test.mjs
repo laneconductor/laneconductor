@@ -177,7 +177,7 @@ test('TC-26: a generated explain.md with model ids, a Path and recommendations i
   ids['d-tabs'].children.find((b) => b._text === 'Agent run').onclick();
   await flush();
   const headings = all(ids['d-body'], (x) => /^h[1-6]$/.test(x.tag)).map((h) => h.textContent);
-  assert.deepEqual(headings.slice(0, 3), ['Agent run: AM-801-t801', 'Insight', 'Recommendations']);
+  assert.deepEqual(headings.slice(0, 4), ['Agent run: AM-801-t801', 'Short plan', 'Insight', 'Recommendations']);
   assert.ok(ids['d-body'].textContent.includes('Suggested setup for the next run'));
   ids['d-close'].onclick();
 });
