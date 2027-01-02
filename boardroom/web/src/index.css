@@ -27,3 +27,6 @@
 @keyframes next-arrow { to { transform: translateY(-14px); } }
 @keyframes nod { to { transform: translateY(-3px); } }
 @keyframes bubble { to { transform: translateY(-.35cqw); } }
+
+/* The meeting fills the window, so nothing goes above it. */
+main:has([data-meeting]) > [data-brand] { display: none; }
