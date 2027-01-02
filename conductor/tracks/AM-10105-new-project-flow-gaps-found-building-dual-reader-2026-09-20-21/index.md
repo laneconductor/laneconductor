@@ -1,9 +1,9 @@
 # Track AM-10105: New-project flow gaps found building Dual Reader (2026-09-20/21)
 
-**Lane**: plan
+**Lane**: backlog
 **Lane Status**: queue
 **Progress**: 100%
-**Phase**: Planned — 8 phases scoped
+**Phase**: Put in the backlog 2027-01-02; see the end of spec.md
 **Type**: dev
 **Merge Mode**: direct
 **Auto Run**: yes

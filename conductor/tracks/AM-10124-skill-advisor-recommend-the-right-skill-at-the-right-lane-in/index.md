@@ -1,15 +1,14 @@
 # Track AM-10124: Skill advisor: recommend the right skill at the right lane, install it with consent
 
-**Lane**: quality-gate
-**Lane Status**: waiting
-**Progress**: 85%
-**Phase**: Built and released in plugins 1.8.0: a catalog of 12 vetted entries with a checker, the lookup fix, /laneconductor:suggest-skills, offers in the lane guides, next and setup, the work-without-a-track…
+**Lane**: done
+**Lane Status**: success
+**Progress**: 100%
+**Phase**: Closed 2027-01-02; what was left out is at the end of spec.md
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
 **Auto Run**: no
 **Author**: AM
-**Depends On**: 10123
 **Problem**: Idea (human, 2026-11-18): today Claude is missing something. When a person hits a problem, they have to know which skill to load; Claude sees only the descriptions of skills that are already installed and cannot recommend one that is not. LaneConductor knows the lanes, so it can recommend a skill at the right moment, and with the person's yes install it. LaneConductor is an orchestrator that knows skills; it never wraps or replaces them.
 
 Principles: second opinion, not controller (a recommendation with a reason, never an order); nothing is installed without an explicit yes each time, showing the exact commands first; no silent edits to settings or permissions; the person's own plugin marketplaces and public sources only, never a private name in the shipped catalog; every recommendation says why and where the skill comes from.
@@ -25,4 +24,3 @@ Parts to design in the plan lane:
 
 Depends on track 10123 (the lane-to-skill map). Not before it. Open questions: catalog format; where the per-project declined list lives (never in git without the person's yes); whether installs should be offered through the platform's own suggest-install card where the client has one.
 **Summary**: Idea (human, 2026-11-18): today Claude is missing something. When a person hits a problem, they have to know which skill to load; Claude sees only the descriptions of skills that are already installed
-**Waiting Reason**: Automated checks pass; a person must run the real-use cases (plan Phase 6 tasks 1 and 3, TC-15 to TC-17: install/decline in a real session, setup starter set, UI quality-gate browser tool), then move the track on

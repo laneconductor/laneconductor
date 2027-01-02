@@ -47,3 +47,9 @@ Notes from the design talk (owner's go, 2026-12-30).
 - The web app writes the resulting tracks to GitHub, ideally as a proposal somebody approves. The work itself runs on a
   developer's computer, which pulls the tracks. The web app never touches code.
 - It needs sign-in, control over who sees which project, and probably paid API access for Claude.
+
+## Closed 2027-01-02: left out
+
+- REQ-8, Claude proposing who joins a meeting: still the owner's open choice.
+- Online there is no meeting in the app; the button copies a short request.
+- The Speak button was never tried with a real microphone; the last fixes were not reviewed again.

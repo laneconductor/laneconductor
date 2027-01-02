@@ -153,3 +153,7 @@ goal and nearly all have type `dev`, so the room itself had to be chosen by hand
   projects together? It would need the project list from AM-10169.
 - Agreements and what partners say are private. Decide what this room may read before it is planned.
 - What "leave a note" does: kept for the next meeting, or written into the project now.
+
+## Put in the backlog 2027-01-02
+
+- The room boards and new track types are released. No room shows dated numbers, which is the title of this track; REQ-4 (people), REQ-5 (partnerships) and REQ-21 are not built.

@@ -22,3 +22,4 @@
 - 2026-12-31 09:17Z ⚠️ REVIEW FAILED at 2719d14: four blocking defects, all in the new to-do card (wrong text offered to send, a very long line froze the server, an old request stayed, "Not this one" got stuck).
 - 2026-12-31 09:17Z ✅ All findings fixed, with tests (cd0f34c). The fixes have not been reviewed again.
 - 2027-01-01 18:23Z ✅ Owner's wish: the address stays the same between starts (23dc77c), see D6. 182 unit and 26 browser tests pass. Not reviewed, not pushed.
+- 2027-01-02 20:06Z ✅ Closed on the owner's yes, after a check against main by reading the code; no further review or quality-gate run. What was left out is in spec.md.

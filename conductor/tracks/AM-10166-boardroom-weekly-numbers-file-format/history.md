@@ -7,3 +7,4 @@
 - 2026-12-30 23:09Z ✅ Score board made a game, on the owner's wish: 0 of the target instead of "not known", bars, stars, next star. A meeting still hears "not known". 122 unit and 17 browser tests pass.
 - 2026-12-30 23:13Z ✅ The score board also reads kpis.md files with a heading for each metric instead of a table. 123 unit and 17 browser tests pass.
 - 2026-12-31 00:10Z ✅ Numbers moved to kpis.md, written by Claude from a copied text; tried with real Claude on a table and on headings.
+- 2027-01-02 20:06Z ℹ️ Moved to the backlog on the owner's yes, to finish or drop what is started.

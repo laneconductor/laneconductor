@@ -1,9 +1,9 @@
 # Track AM-10165: Boardroom: Walking skeleton
 
-**Lane**: review
-**Lane Status**: queue
+**Lane**: done
+**Lane Status**: success
 **Progress**: 100%
-**Phase**: Review findings fixed; to be reviewed again
+**Phase**: Closed 2027-01-02; what was left out is at the end of spec.md
 **Type**: dev
 **Track Kind**: feature
 **Merge Mode**: direct

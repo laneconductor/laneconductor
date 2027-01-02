@@ -387,3 +387,7 @@ revision list and the on-disk migration filenames, returns
 `{ pending: [...], applied: [...], behind: n }`. No I/O in the module; the DB
 query and directory read are injected, matching the testing style of every
 other service in `conductor/services/`.
+
+## Put in the backlog 2027-01-02
+
+- Planned, never built.

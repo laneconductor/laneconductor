@@ -147,3 +147,9 @@ All by the owner, 2027-01-01.
 ## Out of scope
 - Writing the file from the page: a change is copied for Claude, as everything else.
 - Lists for the single rooms: their decisions go into tracks as before.
+
+## Closed 2027-01-02: left out
+
+- The local app still copies long texts instead of `boardroom init` and `write`.
+- "Change the list" (REQ-11) is not offered online.
+- Closed without a review.

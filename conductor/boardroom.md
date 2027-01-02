@@ -2,9 +2,7 @@
 Agreed on 2027-01-02.
 
 ## Now
-1. Finish the short film and show it on the site and the app | KPI: none | By: none | Track: 10179
-2. Sign in on your phone and install the app | KPI: none | By: none | Track: 10169
-3. Review the finished Boardroom tracks and close them | KPI: none | By: none | Track: none
+1. Sign in on your phone and install the app | KPI: none | By: none | Track: 10169
 
 ## Not now
 - Announce the public demo in one post | Track: 10149

@@ -1,9 +1,9 @@
 # Track AM-10158: Claude in-app skill: run LaneConductor's plan-first process inside a Claude app Project
 
-**Lane**: review
+**Lane**: backlog
 **Lane Status**: queue
 **Progress**: 70%
-**Phase**: Phases 2-6 built on branch track-AM-10158; Phase 1 spike ZIP ready for the owner
+**Phase**: Put in the backlog 2027-01-02; see the end of spec.md
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct

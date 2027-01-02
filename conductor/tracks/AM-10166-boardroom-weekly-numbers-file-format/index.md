@@ -1,9 +1,9 @@
 # Track AM-10166: Boardroom: Agree the format of the weekly numbers file
 
-**Lane**: implement
+**Lane**: backlog
 **Lane Status**: queue
 **Progress**: 55%
-**Phase**: Score built
+**Phase**: Put in the backlog 2027-01-02; see the end of spec.md
 **Type**: dev
 **Merge Mode**: direct
 **Auto Run**: no

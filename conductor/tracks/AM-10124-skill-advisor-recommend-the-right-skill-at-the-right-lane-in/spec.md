@@ -78,3 +78,8 @@ None is verified: no catalog beyond the add-on entries, no `ops/skills.md`, no `
 - Wrapping or replacing a skill.
 - Installing anything without an explicit yes each time, and silent edits to settings or permissions.
 - Private marketplace or project names in the shipped catalog.
+
+## Closed 2027-01-02: left out
+
+- Real-use tries (Phase 6 tasks 1 and 3, TC-15 to TC-17): dropped by the owner.
+- `setup` offers no starter set (only `new-project` does); the base plugin shows no install commands.

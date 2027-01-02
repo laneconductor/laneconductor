@@ -1,9 +1,9 @@
 # Track AM-10173: Boardroom: Dates and unwritten decisions on the office page
 
-**Lane**: review
-**Lane Status**: queue
+**Lane**: done
+**Lane Status**: success
 **Progress**: 100%
-**Phase**: Built; to be reviewed
+**Phase**: Closed 2027-01-02; what was left out is at the end of spec.md
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct

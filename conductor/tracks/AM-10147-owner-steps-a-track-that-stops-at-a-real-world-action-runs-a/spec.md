@@ -82,3 +82,8 @@ The plan review of 2026-11-18 found that non-dev tracks already carry most of th
 ## Out of scope
 
 - Sending, posting or spending for the owner; analytics connections; a new lane or Type; a hard cap; the template, kits and readout format themselves (skills).
+
+## Closed 2027-01-02: left out
+
+- Campaign template, channel kit and readout format as skills (Phase 6): dropped, marketing.
+- A real marketing run: dropped. Only a dummy run is recorded.

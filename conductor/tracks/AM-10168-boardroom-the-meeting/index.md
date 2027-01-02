@@ -1,9 +1,9 @@
 # Track AM-10168: Boardroom: The meeting
 
-**Lane**: review
-**Lane Status**: queue
+**Lane**: done
+**Lane Status**: success
 **Progress**: 100%
-**Phase**: Review findings fixed; to be reviewed again. One choice for the owner: should Claude propose who joins
+**Phase**: Closed 2027-01-02; what was left out is at the end of spec.md
 **Type**: dev
 **Merge Mode**: direct
 **Auto Run**: no

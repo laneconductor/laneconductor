@@ -178,3 +178,9 @@ The owner wants the first product and the second product, with a switch. AM-1016
   first one opens first, the choice stays on reload, and one missing project does not stop the others.
 - `GET /api/projects` gives the names only. `GET /api/project?name=` reads a project by its name in the settings; any other name is
   404 `unknown_project`, so a request can never name a folder.
+
+## Closed 2027-01-02: left out
+
+- The Boardroom's checks are not in `conductor/quality-gate.md`.
+- D6 and TC-23 say the local server's key stays the same between starts; the code makes a new one at each start.
+- The fixes for the second review were not reviewed again.

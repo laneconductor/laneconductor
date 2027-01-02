@@ -111,3 +111,8 @@ Run on this machine's transcripts: this project (15,819 files, 124 of them sub-a
 - Thinking tokens: `usage.output_tokens_details.thinking_tokens` is MISSING on most replies: present on 19,636 of 51,852 (this project) and 23,465 of 57,835 (Otralingo), above zero on 11,648 and 12,122. Where it is recorded, thinking is 5.5M of 11.9M output tokens (46 percent) and 4.0M of 16.9M (24 percent). So an absent field must read as "unknown", not zero, and the share is taken over the replies that record it.
 - Effort: the top-level `effort` is a string on 92,294 of 97,039 assistant lines here ("high" 91,491, "medium" 803) and 108,634 of 109,091 on Otralingo (nearly all "medium"); `perTurnEffort` is on fewer lines (17,795 and 108,243) and is sometimes null (416). On the 125,185 lines that carry both as strings they never differ (0), so the reader takes `perTurnEffort` when it is a string, else `effort`; a reply with neither is "unknown" (4,720 assistant lines).
 - Missing or not measurable: failed tool steps (the reader keeps no error flag), the command or file behind a step (by design, REQ-4), and any cost. Sub-agent files carry the same three fields as main sessions.
+
+## Closed 2027-01-02: left out
+
+- The owner's read of the recommendations (tasks 31, 40, 58): dropped.
+- Privacy wording to correct: the board add-on says sharing covers the documents of tracks that are not done, but documents of finished tracks are published too.

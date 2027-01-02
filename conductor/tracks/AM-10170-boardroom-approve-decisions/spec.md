@@ -68,3 +68,9 @@ They were below the talk, where the owner lost them. Now they stay in sight: a p
 The office shows the approved decisions by track, with how far the track is: not started (backlog, or planning not running), in progress, stuck (waiting or
 failed, with the reason the track gives), done. It comes from the tracks; nothing new is stored. The next meeting gets the same list and starts from it.
 The talk of a meeting stays private in the app. Only the track tells how far a decision is: one decision in a large track can be done before the track is.
+
+## Closed 2027-01-02: left out
+
+- The local app still has links that open Claude, against the later decision to copy.
+- Online there is no approving or pushing back.
+- No review after the second round of fixes.

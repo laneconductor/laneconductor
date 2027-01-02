@@ -29,3 +29,9 @@ A day agreed in a meeting (a launch, a post, a check) does not show on the offic
 ## Out of scope
 - Dates of finished tracks, and days in files that are not tracks.
 - Changing a date in the page: the app only reads projects.
+
+## Closed 2027-01-02: left out
+
+- "Find it in my mail" with a real mail tool (TC-7): never tried.
+- Online there is no mail button, date update or list of unwritten decisions.
+- Closed without a review.

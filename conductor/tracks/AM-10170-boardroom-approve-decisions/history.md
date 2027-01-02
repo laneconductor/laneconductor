@@ -17,3 +17,4 @@
 - 2027-01-01 18:42Z ✅ Owner's wish: "Push back" with a reason in place of "Not now" (bc72b14). 184 unit and 26 browser tests pass; real Opus answered to the reason in 4 of 4 calls on a made-up project. Not reviewed, not pushed.
 - 2027-01-01 19:01Z ✅ "Push back" (bc72b14) passed a review, with small findings fixed in c8d8790: old "Not now" answers stand in the talk, and speaking and pushing back at one moment gets an answer.
 - 2027-01-01 19:30Z ✅ "Remove" beside "Push back" (ae33b4d), asked by the owner. 201 unit and 27 browser tests pass. Not pushed.
+- 2027-01-02 20:06Z ✅ Closed on the owner's yes, after a check against main by reading the code; no further review or quality-gate run. What was left out is in spec.md.

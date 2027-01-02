@@ -65,3 +65,7 @@ From the research for this plan (official help pages and docs; the owner's mento
 2. ~~Python script~~ Decided 2026-12-04 (owner): yes, one stdlib Python script (`scripts/export_conductor.py`) for the hand-off ZIP; file-by-file downloads stay the fallback.
 3. The directory route: the repository is now `laneconductor/laneconductor` (2026-12-04). The directory policy refuses plugin text that tells the user to install a plugin running an MCP server the submitted plugin does not declare (finding on the base, 2026-12-04): this package names the Claude Code plugins but never prints the install commands of `laneconductor-parallel`; the hand-off steps name the base plugin only, with its directory or marketplace install line.
 4. Not yet checked in the app (Phase 1): an artifact published from a chat with a skill-bundled page; the ZIP download of a file made in the sandbox; which description limit the upload enforces.
+
+## Put in the backlog 2027-01-02
+
+- Built on a branch and never merged; the first trial in the Claude app was never run.

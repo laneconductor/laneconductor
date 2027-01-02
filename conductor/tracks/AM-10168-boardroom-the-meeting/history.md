@@ -16,3 +16,4 @@
 - 2026-12-31 09:17Z ⚠️ REVIEW FAILED at 2719d14: a turned-down decision was shown as approved, and the answer field was cut off below 1536 pixels.
 - 2026-12-31 09:17Z ✅ Findings fixed, with tests at four window sizes and a phone. The fixes have not been reviewed again.
 - 2026-12-31 09:20Z ✅ Owner asked to speak instead of typing: a Speak button in the three larger writing fields, tried with a made-up recognition only, not with a real microphone.
+- 2027-01-02 20:06Z ✅ Closed on the owner's yes, after a check against main by reading the code; no further review or quality-gate run. What was left out is in spec.md.

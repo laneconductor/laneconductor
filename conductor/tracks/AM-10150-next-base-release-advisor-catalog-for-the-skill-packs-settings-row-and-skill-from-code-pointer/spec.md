@@ -20,3 +20,9 @@ Why it waits: the base plugin `laneconductor` is in Anthropic's directory review
 ## Out of scope
 
 The directory submission itself (track 10148); the packs' own content (track 10129, closed).
+
+## Closed 2027-01-02: left out
+
+- Board command end to end (TC-8, TC-9): never run live.
+- Submissions to Smithery, LobeHub and MCPMarket: dropped.
+- The yes or no on an `npx skills add` check was never answered (the `agent-skill` topic is on the repository).

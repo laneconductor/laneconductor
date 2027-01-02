@@ -4,7 +4,7 @@
 
 | Metric | Target | Now | Notes |
 |--------|--------|-----|-------|
-| Started tracks still open | under 5 | 17 on 2027-01-02 | Open means not in done and not in backlog; started means progress above 0%. Finishing a track counts, and so does dropping it to the backlog on purpose |
+| Started tracks still open | under 5 | 4 on 2027-01-02 (it was 17 that morning) | Open means not in done and not in backlog; started means progress above 0%. Finishing a track counts, and so does dropping it to the backlog on purpose |
 
 ## North-Star Metrics
 
