@@ -64,7 +64,7 @@ stands and names the one next step, with the command and the reason ([ops/next.m
 
 **The board.** `board` (or "show the board", "update the board"; `board refresh` rebuilds and republishes it) gives the project one private page that
 shows every track by lane, with a needs-attention list. The board script of the optional
-`laneconductor-board` add-on writes the page and its data (and the documents of the tracks that are not done,
+`laneconductor-board` add-on writes the page and its data (and the documents of the tracks, finished ones too,
 shown when a track is opened); Claude then publishes them as an artifact and keeps its URL in the optional
 settings file ([ops/settings.md](ops/settings.md), key `board.artifact_url`). It is a snapshot: it changes only
 when Claude refreshes it. Sharing it shares those documents. Steps are in [ops/board.md](ops/board.md), which also says what to show when the add-on is missing.
