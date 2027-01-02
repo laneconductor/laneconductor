@@ -146,4 +146,11 @@ To let someone else sign in, add their numeric GitHub account id to `BOARDROOM_A
 
 `npm run dev` rebuilds the page when a file in `web/` changes; reload to see it. Restart it after a change in `server/`.
 
+`npm run emulators` runs the online page's two functions, its database and its hosting on this computer with Firebase's
+emulators, under the made-up project `demo-boardroom`, with a stand-in for GitHub
+([scripts/stand-in-github.ts](scripts/stand-in-github.ts)); nothing real can be reached, and Ctrl+C stops them.
+`npm run test:emulators` runs the functions' tests against them. Both need Java and the `firebase` command line tool. Their
+ports are in [firebase.emulators.json](firebase.emulators.json). Signing in from the page itself does not work there:
+GitHub sends people back to the real address only.
+
 The checks are in [conductor/quality-gate.md](conductor/quality-gate.md).

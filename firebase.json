@@ -123,6 +123,7 @@
         "node_modules",
         ".git",
         "test",
+        ".secret.local",
         "firebase-debug.log",
         "firebase-functions-debug.log"
       ]
