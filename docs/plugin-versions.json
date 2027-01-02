@@ -3,7 +3,7 @@
   "versions": {
     "laneconductor": "1.13.1",
     "laneconductor-analytics-monitoring": "0.2.0",
-    "laneconductor-board": "1.14.0",
+    "laneconductor-board": "1.14.1",
     "laneconductor-deploy": "0.1.0",
     "laneconductor-firebase": "0.1.0",
     "laneconductor-gemini": "0.1.1",
