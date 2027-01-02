@@ -358,17 +358,17 @@ test('TC-12: moving a note asks Claude with the lane and the number only', async
   expect(problems).toEqual([]);
 });
 
-test('my projects: a public repository is added by name without a sign-in, kept, opened and removed', async ({ page }) => {
+test('active repositories: a public repository is added by name without a sign-in, kept, opened and removed', async ({ page }) => {
   await github(page);
   await page.goto(`${address}/?choose`);
-  const mine = page.getByRole('region', { name: 'My projects' });
+  const mine = page.getByRole('region', { name: 'Active repositories' });
   const chosen = mine.getByRole('button', { name: 'owner/repo', exact: true });
   const box = page.getByRole('textbox', { name: /GitHub repository/ });
   await box.fill('not a repository');
-  await page.getByRole('button', { name: 'Add to my projects' }).click();
+  await page.getByRole('button', { name: 'Make active' }).click();
   await expect(page.getByText('Write it as owner/name')).toBeVisible();
   await box.fill('https://github.com/owner/repo');
-  await page.getByRole('button', { name: 'Add to my projects' }).click();
+  await page.getByRole('button', { name: 'Make active' }).click();
   await expect(chosen).toBeVisible();
   await expect(box).toHaveValue('');
   expect(asked).toEqual([]);
@@ -376,7 +376,7 @@ test('my projects: a public repository is added by name without a sign-in, kept,
   await chosen.click();
   await expect(page).toHaveURL(`${address}/?repo=owner/repo`);
   await page.goto(`${address}/?choose`);
-  await mine.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
+  await mine.getByRole('button', { name: 'Remove owner/repo from the active ones' }).click();
   await expect(chosen).toHaveCount(0);
   await expect(mine).toContainText('None yet');
   expect(problems).toEqual([]);
@@ -435,7 +435,7 @@ test('TC-8: the manifest and its icons load under the content security policy', 
 test('install: a button where the browser offers it, once', async ({ page }) => {
   await page.goto(`${address}/?choose`);
   const button = page.getByRole('button', { name: 'Install the app' });
-  await expect(page.getByRole('heading', { name: 'My projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Active repositories' })).toBeVisible();
   await expect(button).toHaveCount(0);
   await page.evaluate(() => {
     const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { (window as { asked?: number }).asked = 1; } });

@@ -68,13 +68,13 @@ function signOut() {
   location.assign('/?choose');
 }
 
-/** Above every page: the way to My projects, and to sign in or out. `back` is where a sign-in comes back to; none where the page has its own button. */
+/** Above every page: the way to the active repositories, and to sign in or out. `back` is where a sign-in comes back to; none where the page has its own button. */
 function Top({ app, signedIn, back, hasBrand }: { app: App | null; signedIn: Session | null; back: string | null; hasBrand: boolean }) {
   return (
     <header data-brand className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
       {hasBrand && <Brand href="/?choose" className="" />}
-      <nav aria-label="My projects and sign-in" className="ml-auto flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
-        <a className="font-bold underline underline-offset-4" href="/?choose">My projects</a>
+      <nav aria-label="Active repositories and sign-in" className="ml-auto flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
+        <a className="font-bold underline underline-offset-4" href="/?choose">Active repositories</a>
         {signedIn ? (
           <>
             <p>Signed in as <strong>{signedIn.login}</strong></p>
@@ -104,7 +104,7 @@ function Limits({ canSignIn }: { canSignIn: boolean }) {
       )}
       <li>Meetings held on your computer, and what its settings say (the goal, the rooms of tracks), are not shown.</li>
       <li>The board’s list shows only when the repository commits conductor/boardroom.md.</li>
-      <li>{canSignIn ? 'Signed in, My projects is kept with your account, so that your other devices show the same list. Signed out it is kept in this browser only.' : 'My projects is kept in this browser: another computer or browser has its own list.'}</li>
+      <li>{canSignIn ? 'Signed in, your active repositories are kept with your account, so that your other devices show the same ones. Signed out they are kept in this browser only.' : 'Your active repositories are kept in this browser: another computer or browser has its own.'}</li>
     </ul>
   );
 }
@@ -155,7 +155,7 @@ function Choose({ children, onAdd }: { children?: ReactNode; onAdd?: (name: stri
         <input name="repository" required placeholder="owner/name" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={`mt-1 font-normal ${input}`} />
       </label>
       {wrong && <Problem>Write it as owner/name, for example octocat/hello-world, or paste its GitHub address.</Problem>}
-      <div className="flex flex-wrap gap-3"><MainButton type="submit">Show it</MainButton>{onAdd && <SideButton type="submit" value="add">Add to my projects</SideButton>}{children}</div>
+      <div className="flex flex-wrap gap-3"><MainButton type="submit">Show it</MainButton>{onAdd && <SideButton type="submit" value="add">Make active</SideButton>}{children}</div>
     </form>
   );
 }
@@ -322,13 +322,15 @@ function Choosing({ app, signedIn, isWrongName, onEnded }: { app: App | null; si
 
   const add = (name: string) => { setMine(addProject(name, login)); void sync(); };
   const remove = (name: string) => { setMine(removeProject(name, login)); void sync(); };
+  const isAsking = Boolean(signedIn) && synced === null;
   return (
     <div className="flex flex-col gap-6">
       <Masthead withOffice isBack={Boolean(signedIn) || hadProjects} />
       {isWrongName && <Problem>Write the repository as owner/name.</Problem>}
-      <MyProjects list={mine} isHiding={hasHidden(login)} isAsking={Boolean(signedIn) && synced === null} synced={synced} onOpen={openRepository} onRemove={remove} />
+      <MyProjects list={mine} isHiding={hasHidden(login)} isAsking={isAsking} synced={synced} onOpen={openRepository} onRemove={remove} />
       <Install />
-      {app && signedIn && <Repositories app={app} session={signedIn} mine={mine} onOpen={openRepository} onAdd={add} onEnded={onEnded} />}
+      {/* Only when the account's list is known: it opens by itself when nothing is active, and not otherwise. */}
+      {app && signedIn && !isAsking && <Repositories app={app} session={signedIn} mine={mine} onOpen={openRepository} onAdd={add} onEnded={onEnded} />}
       <Choose onAdd={add}><SideLink href="/?demo">See a demo</SideLink></Choose>
       <Start />
       <Limits canSignIn={Boolean(app)} />
@@ -346,7 +348,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
   const [{ repo, isChoosing }] = useState(() => {
     const asked = query.get('repo');
     const login = session()?.login ?? null;
-    // Without a repository in the address, My projects opens when it has any, also ones that wait for a sign-in.
+    // Without a repository in the address, the active repositories open when there are any, also ones that wait for a sign-in.
     const chooses = asked === null && (query.has('choose') || myProjects(login).length > 0 || hasHidden(login));
     return { repo: chooses ? null : parseRepo(asked ?? sessionStorage.getItem(CHOSEN) ?? localStorage.getItem(LAST) ?? ''), isChoosing: chooses };
   });
@@ -367,7 +369,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
 
   // These pages show the logo in their masthead; every other one gets it at the top.
   const showsMasthead = !query.has('terms') && !hasEnded && query.get('demo') !== 'bakery' && (query.has('demo') || !repo);
-  // A sign-in from a repository's page comes back to it; from any other it lands on My projects.
+  // A sign-in from a repository's page comes back to it; from any other it lands on the active repositories.
   const isOnRepository = repo && !query.has('terms') && !query.has('demo');
   const back = saysEnded ? null : isOnRepository ? addressOf(`${repo.owner}/${repo.name}`) : '/?choose';
 

@@ -91,9 +91,10 @@ then "Add to Home Screen". There is no service worker, so no old copy can stick.
 
 When a newer build is online, an open page says so and offers a Reload button. It never reloads by itself.
 
-Every page has "My projects" and sign-in at the top. Signed in, that list is kept with your account, so a phone and a computer show the same one; signed out it
-stays in the browser. Signing in lands on My projects, unless you signed in from a
-repository's page. Opening the page without a repository in the address shows My projects when it has any, and otherwise
+Every page has "Active repositories" and sign-in at the top. Signed in, that list is kept with your account, so a phone and a computer show the same one; signed out it
+stays in the browser. Below the active ones, "My repositories" holds every other repository the GitHub app was installed
+on, each with "Make active". Signing in lands on the active repositories, unless you signed in from a
+repository's page. Opening the page without a repository in the address shows the active ones when there are any, and otherwise
 the last repository, or on a first visit the demo.
 
 A public repository needs no sign-in. For a private one you sign in with GitHub, through a GitHub app that can only read,
@@ -108,7 +109,7 @@ so change both together.
 target of [../firebase.json](../firebase.json).
 
 The server part is [function/](function/), two small functions. One trades the code GitHub gives at sign-in for a
-token, which takes the app's secret. The other keeps My projects: it asks GitHub whose token it was given, and keeps
+token, which takes the app's secret. The other keeps the active repositories: it asks GitHub whose token it was given, and keeps
 the names of the account's repositories in one Postgres table ([function/schema.sql](function/schema.sql)), and nothing
 else. Only that function has the database's address. Neither keeps the token. For each answer it writes one log line
 with what happened and why, and never a code, a token, an account, a repository or a file
@@ -126,7 +127,7 @@ fills [function/app.json](function/app.json) with the app's client id and slug, 
 list with your account in `function/.env.laneconductor-site` (not in the repository; the checkout that deploys needs it).
 The app is public, so you can also install it on an organisation's repositories; who may sign in is the list.
 
-Also once, before the first deploy that has My projects on the server, make a Postgres database (ours is a project at
+Also once, before the first deploy that keeps that list on the server, make a Postgres database (ours is a project at
 [Neon](https://neon.com), in the United States), run [function/schema.sql](function/schema.sql) on it, and put its
 connection string into the secret the function reads:
 
