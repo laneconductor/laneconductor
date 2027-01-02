@@ -115,4 +115,3 @@ Run on this machine's transcripts: this project (15,819 files, 124 of them sub-a
 ## Closed 2027-01-02: left out
 
 - The owner's read of the recommendations (tasks 31, 40, 58): dropped.
-- Privacy wording to correct: the board add-on says sharing covers the documents of tracks that are not done, but documents of finished tracks are published too.

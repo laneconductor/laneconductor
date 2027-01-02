@@ -15,7 +15,6 @@ Small gaps left after the release of the boardroom command (track AM-10161). Non
 
 ## Left over from tracks closed 2027-01-02
 
-- Privacy wording in the board add-on: it says sharing covers the documents of tracks that are not done, but documents of finished tracks are published too (10155). Do this one first.
 - The Boardroom's checks are not in `conductor/quality-gate.md` (10165).
 - The local app still has links that open Claude and copies long texts instead of `boardroom init` and `write` (10170, 10175).
 - Online: no meeting in the app, no approving or pushing back, no "Change the list", no mail or date buttons (10168, 10170, 10173, 10175).
