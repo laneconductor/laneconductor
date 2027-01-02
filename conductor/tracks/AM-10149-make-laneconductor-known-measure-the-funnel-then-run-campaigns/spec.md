@@ -47,6 +47,9 @@ Supporting numbers (not the KPI): unique cloners, unique page views and referrer
 - Post each campaign, and say when it is posted.
 - Say "deploy" when a site change is ready.
 
+## Decisions
+- 2027-01-02: close post 9's campaign before drafting anything new, because its rule (fewer than 5 new stars in 14 days means stop) decides whether to post that way again. The window brought 1.
+
 ## Out of scope
 
 Payments, pricing, sales; any telemetry in the plugins; paid advertising; the directory submission itself (track 10148).
