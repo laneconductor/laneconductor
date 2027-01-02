@@ -28,8 +28,8 @@ export function MyProjects({ list, isHiding, isAsking, synced, onOpen, onRemove 
       {isHiding && <p className="max-w-prose">Sign in to see the ones you chose while signed in.</p>}
       <ul className="flex flex-wrap gap-x-6 gap-y-3">
         {list.map((name) => (
-          <li key={name} className="flex items-center gap-2">
-            <SideButton onClick={() => onOpen(name)}>{name}</SideButton>
+          <li key={name} className="flex flex-wrap items-center gap-2">
+            <SideButton onClick={() => onOpen(name)}><span className="[overflow-wrap:anywhere]">{name}</span></SideButton>
             <QuietButton onClick={() => onRemove(name)} aria-label={`Remove ${name} from my projects`}>Remove</QuietButton>
           </li>
         ))}

@@ -458,3 +458,12 @@ test('TC-6: the lines of a sign-in, a saved list and a refused sign-in name no c
   expect(said.map((l) => `${l.event} ${l.outcome} ${l.reason}`)).toEqual(expect.arrayContaining(['sign_in ok ok', 'projects_read ok ok', 'projects_saved ok ok', 'sign_in refused not_listed']));
   for (const secret of [TOKEN, 'code-of-the-test', 'secret-of-the-test', 'owner', 'somebody']) expect(lines.join('')).not.toContain(secret);
 });
+
+test('long names fit a phone', async ({ page }) => {
+  await github(page);
+  lists.set(7, ['laneconductor/laneconductor', `an-organisation-with-a-long-name/${'a-very-long-repository-name-'.repeat(3)}x`]);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await signIn(page);
+  await expect(names(page)).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});

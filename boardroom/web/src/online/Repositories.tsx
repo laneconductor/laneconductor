@@ -50,8 +50,8 @@ export function Repositories({ app, session, mine, onOpen, onAdd, onEnded }: Pro
       {list?.length === 0 && <p className="max-w-prose">The Boardroom sees none yet. Install its GitHub app on the repositories you want to see here.</p>}
       <ul className="flex flex-wrap gap-x-6 gap-y-3">
         {others?.map((r) => (
-          <li key={r.name} className="flex items-center gap-2">
-            <SideButton onClick={() => onOpen(r.name)}>{r.name}{r.isPrivate ? ' (private)' : ''}</SideButton>
+          <li key={r.name} className="flex flex-wrap items-center gap-2">
+            <SideButton onClick={() => onOpen(r.name)}><span className="[overflow-wrap:anywhere]">{r.name}{r.isPrivate ? ' (private)' : ''}</span></SideButton>
             <QuietButton onClick={() => onAdd(r.name)} aria-label={`Add ${r.name} to my projects`}>Add</QuietButton>
           </li>
         ))}
