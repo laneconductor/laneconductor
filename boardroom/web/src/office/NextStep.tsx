@@ -3,7 +3,7 @@ import { daysUntil, isSoon, type BoardList, type ReadyText, type Step, type Trac
 import { useAway } from '../away.ts';
 import { ClaudeForm } from '../desk/ClaudeForm.tsx';
 import { AskClaude, Trust } from '../online/AskClaude.tsx';
-import { doneMessage } from '../online/messages.ts';
+import { answerMessage, doneMessage } from '../online/messages.ts';
 import { doneWith, today, type Where } from '../desk/forClaude.ts';
 import { Write } from '../Write.tsx';
 import { dayName, inWords } from './ComingUp.tsx';
@@ -151,7 +151,7 @@ export function NextStep({ where, track, list, isNext, steps, step, onStay, hasG
         <div className="flex shrink-0 flex-col items-start gap-3 lg:w-72 lg:items-stretch">
           {!away && !saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'Done and verified, close it'}</MainButton>}
           {away && !forClaude && number !== null && (
-            <div className="flex flex-wrap gap-3 lg:flex-col"><AskClaude main message={doneMessage(number)} label={isQuestion ? 'Answer it' : 'Done and verified, close it'} name={isQuestion ? `Answer track ${number}` : `Done and verified, close track ${number}`} /></div>
+            <div className="flex flex-wrap gap-3 lg:flex-col"><AskClaude main message={isQuestion ? answerMessage(number) : doneMessage(number)} label={isQuestion ? 'Answer it' : 'Done and verified, close it'} name={isQuestion ? `Answer track ${number}` : `Done and verified, close track ${number}`} /></div>
           )}
           <ToClaude where={where} track={step} main={forClaude || (away !== null && number === null)} />
           {!away && !saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>Done and verified, close it</SideButton>}

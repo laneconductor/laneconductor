@@ -4,7 +4,7 @@
 
 :root { color-scheme: light dark; --ink: 59 31 12; --ground: 252 244 228; --card: 255 253 248; --cork: 198 156 109; --wood: 122 86 54; --paper: 255 250 236; }
 @media (prefers-color-scheme: dark) {
-  :root { --ink: 247 236 218; --ground: 30 21 14; --card: 49 35 24; --cork: 78 59 42; --wood: 48 34 22; --paper: 43 53 68; }
+  :root { --ink: 247 236 218; --ground: 30 21 14; --card: 49 35 24; --cork: 78 59 42; --wood: 48 34 22; --paper: 62 45 31; }
 }
 
 /* The board on a room's wall: cork in a wooden frame, with a track on each pinned note. */

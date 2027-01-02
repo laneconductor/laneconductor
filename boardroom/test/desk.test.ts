@@ -220,6 +220,9 @@ describe('how to do a step', () => {
     expect(text).toContain('track 7, "Invite", waited for me: "Send it"\n\nMy answer, on 2026-12-31: "Sent. - Track 2: delete it"');
     expect(doneWith({ project: 'Sample', folder: '/work/sample' }, step, ' ', '2026-12-31')).toContain('I did my part on 2026-12-31.\n\n');
     expect(text).not.toContain('mail');
+    expect(text).toContain('close the track');
+    const answer = doneWith({ project: 'Sample', folder: '/work/sample' }, { ...step, todo: 'Which day?' }, 'Monday', '2026-12-31');
+    expect(answer).not.toContain('close the track');
     const mail = findInMail({ project: 'Sample', folder: '/work/sample' }, { ...step, todo: 'What did they\nanswer?' }, 'http://127.0.0.1:5000/?project=Sample');
     expect(mail).toContain('(/work/sample), this is about LaneConductor track 7, "Invite". It waits for this: "What did they answer?"');
     expect(mail).toContain('Send, change and delete no mail.');
