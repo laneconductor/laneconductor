@@ -9,6 +9,7 @@ import { MeetingRoom } from './meeting/MeetingRoom.tsx';
 import { Start } from './meeting/Start.tsx';
 import { BoardList } from './office/BoardList.tsx';
 import { ComingUp } from './office/ComingUp.tsx';
+import { FirstList } from './office/FirstList.tsx';
 import { FollowUp } from './office/FollowUp.tsx';
 import { Missing } from './office/Missing.tsx';
 import { NextLine, NextStep } from './office/NextStep.tsx';
@@ -76,7 +77,9 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer, wai
   const at = Math.max(0, steps.findIndex((s) => keyOf(s) === picked));
   const step = steps[at];
   const isQuiet = list !== null && step !== undefined && !step.listed && keyOf(step) !== picked;
-  const next = step && !isQuiet ? step.room ?? 'Strategy' : null;
+  // Online, nothing is recommended before the board's list is there.
+  const isUnset = away !== null && list === null;
+  const next = step && !isQuiet && !isUnset ? step.room ?? 'Strategy' : null;
   const needs: Partial<Record<Room, number>> = {};
   for (const s of steps) needs[s.room ?? 'Strategy'] = (needs[s.room ?? 'Strategy'] ?? 0) + 1;
 
@@ -181,9 +184,9 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer, wai
     <div ref={office} tabIndex={-1} className="flex flex-col gap-4 outline-none">
       {header}
       <Problem>{problem}</Problem>
-      {away && <Missing hasGoal={goal !== null} hasList={list !== null} />}
+      {away && <Missing hasGoal={goal !== null} />}
       <div ref={card} tabIndex={-1} aria-label="The next step" role="group" className="outline-none">
-        <NextLine
+        {isUnset ? <FirstList /> : <NextLine
           onStay={() => setPicked(keyOf(step!))}
           onGo={() => go({ at: 'room', room: next ?? 'Strategy' })}
           list={list}
@@ -192,7 +195,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer, wai
           at={at}
           onMove={(by) => { setPicked(keyOf(steps[(at + by + steps.length) % steps.length]!)); card.current?.focus(); }}
           withoutReason={waitingWithoutReason}
-        />
+        />}
       </div>
       {/* No taller than what is left of the window, so that the things under it are in sight too. */}
       <div className="lg:mx-auto lg:w-full lg:max-w-[max(44rem,calc((100dvh-28rem)*16/9))]">
