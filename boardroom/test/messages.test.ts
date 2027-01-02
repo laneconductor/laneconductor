@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { ROOMS } from '../shared/api.ts';
-import { boardMessage, claudeWebLink, commandMessage, answerMessage, doneMessage, goalMessage, itemMessage, meetingMessage, moveMessage, stepMessage } from '../web/src/online/messages.ts';
+import { boardMessage, commandMessage, answerMessage, doneMessage, goalMessage, itemMessage, meetingMessage, moveMessage, stepMessage } from '../web/src/online/messages.ts';
 
 const NUMBER = 999_999_999;
 const LANE = 'a'.repeat(30);
-const REPO = `${'o'.repeat(39)}/${'r'.repeat(100)}`;
 
 describe('the messages of the online page', () => {
   test('what the owner verified closes the track only when nothing else is open or unmerged', () => {
@@ -24,11 +23,11 @@ describe('the messages of the online page', () => {
     expect(message).not.toMatch(/verified|close|\bdone\b/i);
   });
 
-  test('TC-11: the longest of each is under 2,000 characters, in a link too', () => {
+  test('TC-11: the longest of each is under 2,000 characters', () => {
     const messages = [...ROOMS.map(meetingMessage), boardMessage, goalMessage, doneMessage(NUMBER), stepMessage(NUMBER), itemMessage(NUMBER), moveMessage(NUMBER, LANE), commandMessage(NUMBER, `/laneconductor:move ${NUMBER} ${LANE}:success`)];
     for (const message of messages) {
       expect(message).toContain('before my yes');
-      expect(claudeWebLink(REPO, message).length).toBeLessThan(2000);
+      expect(message.length).toBeLessThan(2000);
     }
   });
 });

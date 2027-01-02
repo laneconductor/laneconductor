@@ -82,9 +82,9 @@ page, and then you open the address that the terminal shows.
 The same office is a web page at [app.laneconductor.com](https://app.laneconductor.com). It reads a GitHub repository that
 has LaneConductor tracks, straight from your browser: its files never pass through a server of ours, and nothing is
 written. It shows what is in the default branch, and none of what is kept on your computer (meetings, the goal and rooms
-from the settings). The talking happens in Claude: a button opens Claude on the web with the repository and a fixed
-message, and offers the same message to copy. The demo (`?demo`) is this project's own repository: its buttons only show what
-they would say to Claude. If GitHub does not answer, a made-up bakery (`?demo=bakery`) stands in.
+from the settings). The talking happens in Claude: a button copies a fixed message, to paste in Claude where the
+repository is open with your plugins; nothing opens by itself. The demo (`?demo`) is this project's own repository. If
+GitHub does not answer, a made-up bakery (`?demo=bakery`) stands in.
 
 On a phone it can be installed like an app: "Install the app" where the browser offers it, and on an iPhone Safari's Share button,
 then "Add to Home Screen". There is no service worker, so no old copy can stick.

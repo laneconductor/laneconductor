@@ -32,20 +32,24 @@ export function SideLink({ small: isSmall = false, main = false, ...props }: Anc
 }
 
 /**
- * Copies a text, and then shows it, so that the owner sees what is about to be pasted: text of a project is in it. `isShown`: the
- * page shows it already. `asIs`: it is to be sent to people, not pasted in Claude.
+ * Copies a text. One with text of a project in it can be looked at afterwards, before it is pasted; it is also shown when the
+ * browser refuses to copy. `isShown`: the page shows it already. `asIs`: copied exactly, as it holds no text of a project.
  */
 export function Copy({ text, label = 'Copy for Claude', done = 'Copied, paste it in Claude', name, main = false, small: isSmall = false, isShown = false, asIs = false }: { text: string; small?: boolean; /** The next thing to do here. */ main?: boolean; label?: string; done?: string; /** For a screen reader, when the label is not enough. */ name?: string; isShown?: boolean; asIs?: boolean }) {
   const given = asIs ? text : forPasting(text);
   // What was said about another text does not hold for this one.
   const [copied, setCopied] = useState<{ text: string; said: string } | null>(null);
   const said = copied?.text === given ? copied.said : label;
+  const [isOpen, setOpen] = useState(false);
+  const failed = said === 'Could not copy';
+  const canLook = said === done && !asIs;
   const copy = () => navigator.clipboard.writeText(given).then(() => setCopied({ text: given, said: done }), () => setCopied({ text: given, said: 'Could not copy' }));
   const Button = main ? MainButton : isSmall ? SmallButton : SideButton;
   return (
     <>
       <Button onClick={copy} aria-label={said === label ? name : undefined}><span aria-live="polite">{said}</span></Button>
-      {said === done && !isShown && (
+      {canLook && !isShown && <QuietButton onClick={() => setOpen(!isOpen)} aria-expanded={isOpen}>{isOpen ? 'Hide it' : 'Show the text'}</QuietButton>}
+      {!isShown && (failed || (canLook && isOpen)) && (
         // After its neighbours in a row, on a line of its own.
         <p className="order-last max-h-60 w-full min-w-0 basis-full overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-ground px-4 py-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink" tabIndex={0} role="region" aria-label="What you copied" dir="auto">{given}</p>
       )}

@@ -108,7 +108,7 @@ function Note({ track: t, how, where, moves }: NoteProps) {
             <>
               {!away && <code className="text-xs [overflow-wrap:anywhere]">{command}</code>}
               <div className="flex flex-wrap gap-2">
-                {away ? <AskClaude small message={nextMessage(t.number, command)} label="Open in Claude" name={`Do the next step of track ${t.number} in Claude`} /> : (
+                {away ? <AskClaude small message={nextMessage(t.number, command)} label="Next step" name={`Do the next step of track ${t.number}`} /> : (
                   <>
                     <Copy small isShown text={command} label="Copy" name={`Copy the next step of track ${t.number}`} />
                     <SideLink small href={claudeLink(where.folder, command)} aria-label={`Do the next step of track ${t.number} in Claude`}>Open in Claude</SideLink>
@@ -169,7 +169,7 @@ function MoveAsk({ held, to, where, onCancel }: { held: Held; to: string; where:
       <p>Give this to Claude. The note moves once the track’s file says so.</p>
       {!away && <code className="[overflow-wrap:anywhere]">{command}</code>}
       <div className="flex flex-wrap items-center gap-3">
-        {away ? <AskClaude main message={moveMessage(held.number, to)} label="Open in Claude" name={`Move track ${held.number} in Claude`} /> : (
+        {away ? <AskClaude main message={moveMessage(held.number, to)} label="Move it" name={`Move track ${held.number}`} /> : (
           <>
             <Copy main isShown text={command} label="Copy" name={`Copy the move command for track ${held.number}`} />
             <SideLink href={claudeLink(where.folder, command)} aria-label={`Move track ${held.number} in Claude`}>Open in Claude</SideLink>

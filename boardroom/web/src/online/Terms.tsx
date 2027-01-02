@@ -24,7 +24,7 @@ export function Terms() {
       </div>
       <Part title="What it does">
         <p>It shows the LaneConductor files of a GitHub repository as an office. It only reads: it writes nothing to your repository.</p>
-        <p>Its buttons open Claude on the web, or copy a message for it. Whether to send a message is your choice, and what you do in Claude is under Anthropic’s terms.</p>
+        <p>Its buttons copy a message for Claude. Whether to send a message is your choice, and what you do in Claude is under Anthropic’s terms.</p>
       </Part>
       <Part title="Your data">
         <p>Your browser reads the repository from GitHub itself, and its files do not pass through a server of ours. Your requests to GitHub are under GitHub’s terms and privacy statement.</p>
