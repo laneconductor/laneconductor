@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
-import { Logo } from '../Brand.tsx';
+import { Brand, Logo } from '../Brand.tsx';
 import picture from '../office/office.webp';
 
-/** The name and what it is, for someone who came by a link. `withOffice`: where the office itself is not on the page. */
-export function Masthead({ children, withOffice = false }: { children?: ReactNode; withOffice?: boolean }) {
+/**
+ * The name and what it is, for someone who came by a link. `withOffice`: where the office itself is not on the page.
+ * `isBack`: for someone who came before, the name only, so that their own projects are on the first screen.
+ */
+export function Masthead({ children, withOffice = false, isBack = false }: { children?: ReactNode; withOffice?: boolean; isBack?: boolean }) {
+  if (isBack) return <header className="border-b-4 border-night pb-4 dark:border-lampEdge"><h1><Brand className="" /></h1></header>;
   // One page has one first heading: above a project's board, that is the project's name.
   const Name = withOffice ? 'h1' : 'p';
   return (

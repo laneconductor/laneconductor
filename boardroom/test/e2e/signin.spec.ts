@@ -328,7 +328,10 @@ test('TC-2: every page has My projects and sign-in at the top; from the start it
   await top(page).getByRole('button', { name: 'Sign in with GitHub' }).click();
   await expect(top(page).getByText('Signed in as owner-of-test')).toBeVisible();
   await expect(page).toHaveURL(`${address}/?choose`);
+  // Their projects are what they came for: on the first screen, with the office picture out of the way.
   await expect(page.getByRole('heading', { name: 'My projects' })).toBeVisible();
+  expect((await page.getByRole('heading', { name: 'My projects' }).boundingBox())!.y).toBeLessThan(400);
+  await expect(page.getByRole('img', { name: /^The office from above/ })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 

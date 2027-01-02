@@ -298,6 +298,7 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
 function Choosing({ app, signedIn, isWrongName, onEnded }: { app: App | null; signedIn: Session | null; isWrongName: boolean; onEnded: () => void }) {
   const login = signedIn?.login ?? null;
   const [mine, setMine] = useState(() => myProjects(login));
+  const [hadProjects] = useState(() => mine.length > 0);
   /** How the last exchange with the account's list went; none while the first is under way. */
   const [synced, setSynced] = useState<Synced | null>(null);
   const askedAt = useRef(0);
@@ -323,7 +324,7 @@ function Choosing({ app, signedIn, isWrongName, onEnded }: { app: App | null; si
   const remove = (name: string) => { setMine(removeProject(name, login)); void sync(); };
   return (
     <div className="flex flex-col gap-6">
-      <Masthead withOffice />
+      <Masthead withOffice isBack={Boolean(signedIn) || hadProjects} />
       {isWrongName && <Problem>Write the repository as owner/name.</Problem>}
       <MyProjects list={mine} isHiding={hasHidden(login)} isAsking={Boolean(signedIn) && synced === null} synced={synced} onOpen={openRepository} onRemove={remove} />
       <Install />
