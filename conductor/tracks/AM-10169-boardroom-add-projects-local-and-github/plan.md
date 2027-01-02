@@ -9,5 +9,5 @@
 ## Phase 2: Online app (owner, 2027-01-02)
 
 - [x] My projects: choose private and public repositories, kept in this browser (branch track-10169)
-- [ ] Merge and deploy (only on the owner's yes)
+- [x] Merge and deploy (only on the owner's yes)
 - [ ] Keep the list across computers: needs a database (owner to decide)
