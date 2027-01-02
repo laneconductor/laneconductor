@@ -13,7 +13,7 @@ import { ProjectView } from '../ProjectView.tsx';
 import { demoSource } from './demo.ts';
 import { Install } from './Install.tsx';
 import { browserKept, memoryKept } from './kept.ts';
-import { addProject, hasHidden, myProjects, removeProject } from './mine.ts';
+import { addProject, hasHidden, myProjects, removeProject, syncProjects, type Synced } from './mine.ts';
 import { Brand } from '../Brand.tsx';
 import { Masthead } from './Masthead.tsx';
 import { MyProjects } from './MyProjects.tsx';
@@ -104,7 +104,7 @@ function Limits({ canSignIn }: { canSignIn: boolean }) {
       )}
       <li>Meetings held on your computer, and what its settings say (the goal, the rooms of tracks), are not shown.</li>
       <li>The board’s list shows only when the repository commits conductor/boardroom.md.</li>
-      <li>My projects is kept in this browser: another computer or browser has its own list.</li>
+      <li>{canSignIn ? 'Signed in, My projects is kept with your account, so that your other devices show the same list. Signed out it is kept in this browser only.' : 'My projects is kept in this browser: another computer or browser has its own list.'}</li>
     </ul>
   );
 }
@@ -298,13 +298,34 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
 function Choosing({ app, signedIn, isWrongName, onEnded }: { app: App | null; signedIn: Session | null; isWrongName: boolean; onEnded: () => void }) {
   const login = signedIn?.login ?? null;
   const [mine, setMine] = useState(() => myProjects(login));
-  useEffect(() => setMine(myProjects(login)), [login]);
-  const add = (name: string) => setMine(addProject(name, login));
+  /** How the last exchange with the account's list went; none while the first is under way. */
+  const [synced, setSynced] = useState<Synced | null>(null);
+  const askedAt = useRef(0);
+  const sync = useCallback(async () => {
+    if (!signedIn) return;
+    askedAt.current = Date.now();
+    const result = await syncProjects(signedIn);
+    if (result === 'signed_out') return onEnded();
+    setSynced(result);
+    setMine(myProjects(signedIn.login));
+  }, [signedIn, onEnded]);
+
+  useEffect(() => {
+    setMine(myProjects(login));
+    void sync();
+    // Another device may have changed the account's list meanwhile.
+    const onReturn = () => { if (!document.hidden && Date.now() - askedAt.current > AGAIN_AFTER_MS) void sync(); };
+    document.addEventListener('visibilitychange', onReturn);
+    return () => document.removeEventListener('visibilitychange', onReturn);
+  }, [login, sync]);
+
+  const add = (name: string) => { setMine(addProject(name, login)); void sync(); };
+  const remove = (name: string) => { setMine(removeProject(name, login)); void sync(); };
   return (
     <div className="flex flex-col gap-6">
       <Masthead withOffice />
       {isWrongName && <Problem>Write the repository as owner/name.</Problem>}
-      <MyProjects list={mine} isHiding={hasHidden(login)} onOpen={openRepository} onRemove={(name) => setMine(removeProject(name, login))} />
+      <MyProjects list={mine} isHiding={hasHidden(login)} isAsking={Boolean(signedIn) && synced === null} synced={synced} onOpen={openRepository} onRemove={remove} />
       <Install />
       {app && signedIn && <Repositories app={app} session={signedIn} mine={mine} onOpen={openRepository} onAdd={add} onEnded={onEnded} />}
       <Choose onAdd={add}><SideLink href="/?demo">See a demo</SideLink></Choose>

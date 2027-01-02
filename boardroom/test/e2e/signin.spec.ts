@@ -1,4 +1,4 @@
-/** Signing in on the page that is put online: the built files under the hosting's headers, the real sign-in function, and GitHub made up. */
+/** Signing in on the page that is put online: the built files under the hosting's headers, the two real functions, and GitHub made up. */
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -7,6 +7,10 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 // @ts-expect-error The function is plain JavaScript.
 import { exchange } from '../../function/exchange.js';
+// @ts-expect-error The function is plain JavaScript.
+import { logger } from '../../function/log.js';
+// @ts-expect-error The function is plain JavaScript.
+import { projects } from '../../function/projects.js';
 import { fakeGitHub } from '../fake-github.ts';
 
 const root = path.join(import.meta.dirname, '../..');
@@ -29,25 +33,39 @@ let otherOrigin: string | null = null;
 /** Who GitHub says has signed in. */
 let user = { id: 7, login: 'owner-of-test' };
 let calls: string[];
+/** The database: the list of each account, by its number. */
+let lists: Map<number, string[]>;
+/** What the functions logged. */
+let lines: string[];
+/** Set to have the function for My projects not answer. */
+let isListDown = false;
+
+type Function = (...args: unknown[]) => Promise<{ status: number; body: unknown }>;
+const log = (logger as (to: { write: (line: string) => void }) => unknown)({ write: (line) => lines.push(line) });
+const settings = () => ({
+  clientId: 'Iv1.test', clientSecret: 'secret-of-the-test', allowedIds: [7, 9], origin: address, fetch: githubForFunction, log,
+  store: { read: async (id: number) => lists.get(id) ?? [], write: async (id: number, names: string[]) => { if (names.length) lists.set(id, names); else lists.delete(id); } },
+});
 
 /** The function's GitHub: it answers the exchange as for the code the fake page of GitHub gives. */
-const githubForFunction = async (url: string) => {
+const githubForFunction = async (url: string, init?: RequestInit) => {
   if (url === 'https://github.com/login/oauth/access_token') return Response.json({ access_token: TOKEN, expires_in: 28800 });
   if (url === 'https://api.github.com/user') return Response.json(user);
+  // GitHub's check of a token, which only this app may ask.
+  if (url === 'https://api.github.com/applications/Iv1.test/token' && init?.method === 'POST') return Response.json({ user });
   return new Response(null, { status: 204 });
 };
 
 test.beforeAll(async () => {
   server = http.createServer(async (request, response) => {
     const { pathname } = new URL(request.url!, 'http://localhost');
-    if (pathname === '/api/token') {
-      calls.push(request.method!);
+    if (pathname === '/api/token' || pathname === '/api/projects') {
+      if (pathname === '/api/token') calls.push(request.method!);
       let body = '';
       for await (const part of request) body += part;
-      const answer = await (exchange as (...args: unknown[]) => Promise<{ status: number; body: unknown }>)(
-        { method: request.method, path: pathname, origin: request.headers.origin, type: request.headers['content-type'], size: Buffer.byteLength(body), body: JSON.parse(body || '{}') },
-        { clientId: 'Iv1.test', clientSecret: 'secret-of-the-test', allowedIds: [7], origin: address, fetch: githubForFunction },
-      );
+      if (pathname === '/api/projects' && isListDown) return response.writeHead(503).end();
+      const asked = { method: request.method, path: pathname, origin: request.headers.origin, site: request.headers['sec-fetch-site'], authorization: request.headers.authorization, type: request.headers['content-type'], size: Buffer.byteLength(body), body: JSON.parse(body || '{}') };
+      const answer = await ((pathname === '/api/token' ? exchange : projects) as Function)(asked, settings());
       response.writeHead(answer.status, { 'Content-Type': 'application/json' });
       return response.end(JSON.stringify(answer.body));
     }
@@ -74,6 +92,9 @@ test.beforeEach(async ({ page }) => {
   problems = [];
   asked = [];
   calls = [];
+  lists = new Map();
+  lines = [];
+  isListDown = false;
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('request', (r) => { if (!r.url().startsWith(address) && !r.url().startsWith('data:')) asked.push(r.url()); });
@@ -234,7 +255,7 @@ test('my projects: chosen ones wait after a sign-out and a sign-in, and only for
   await expect(page.getByRole('button', { name: 'Sign in with GitHub' })).toBeVisible();
   await expect(chosen).toHaveCount(0);
 
-  user = { id: 7, login: 'another-of-test' };
+  user = { id: 9, login: 'another-of-test' };
   await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
   await expect(page.getByText('Signed in as another-of-test')).toBeVisible();
   await expect(chosen).toHaveCount(0);
@@ -259,7 +280,8 @@ test('my projects: chosen ones wait after a sign-out and a sign-in, and only for
   await page.goto(`${address}/?choose`);
   await mine.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
   await expect(chosen).toHaveCount(0);
-  expect((await kept(page)).local).toEqual([['boardroom-projects', '[]']]);
+  await expect.poll(async () => (await kept(page)).local).toEqual([['boardroom-projects', '[]']]);
+  expect(lists.size).toBe(0);
   expect(problems).toEqual([]);
 });
 
@@ -320,4 +342,119 @@ test('TC-3: with projects in the list the app opens My projects, not the last re
   await mine.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
   await expect(mine).toContainText('None yet');
   expect(problems).toEqual([]);
+});
+
+const names = (page: Page) => page.getByRole('region', { name: 'My projects' }).getByRole('button', { name: /^Remove / });
+const listed = (page: Page, name: string) => page.getByRole('region', { name: 'My projects' }).getByRole('button', { name, exact: true });
+const add = async (page: Page, name: string) => {
+  await page.getByRole('textbox', { name: /GitHub repository/ }).fill(name);
+  await page.getByRole('button', { name: 'Add to my projects' }).click();
+};
+
+test('TC-4: a project added signed in is there in another browser with the same account, and a removal too', async ({ page, browser }) => {
+  await github(page);
+  await signIn(page);
+  await expect(page.getByText('None yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Add owner/repo to my projects' }).click();
+  await add(page, 'owner/second');
+  await expect.poll(() => lists.get(7)).toEqual(['owner/repo', 'owner/second']);
+
+  const context = await browser.newContext();
+  const phone = await context.newPage();
+  await github(phone);
+  await signIn(phone);
+  await expect(names(phone)).toHaveCount(2);
+  await phone.getByRole('button', { name: 'Remove owner/second from my projects' }).click();
+  await expect.poll(() => lists.get(7)).toEqual(['owner/repo']);
+  await context.close();
+
+  // The first browser still has both in its copy; the account's list is the one that counts.
+  await page.reload();
+  await expect(names(page)).toHaveCount(1);
+  await expect(listed(page, 'owner/repo')).toBeVisible();
+  await expect.poll(() => lists.get(7)).toEqual(['owner/repo']);
+  expect(problems).toEqual([]);
+});
+
+test('what this browser had added joins the account’s list once', async ({ page }) => {
+  await github(page);
+  lists.set(7, ['owner/there']);
+  await page.goto(`${address}/?choose`);
+  await add(page, 'owner/nobody-added');
+  await page.evaluate(() => {
+    const here = JSON.parse(localStorage.getItem('boardroom-projects')!) as unknown[];
+    localStorage.setItem('boardroom-projects', JSON.stringify([...here, { name: 'owner/mine', of: 'owner-of-test' }, { name: 'owner/theirs', of: 'somebody' }]));
+  });
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
+  await expect(names(page)).toHaveCount(3);
+  expect(lists.get(7)).toEqual(['owner/there', 'owner/nobody-added', 'owner/mine']);
+
+  // Once: removed on another device, it is not added again from here.
+  lists.set(7, ['owner/there']);
+  await page.reload();
+  await expect(names(page)).toHaveCount(1);
+  expect(lists.get(7)).toEqual(['owner/there']);
+
+  // Signed out, nothing of the account shows, and another account's stayed with it.
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByText('Sign in to see the ones you chose')).toBeVisible();
+  await expect(names(page)).toHaveCount(0);
+  expect((await kept(page)).local[0]![1]).toContain('owner/theirs');
+  expect(problems).toEqual([]);
+});
+
+test('TC-5: another account never sees the list', async ({ page }) => {
+  await github(page);
+  lists.set(7, ['owner/private']);
+  user = { id: 9, login: 'another-of-test' };
+  await page.goto(`${address}/?choose`);
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
+  await expect(page.getByText('None yet.')).toBeVisible();
+  await expect(page.getByText('owner/private')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('when the account’s list cannot be reached, the browser’s is used and that is said; it is saved next time', async ({ page }) => {
+  await github(page);
+  await signIn(page);
+  await page.getByRole('button', { name: 'Add owner/repo to my projects' }).click();
+  await expect.poll(() => lists.get(7)).toEqual(['owner/repo']);
+
+  isListDown = true;
+  await add(page, 'owner/second');
+  await expect(page.getByRole('alert')).toContainText('could not be reached');
+  await page.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('could not be reached');
+  await expect(names(page)).toHaveCount(1);
+  await expect(listed(page, 'owner/second')).toBeVisible();
+
+  isListDown = false;
+  await page.reload();
+  await expect.poll(() => lists.get(7)).toEqual(['owner/second']);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(names(page)).toHaveCount(1);
+});
+
+test('a token that GitHub no longer knows ends the sign-in', async ({ page }) => {
+  await github(page);
+  await signIn(page);
+  await page.route(`${address}/api/projects`, (route) => route.fulfill({ status: 401, json: { error: 'token' } }));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Your sign-in has ended' })).toBeVisible();
+});
+
+test('TC-6: the lines of a sign-in, a saved list and a refused sign-in name no code, token or name', async ({ page }) => {
+  await github(page);
+  await signIn(page);
+  await page.getByRole('button', { name: 'Add owner/repo to my projects' }).click();
+  await expect.poll(() => lists.get(7)).toEqual(['owner/repo']);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  user = { id: 8, login: 'somebody-else' };
+  await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
+  await expect(page.getByText('may not sign in here yet')).toBeVisible();
+
+  const said = lines.map((line) => JSON.parse(line) as { event: string; outcome: string; reason: string });
+  expect(said.map((l) => `${l.event} ${l.outcome} ${l.reason}`)).toEqual(expect.arrayContaining(['sign_in ok ok', 'projects_read ok ok', 'projects_saved ok ok', 'sign_in refused not_listed']));
+  for (const secret of [TOKEN, 'code-of-the-test', 'secret-of-the-test', 'owner', 'somebody']) expect(lines.join('')).not.toContain(secret);
 });

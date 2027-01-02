@@ -91,7 +91,8 @@ then "Add to Home Screen". There is no service worker, so no old copy can stick.
 
 When a newer build is online, an open page says so and offers a Reload button. It never reloads by itself.
 
-Every page has "My projects" and sign-in at the top. Signing in lands on My projects, unless you signed in from a
+Every page has "My projects" and sign-in at the top. Signed in, that list is kept with your account, so a phone and a computer show the same one; signed out it
+stays in the browser. Signing in lands on My projects, unless you signed in from a
 repository's page. Opening the page without a repository in the address shows My projects when it has any, and otherwise
 the last repository, or on a first visit the demo.
 
@@ -106,8 +107,10 @@ so change both together.
 `npm run deploy:online` puts it online. Its hosting, with the rules for what the page may load and talk to, is the `app`
 target of [../firebase.json](../firebase.json).
 
-The one server part is [function/](function/): it trades the code GitHub gives at sign-in for a token, which takes the
-app's secret. It does not keep the token. For each answer it writes one log line with what happened and why, and never a
+The server part is [function/](function/), two small functions. One trades the code GitHub gives at sign-in for a
+token, which takes the app's secret. The other keeps My projects: it asks GitHub whose token it was given, and stores
+one Firestore document for each account, with the names of the repositories and nothing else. The database is closed to
+browsers ([firestore.rules](firestore.rules)). Neither keeps the token. For each answer it writes one log line with what happened and why, and never a
 code, a token, an account, a repository or a file ([function/log.js](function/log.js)).
 
 ### Setting up the sign-in (once)
@@ -121,6 +124,14 @@ the client secret, and it goes straight into Secret Manager: it is not shown and
 fills [function/app.json](function/app.json) with the app's client id and slug, which are public, and starts the sign-in
 list with your account in `function/.env.laneconductor-site` (not in the repository; the checkout that deploys needs it).
 The app is public, so you can also install it on an organisation's repositories; who may sign in is the list.
+
+Also once, before the first deploy that has My projects on the server, make its database (its place cannot be changed
+later):
+
+    gcloud firestore databases create --project=laneconductor-site --database=boardroom --location=us-central1 --type=firestore-native --delete-protection
+
+Its id is the function's parameter `BOARDROOM_DATABASE`, "boardroom" when left out. The account the functions run as
+must be allowed to use Firestore (`roles/datastore.user`, which the default account's Editor role includes).
 
 Then:
 
