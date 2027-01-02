@@ -1,5 +1,7 @@
 // The one thing a web page cannot do when signing in with GitHub: trade the code for a token, which takes the app's secret.
-// It stores nothing and logs nothing. The page compares `state`; GitHub checks the PKCE verifier.
+// It stores nothing, and logs only what happened and why (log.js). The page compares `state`; GitHub checks the PKCE verifier.
+
+import { record } from './log.js';
 
 const TOKEN_URL = 'https://github.com/login/oauth/access_token';
 const API = 'https://api.github.com';
@@ -32,9 +34,15 @@ async function revoke(token, { clientId, clientSecret, fetch }) {
 
 /**
  * @param request `{ method, path, origin, type, size, body }` of what came in.
- * @param settings `{ clientId, clientSecret, allowedIds, origin, fetch }`.
+ * @param settings `{ clientId, clientSecret, allowedIds, origin, fetch, log }`.
  */
 export async function exchange(request, settings) {
+  const answered = await trade(request, settings);
+  record(settings.log, 'sign_in', answered);
+  return answered;
+}
+
+async function trade(request, settings) {
   const { clientId, clientSecret, allowedIds, origin, fetch } = settings;
   const refused = wrong(request, origin);
   if (refused) return refused;

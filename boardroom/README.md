@@ -103,7 +103,8 @@ so change both together.
 target of [../firebase.json](../firebase.json).
 
 The one server part is [function/](function/): it trades the code GitHub gives at sign-in for a token, which takes the
-app's secret. It stores nothing and logs nothing.
+app's secret. It does not keep the token. For each answer it writes one log line with what happened and why, and never a
+code, a token, an account, a repository or a file ([function/log.js](function/log.js)).
 
 ### Setting up the sign-in (once)
 
