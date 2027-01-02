@@ -2,7 +2,7 @@
 
 ## Test Commands
 
-In `boardroom/`: `npm run typecheck`, `npm test`, `npm run test:emulators` (needs Java and the firebase CLI), `npm run test:e2e`; see conductor/quality-gate.md.
+In `boardroom/`: `npm run typecheck`, `npm test`, `npm run test:emulators` (needs Java, the firebase CLI and a local Postgres), `npm run test:e2e`; see conductor/quality-gate.md.
 
 ## Test Cases
 

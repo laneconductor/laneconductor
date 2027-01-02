@@ -11,16 +11,16 @@ Owner, 2027-01-02: before a movie is made, the basic flow must work: sign in wit
 - REQ-3: signed in, My projects is kept on our side under the GitHub account, so a phone and a computer show the same list. Signed out it stays in the browser, as now.
 - REQ-4: the app can be installed on a phone, and says when a newer version is live, with a button that reloads.
 - REQ-5: the function writes structured logs with Pino: outcome and reason. Never a code, a token, a name of an account or of a repository, or file content.
-- REQ-6: all of it runs and is tested on one computer with the Firebase emulators, without production data. No mail tool: the app sends no mail.
+- REQ-6: all of it runs and is tested on one computer with the Firebase emulators and a local Postgres, without production data. No mail tool: the app sends no mail.
 
 ## Decisions
 
 - 2027-01-02: sign-in stays with the read-only GitHub App and the small function, not Firebase sign-in, because saving the list does not need it.
-- 2027-01-02: the list is read and written through the function, which asks GitHub who the token belongs to, and lies in Firestore closed to browsers. The page gets no database library.
+- 2027-01-02: the list is read and written through the function, which asks GitHub who the token belongs to. The page gets no database library.
+- 2027-01-02: the list is a relational table in a Postgres database of its own at Neon, in the United States, not Firestore. Owner: prefers relational, and it is easier to query and look after. The database of the old worker tier stays as it is.
 - 2027-01-02: install works without a caching service worker, so that no old copy can stick.
 - 2027-01-02: names added while signed out join the list of the next account that signs in on that browser (the Terms say so).
 
 ## Open for the owner
 
-- Creating the database and deploying: only on the owner's yes. The Terms page changes with it.
-- The database's location, which cannot be changed later. Built for us-central1, beside the functions; it is named in the create command, firebase.json and the Terms.
+- The functions run as the project's shared account. An account of their own, which can read only their own secrets, would be tighter.

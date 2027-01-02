@@ -10,7 +10,7 @@
 
 - [x] My projects: choose private and public repositories, kept in this browser (branch track-10169)
 - [x] Merge and deploy (only on the owner's yes)
-- [ ] Keep the list across computers (built in Phase 4, works once deployed)
+- [x] Keep the list across computers (built in Phase 4)
 
 ## Phase 3: A newer version, install, logs
 
@@ -22,7 +22,8 @@
 
 - [x] Top of every page: My projects, sign in or out (REQ-1)
 - [x] Land on My projects after signing in and when opening the app, on the first screen (REQ-2)
-- [x] The list kept under the account, through the function, in Firestore (REQ-3)
+- [x] The list kept under the account, through the function, in Postgres (REQ-3)
 - [x] Emulator setup and tests against it; the Terms text (REQ-3, REQ-6)
-- [ ] Merge, create the database and deploy (only on the owner's yes)
-- [ ] Give the functions their own account, limited to this database (only on the owner's yes)
+- [x] Merge, create the database and deploy (only on the owner's yes)
+- [ ] Owner tries it: sign in, add a project, see it on a second device, install on a phone
+- [ ] Give the functions their own account, which reads only their own secrets (only on the owner's yes)
