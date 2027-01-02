@@ -334,7 +334,7 @@ test('a track’s plan is read from GitHub, as text only', async ({ page }) => {
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByRole('button', { name: /^Go to / }).click();
-  await page.getByRole('button', { name: 'Read the plan of track 9' }).first().click();
+  await page.getByRole('button', { name: 'Read track 9' }).first().click();
   const dialog = page.getByRole('dialog', { name: /^Track 9/ });
   // It opens on what the track is about; the plan is one tap away.
   await expect(dialog.getByRole('button', { name: 'About' })).toHaveAttribute('aria-pressed', 'true');

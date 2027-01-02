@@ -75,7 +75,7 @@ const office = page.getByRole('button', { name: /Call the board meeting/ });
 await office.waitFor();
 await page.evaluate(() => document.fonts.ready);
 // The shot starts on the office itself.
-await page.evaluate((y) => window.scrollTo(0, y), (await topOf(office)) - 640);
+await page.evaluate((y) => window.scrollTo(0, y), (await topOf(office)) - 555);
 await page.waitForTimeout(700);
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 1920, maxHeight: 1080 });
 const started = Date.now();
@@ -109,7 +109,7 @@ const lines = said.reduce((all, [who, line]) => { (all[who] ??= []).push(line); 
 await page.setContent(panel('Claude’s answer, a real run, shortened',
   Object.entries(lines).map(([who, list], i) => `<div class="say" style="opacity:0;transition:opacity .6s;margin-top:20px"><div style="font:800 24px system-ui;color:${i ? '#8fd3c1' : '#ff9f9f'}">${who}</div><div style="font:500 27px/1.45 system-ui;margin-top:6px">${list.join(' … ')}</div></div>`).join('')));
 const show = (n) => page.evaluate((n) => { document.querySelectorAll('.say')[n].style.opacity = '1'; }, n);
-await caption('Two roles, two views.');
+await caption('Each role sees something else.');
 await until(28.6);
 await show(0);
 await until(33);
