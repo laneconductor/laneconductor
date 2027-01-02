@@ -3,12 +3,14 @@ import { LONGEST_FILE, type ProjectFile } from '../../shared/api.ts';
 import { forPasting } from './desk/forClaude.ts';
 
 const focus = 'focus-visible:outline focus-visible:outline-4 focus-visible:outline-ink disabled:opacity-50';
+/** A button stands up from the page, and goes down when it is pressed. */
+const main = 'rounded-2xl border-b-[5px] border-lampEdge bg-lamp text-night px-6 py-3 text-lg font-extrabold enabled:active:translate-y-[3px] enabled:active:border-b-2';
 
 export function MainButton({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" {...props} className={`rounded-xl bg-lamp text-night px-6 py-3 text-lg font-bold enabled:hover:brightness-95 ${focus} ${className}`} />;
+  return <button type="button" {...props} className={`${main} enabled:hover:brightness-105 ${focus} ${className}`} />;
 }
 
-const side = `rounded-xl border-2 border-ink px-5 py-2 font-semibold ${focus}`;
+const side = `rounded-2xl border-2 border-b-[5px] border-ink bg-card px-5 py-2 font-bold active:translate-y-[3px] active:border-b-2 ${focus}`;
 /** For a note on a room's board, in its own colour of text. */
 const small = `rounded-lg border border-current px-2.5 py-0.5 text-sm font-semibold ${focus}`;
 
@@ -26,7 +28,7 @@ export function QuietButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
 }
 
 export function SideLink({ small: isSmall = false, main = false, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { small?: boolean; /** The next thing to do here. */ main?: boolean }) {
-  return <a {...props} className={main ? `rounded-xl bg-lamp text-night px-6 py-3 text-lg font-bold hover:brightness-95 ${focus}` : isSmall ? small : `${side} hover:bg-ground`} />;
+  return <a {...props} className={main ? `rounded-2xl border-b-[5px] border-lampEdge bg-lamp text-night px-6 py-3 text-lg font-extrabold hover:brightness-105 active:translate-y-[3px] active:border-b-2 ${focus}` : isSmall ? small : `${side} hover:bg-ground`} />;
 }
 
 /**

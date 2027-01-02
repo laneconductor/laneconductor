@@ -1,15 +1,19 @@
 import { useRef, useState } from 'react';
-import { daysUntil, isSoon, type BoardList, type ReadyText, type Step } from '../../../shared/api.ts';
+import { daysUntil, isSoon, type BoardList, type ReadyText, type Step, type Track } from '../../../shared/api.ts';
 import { useAway } from '../away.ts';
 import { ClaudeForm } from '../desk/ClaudeForm.tsx';
 import { AskClaude, Trust } from '../online/AskClaude.tsx';
-import { doneMessage } from '../online/messages.ts';
+import { answerMessage, doneMessage } from '../online/messages.ts';
 import { doneWith, today, type Where } from '../desk/forClaude.ts';
 import { Write } from '../Write.tsx';
 import { dayName, inWords } from './ComingUp.tsx';
 import { ReadPlan } from './ReadPlan.tsx';
+import { laneName } from './RoomWall.tsx';
 import { ToClaude } from './ToClaude.tsx';
 import { Copy, Fold, MainButton, runsTooLong, SideButton } from '../parts.tsx';
+
+/** Where an owner action breaks into its parts: at "; ", and not inside brackets. */
+const PARTS = /; (?![^()]*\))/;
 
 const soonBy = (s: Step) => isSoon(s, today()) ? s.due : null;
 const sameRank = (a: Step, b: Step) => soonBy(a) === soonBy(b) && a.servesGoal === b.servesGoal && a.blocked === b.blocked && a.behind === b.behind;
@@ -83,7 +87,7 @@ export function NextLine({ list, isQuiet, steps, at, onGo, onStay, onMove, witho
       <div className="min-w-0 grow basis-80 break-words">
         <h2 className="text-2xl font-extrabold">Do this next, in {room ?? 'Strategy'}</h2>
         {due && <p className="mt-1 font-bold">By {dayName(due)}, {inWords(daysUntil(due, today()))}</p>}
-        <p className="mt-1 line-clamp-2 text-lg" dir="auto">{todo.split('; ')[0]}</p>
+        <p className="mt-1 line-clamp-2 text-lg" dir="auto">{todo.split(PARTS)[0]}</p>
         {runningSince && <p className="mt-1 font-semibold">{runsTooLong(runningSince)}</p>}
       </div>
       <div className="flex flex-wrap gap-3">
@@ -100,10 +104,10 @@ export function NextLine({ list, isQuiet, steps, at, onGo, onStay, onMove, witho
   );
 }
 
-type Props = { where: Where; list: BoardList | null; /** It is the one the office points at. */ isNext: boolean; steps: Step[]; step: Step; /** The owner works on this one, so it stays here. */ onStay: () => void; hasGoal: boolean; withoutReason: number };
+type Props = { where: Where; /** The step's track as its files have it. */ track: Track | undefined; list: BoardList | null; /** It is the one the office points at. */ isNext: boolean; steps: Step[]; step: Step; /** The owner works on this one, so it stays here. */ onStay: () => void; hasGoal: boolean; withoutReason: number };
 
 /** In a room: what the owner has to do there, how, with what, and a way to say that it is done. */
-export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, withoutReason }: Props) {
+export function NextStep({ where, track, list, isNext, steps, step, onStay, hasGoal, withoutReason }: Props) {
   const [saying, setSaying] = useState(false);
   const away = useAway();
   const card = useRef<HTMLElement>(null);
@@ -111,7 +115,7 @@ export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, wi
   const silent = silentOf(withoutReason);
   const { room, todo, howTo, texts, due, number, forClaude, listed, runningSince } = step;
   const isQuestion = todo.trimEnd().endsWith('?');
-  const [first, ...rest] = todo.split('; ');
+  const [first, ...rest] = todo.split(PARTS);
   const ready = texts.filter((t) => t.text !== null).length;
   return (
     <section ref={card} tabIndex={-1} aria-label={isNext ? 'Next step' : `To do in ${room ?? 'Strategy'}`} className="rounded-2xl bg-card p-6 outline-none sm:px-8">
@@ -145,12 +149,13 @@ export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, wi
           {silent && <p className="mt-1 text-ink/80">{silent}</p>}
         </div>
         <div className="flex shrink-0 flex-col items-start gap-3 lg:w-72 lg:items-stretch">
-          {!away && !saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'I’ve done it'}</MainButton>}
+          {!away && !saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'Done and verified, close it'}</MainButton>}
           {away && !forClaude && number !== null && (
-            <div className="flex flex-wrap gap-3 lg:flex-col"><AskClaude main message={doneMessage(number)} label={isQuestion ? 'Answer it' : 'I’ve done it'} name={`${isQuestion ? 'Answer' : 'I’ve done'} track ${number}`} /></div>
+            <div className="flex flex-wrap gap-3 lg:flex-col"><AskClaude main message={isQuestion ? answerMessage(number) : doneMessage(number)} label={isQuestion ? 'Answer it' : 'Done and verified, close it'} name={isQuestion ? `Answer track ${number}` : `Done and verified, close track ${number}`} /></div>
           )}
           <ToClaude where={where} track={step} main={forClaude || (away !== null && number === null)} />
-          {!away && !saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>I’ve done it</SideButton>}
+          {!away && !saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>Done and verified, close it</SideButton>}
+          {track && <p className="text-ink/80">Track {track.number} is in {laneName(track.lane)}{track.progress === null ? '' : `, at ${track.progress}%`}. It closes only when nothing else in its plan is open.</p>}
         </div>
       </div>
       {away && <div className="mt-4"><Trust /></div>}

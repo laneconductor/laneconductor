@@ -12,7 +12,9 @@ import { Copy, input, MainButton, Problem, SideButton, SideLink } from '../parts
 import { ProjectView } from '../ProjectView.tsx';
 import { demoSource } from './demo.ts';
 import { browserKept, memoryKept } from './kept.ts';
+import { Masthead } from './Masthead.tsx';
 import { Repositories } from './Repositories.tsx';
+import { Foot, Terms } from './Terms.tsx';
 import { CHOSEN, forget, githubApp, hasRunOut, session, signIn, type App, type Session } from './signin.ts';
 
 const LAST = 'boardroom-repository';
@@ -255,9 +257,13 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
   return (
     <AwayContext.Provider value={{ repo: isDemo ? null : name }}>
       {isDemo && (
-        <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-card px-5 py-4">
-          <p className="min-w-0 grow basis-72"><strong>See how it works on LaneConductor’s own project</strong>, as it is on GitHub. Here the buttons only show what they would say to Claude.</p>
-          <SideLink main href="/?choose">Try it with your project</SideLink>
+        <div className="mb-6">
+          <Masthead>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <SideLink main href="/?choose">Try it with your project</SideLink>
+              <p className="min-w-0 grow basis-72"><strong>See how it works on LaneConductor’s own project</strong>, below, as it is on GitHub. Here the buttons only show what they would say to Claude.</p>
+            </div>
+          </Masthead>
         </div>
       )}
       {trouble && (
@@ -295,7 +301,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 text-[17px] leading-normal">
       {problem && <div className="mb-5"><Problem>{problem}</Problem></div>}
-      {hasEnded ? (
+      {query.has('terms') ? <Terms /> : hasEnded ? (
         <div className="flex flex-col items-start gap-4">
           <h1 className="text-3xl font-extrabold">Your sign-in has ended</h1>
           <p className="max-w-prose">It lasts 8 hours. Sign in again to come back to where you were.</p>
@@ -306,10 +312,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
         </div>
       ) : query.get('demo') === 'bakery' ? <Demo /> : query.has('demo') || isFirstVisit ? <Repository repo={DEMO} app={null} signedIn={null} onEnded={onEnded} isDemo /> : repo ? <Repository repo={repo} app={app} signedIn={signedIn} onEnded={onEnded} /> : (
         <div className="flex flex-col gap-6">
-          <div>
-            <h1 className="text-4xl font-extrabold">LC Boardroom</h1>
-            <p className="mt-2 max-w-prose text-xl">Your LaneConductor tracks as an office: what needs you, room by room. The talking happens in Claude.</p>
-          </div>
+          <Masthead withOffice />
           {query.has('repo') && <Problem>Write the repository as owner/name.</Problem>}
           <Account app={app} signedIn={signedIn} />
           {app && signedIn && <Repositories app={app} session={signedIn} onOpen={openRepository} onEnded={onEnded} />}
@@ -318,6 +321,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
           <Limits canSignIn={Boolean(app)} />
         </div>
       )}
+      <Foot />
     </main>
   );
 }

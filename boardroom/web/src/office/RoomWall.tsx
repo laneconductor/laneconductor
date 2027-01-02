@@ -12,7 +12,7 @@ import { ToClaude } from './ToClaude.tsx';
 const HOW: Record<Progress['state'], string> = { not_started: 'Not started.', working: 'In progress.', stuck: 'It waits, and does not say for what.', done: 'Done.' };
 
 /** As in "quality-gate": "Quality gate". */
-const laneName = (lane: string) => lane.charAt(0).toUpperCase() + lane.slice(1).replaceAll('-', ' ');
+export const laneName = (lane: string) => lane.charAt(0).toUpperCase() + lane.slice(1).replaceAll('-', ' ');
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink';
 
 /** A note's place on the wall, for moving it. `running`: Claude may be at work on it. */

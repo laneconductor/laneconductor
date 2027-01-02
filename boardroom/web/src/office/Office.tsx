@@ -38,7 +38,7 @@ function Head({ room }: { room: Room }) {
   const { head } = PLACES[room];
   return head && (
     <g data-moves={room}>
-      <clipPath id={id}><ellipse cx={head[0]} cy={head[1] - 2} rx="32" ry="32" /></clipPath>
+      <clipPath id={id}><ellipse cx={head[0]} cy={head[1]} rx={head[2]} ry={head[3]} /></clipPath>
       <g clipPath={`url(#${id})`}><image className="nod" href={picture} width={WIDTH} height={HEIGHT} /></g>
     </g>
   );
