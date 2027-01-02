@@ -10,3 +10,4 @@
 - 2027-01-02 11:31Z ✅ Owner said yes: merged (980fa1c6) and deployed (boardroomToken function and the app site only). Live: a made-up code gets 401 refused, another origin 403. No real sign-in yet; no independent review or quality gate run.
 - 2027-01-02 11:56Z ℹ️ Online app: reading a track's plan, spec and tests is merged and live (eb7f8c38). Terms and privacy page and a masthead are built on branch track-10177 (37cc4cba), 287 unit and 59 browser tests passed; not merged or deployed, waiting for the owner to read the terms.
 - 2027-01-02 12:18Z ✅ Deployed to app.laneconductor.com with the owner's yes: terms and privacy page, warmer look, "Done and verified, close it" (an answer closes nothing), a head nod that no longer moves the desk. Merge 0de94985; 289 unit, 7 function, 59 browser tests passed.
+- 2027-01-02 14:04Z 🚀 LaneConductor logo on every page and the tab: merged and deployed to app.laneconductor.com on the owner's word.
