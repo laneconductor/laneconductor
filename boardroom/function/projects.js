@@ -72,7 +72,8 @@ async function serve(request, settings) {
     return answer(200, { names });
   } catch (error) {
     // The database's own number of the error, not its words: those can name the account's record.
-    return refuse(502, 'store', typeof error?.code === 'number' ? error.code : undefined);
+    // Postgres's code for it, such as 28P01, or the network's, such as ECONNREFUSED.
+    return refuse(502, 'store', /^[A-Z0-9_]{2,20}$/.test(error?.code) ? error.code : undefined);
   }
 }
 

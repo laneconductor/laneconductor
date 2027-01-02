@@ -108,10 +108,11 @@ so change both together.
 target of [../firebase.json](../firebase.json).
 
 The server part is [function/](function/), two small functions. One trades the code GitHub gives at sign-in for a
-token, which takes the app's secret. The other keeps My projects: it asks GitHub whose token it was given, and stores
-one Firestore document for each account, with the names of the repositories and nothing else. The database is closed to
-browsers ([firestore.rules](firestore.rules)). Neither keeps the token. For each answer it writes one log line with what happened and why, and never a
-code, a token, an account, a repository or a file ([function/log.js](function/log.js)).
+token, which takes the app's secret. The other keeps My projects: it asks GitHub whose token it was given, and keeps
+the names of the account's repositories in one Postgres table ([function/schema.sql](function/schema.sql)), and nothing
+else. Only that function has the database's address. Neither keeps the token. For each answer it writes one log line
+with what happened and why, and never a code, a token, an account, a repository or a file
+([function/log.js](function/log.js)).
 
 ### Setting up the sign-in (once)
 
@@ -125,13 +126,13 @@ fills [function/app.json](function/app.json) with the app's client id and slug, 
 list with your account in `function/.env.laneconductor-site` (not in the repository; the checkout that deploys needs it).
 The app is public, so you can also install it on an organisation's repositories; who may sign in is the list.
 
-Also once, before the first deploy that has My projects on the server, make its database (its place cannot be changed
-later):
+Also once, before the first deploy that has My projects on the server, make a Postgres database (ours is a project at
+[Neon](https://neon.com), in the United States), run [function/schema.sql](function/schema.sql) on it, and put its
+connection string into the secret the function reads:
 
-    gcloud firestore databases create --project=laneconductor-site --database=boardroom --location=us-central1 --type=firestore-native --delete-protection
+    firebase functions:secrets:set BOARDROOM_DATABASE_URL --project laneconductor-site
 
-Its id is the function's parameter `BOARDROOM_DATABASE`, "boardroom" when left out. The account the functions run as
-must be allowed to use Firestore (`roles/datastore.user`, which the default account's Editor role includes).
+It asks for the string, which is not written to a file.
 
 Then:
 
@@ -146,10 +147,13 @@ To let someone else sign in, add their numeric GitHub account id to `BOARDROOM_A
 
 `npm run dev` rebuilds the page when a file in `web/` changes; reload to see it. Restart it after a change in `server/`.
 
-`npm run emulators` runs the online page's two functions, its database and its hosting on this computer with Firebase's
-emulators, under the made-up project `demo-boardroom`, with a stand-in for GitHub
-([scripts/stand-in-github.ts](scripts/stand-in-github.ts)); nothing real can be reached, and Ctrl+C stops them.
-`npm run test:emulators` runs the functions' tests against them. Both need Java and the `firebase` command line tool. Their
+`npm run emulators` runs the online page's two functions and its hosting on this computer with Firebase's emulators,
+under the made-up project `demo-boardroom`, with a stand-in for GitHub
+([scripts/stand-in-github.ts](scripts/stand-in-github.ts)) and a Postgres database of this computer,
+`boardroom_test`, which it makes if needed; `BOARDROOM_TEST_DATABASE_URL` names another one, ending in `_test`. Nothing
+real can be reached, and Ctrl+C stops them.
+`npm run test:emulators` runs the functions' tests against them, and empties that table first. Both need Java, the
+`firebase` command line tool and a Postgres server on this computer. Their
 ports are in [firebase.emulators.json](firebase.emulators.json). Signing in from the page itself does not work there:
 GitHub sends people back to the real address only.
 

@@ -95,13 +95,6 @@
       ]
     }
   ],
-  "firestore": [
-    {
-      "database": "boardroom",
-      "location": "us-central1",
-      "rules": "boardroom/firestore.rules"
-    }
-  ],
   "functions": [
     {
       "codebase": "default",

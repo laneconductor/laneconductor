@@ -85,10 +85,10 @@ describe('My projects on the server', () => {
 
   test('GitHub or the database not answering is said, and the log says which', async () => {
     for (const status of [401, 422, 500]) assert.deepEqual(await projects(get(), world({ status }).settings), { status: 502, body: { error: 'github' } }, String(status));
-    const broken = world({ store: { read: async () => { throw Object.assign(new Error('projects/7 not found'), { code: 5 }); } } });
+    const broken = world({ store: { read: async () => { throw Object.assign(new Error('password of account 7'), { code: '28P01' }); } } });
     assert.deepEqual(await projects(get(), broken.settings), { status: 502, body: { error: 'store' } });
     const line = JSON.parse(broken.lines[0]);
-    assert.deepEqual([line.severity, line.event, line.outcome, line.reason, line.detail], ['ERROR', 'projects_read', 'failed', 'store', 5]);
+    assert.deepEqual([line.severity, line.event, line.outcome, line.reason, line.detail], ['ERROR', 'projects_read', 'failed', 'store', '28P01']);
     assert.ok(!broken.lines[0].includes('projects/7'));
   });
 
