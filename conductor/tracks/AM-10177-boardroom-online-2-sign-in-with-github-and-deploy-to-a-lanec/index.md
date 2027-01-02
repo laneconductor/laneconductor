@@ -1,9 +1,9 @@
 # Track AM-10177: Boardroom online 2: sign in with GitHub and deploy to a laneconductor.com subdomain
 
-**Lane**: implement
-**Lane Status**: waiting
-**Progress**: 90%
-**Phase**: Online; no real sign-in tried yet
+**Lane**: done
+**Lane Status**: success
+**Progress**: 100%
+**Phase**: Done: sign-in and private reading checked by the owner
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
@@ -20,5 +20,3 @@ Related: AM-10121 (a connector that lets chat and the phone app write tracks thr
 
 Moved here from REQ-6 of AM-10164.
 **Summary**: The owner wants to open the Boardroom from anywhere, also from a phone: a website on a subdomain of laneconductor.com, signing in with GitHub and reading the owner's own repositories, private ones too
-**Waiting for reply**: yes
-**Owner Action**: Install the GitHub app on a private repository, then sign in at app.laneconductor.com and open it

@@ -18,7 +18,7 @@
 - [x] Choose from the installed repositories (REQ-1)
 - [x] Read private files in batches; try first that GitHub's GraphQL accepts the browser's request (REQ-4)
 - [x] Clear the token and what was read on sign-out (REQ-4)
-- [ ] Check with a real sign-in that GitHub gives a private file's text (REQ-4)
+- [x] Check with a real sign-in that GitHub gives a private file's text (REQ-4)
 
 ## Phase 3: Waiting to be merged
 
@@ -32,6 +32,6 @@
 
 - [x] The content security policy and a check that crawling wakes no function (REQ-6, REQ-7)
 - [x] The scoped deploy command (REQ-8)
-- [ ] The owner sets a budget alert and approves the deploy (REQ-8)
+- [x] The owner sets a budget alert and approves the deploy (REQ-8)
 - [x] Update `conductor/deployment-stack.md` and the README
-- [ ] After the deploy, the owner tries it from a phone (TC-14)
+- [x] After the deploy, the owner tries it from a phone (TC-14)
