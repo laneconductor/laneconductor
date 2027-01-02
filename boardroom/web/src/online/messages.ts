@@ -19,6 +19,9 @@ export const goalMessage = `Set the goal of this repository in conductor/kpis.md
 
 export const stepMessage = (track: number) => `Read LaneConductor track ${track} of this repository, in the folder under conductor/tracks/ whose name has the number ${track}. Tell me in a few lines what it waits for from me, then help me do it, one question at a time. When something is done or decided, write it into the track. ${SAFE}`;
 
+/** Records what the owner did, and starts nothing: a check or an answer is not a request for work. */
+export const doneMessage = (track: number) => `I have done what LaneConductor track ${track} of this repository waits for from me. Read the index.md in the folder under conductor/tracks/ whose name has the number ${track}. Tell me in one line what it waited for; if it needs an answer or a result from me, ask me for it. Then record that in the track and remove its waiting markers. Do nothing else: no meeting, no review and no other work. ${SAFE}`;
+
 export const itemMessage = (at: number) => `Look at item ${at} under "## Now" in conductor/boardroom.md of this repository. Find its track under conductor/tracks/, or propose a new one, then help me with the item, one question at a time. ${SAFE}`;
 
 export const moveMessage = (track: number, lane: string) => `Move LaneConductor track ${track} of this repository to the lane ${lane}: in the index.md of its folder under conductor/tracks/, set **Lane** to ${lane} and **Lane Status** to queue, and change nothing else. Show me the change first. ${SAFE}`;

@@ -293,6 +293,19 @@ test('what the repository does not have yet is named, each with its request for 
   expect(problems).toEqual([]);
 });
 
+test('what waits for the owner can be recorded as done, with a request that starts no other work', async ({ page }) => {
+  await track(9, 'Try the button', ['**Lane**: implement', '**Lane Status**: waiting', '**Waiting for reply**: yes', '**Owner Action**: Try the button']);
+  await github(page);
+  await page.goto(`${address}/?repo=owner/repo`);
+  await page.getByRole('button', { name: /^Go to / }).click();
+  const done = page.getByRole('link', { name: /^(I’ve done|Answer) track \d+$/ });
+  await expect(done).toHaveAttribute('href', /&q=I%20have%20done/);
+  expect(decodeURIComponent((await done.getAttribute('href'))!)).toContain('Do nothing else');
+  await expect(page.getByRole('link', { name: /^Work on it with Claude, track/ })).toBeVisible();
+  await onlyWebControls(page, 'the step that waits for the owner');
+  expect(problems).toEqual([]);
+});
+
 test('TC-12: moving a note asks Claude with the lane and the number only', async ({ page }) => {
   await track(20, 'Call the shops', ['**Lane**: implement', '**Lane Status**: running', '**Type**: sales']);
   await github(page);

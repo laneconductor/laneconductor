@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { daysUntil, isSoon, type BoardList, type ReadyText, type Step } from '../../../shared/api.ts';
 import { useAway } from '../away.ts';
 import { ClaudeForm } from '../desk/ClaudeForm.tsx';
-import { Trust } from '../online/AskClaude.tsx';
+import { AskClaude, Trust } from '../online/AskClaude.tsx';
+import { doneMessage } from '../online/messages.ts';
 import { doneWith, today, type Where } from '../desk/forClaude.ts';
 import { Write } from '../Write.tsx';
 import { dayName, inWords } from './ComingUp.tsx';
@@ -143,7 +144,10 @@ export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, wi
         </div>
         <div className="flex shrink-0 flex-col items-start gap-3 lg:w-72 lg:items-stretch">
           {!away && !saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'I’ve done it'}</MainButton>}
-          <ToClaude where={where} track={step} main={forClaude || away !== null} />
+          {away && !forClaude && number !== null && (
+            <div className="flex flex-wrap gap-3 lg:flex-col"><AskClaude main message={doneMessage(number)} label={isQuestion ? 'Answer it' : 'I’ve done it'} name={`${isQuestion ? 'Answer' : 'I’ve done'} track ${number}`} /></div>
+          )}
+          <ToClaude where={where} track={step} main={forClaude || (away !== null && number === null)} />
           {!away && !saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>I’ve done it</SideButton>}
         </div>
       </div>
