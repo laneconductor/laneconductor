@@ -95,24 +95,24 @@ app's secret. It stores nothing and logs nothing.
 
 ### Setting up the sign-in (once)
 
-In this order, before the first deploy:
+Before the first deploy, signed in to `firebase`, run from `boardroom/`:
 
-1. Register a GitHub app (<https://github.com/settings/apps/new>):
-   - Homepage URL `https://app.laneconductor.com`, callback URL `https://app.laneconductor.com/` (with the closing `/`).
-   - "Expire user authorization tokens" on.
-   - "Request user authorization (OAuth) during installation" **off**, and Setup URL `https://app.laneconductor.com/?choose`.
-   - "Enable Device Flow" off, and the webhook's "Active" off.
-   - Repository permissions: Contents read-only (Metadata read-only comes with it), nothing else.
-   - "Where can this GitHub App be installed?": "Only on this account" reaches that account's repositories only; "Any
-     account" also an organisation's. Who may sign in is step 4 either way.
-2. Put its client id and slug, which are public, in [function/app.json](function/app.json). While the client id is empty
-   the page has no sign-in button.
-3. Generate a client secret and give it to Secret Manager yourself, never to a file of the repository:
-   `firebase functions:secrets:set BOARDROOM_GITHUB_CLIENT_SECRET --project laneconductor-site`
-4. Say who may sign in, in `function/.env.laneconductor-site` of the checkout that deploys (not in the repository):
-   `BOARDROOM_ALLOWED_IDS=` and GitHub's numeric account ids with commas between them (`gh api user --jq .id` gives
-   yours).
-5. Set a budget alert in Google Cloud Billing, and after the deploy install the app on the repositories you want to see.
+    node scripts/register-github-app.ts
+
+It opens a page on your computer with one button. GitHub then shows the new app's name, which you confirm. GitHub makes
+the client secret, and it goes straight into Secret Manager: it is not shown and not written to a file. The script also
+fills [function/app.json](function/app.json) with the app's client id and slug, which are public, and starts the sign-in
+list with your account in `function/.env.laneconductor-site` (not in the repository; the checkout that deploys needs it).
+The app is public, so you can also install it on an organisation's repositories; who may sign in is the list.
+
+Then:
+
+- On the app's settings page check: "Expire user authorization tokens" on, "Enable Device Flow" off, the webhook's
+  "Active" off. The first one is why a sign-in ends after 8 hours, so check it before deploying.
+- Set a budget alert in Google Cloud Billing, and after the deploy install the app on the repositories you want to see.
+
+To let someone else sign in, add their numeric GitHub account id to `BOARDROOM_ALLOWED_IDS`, with commas between ids
+(`gh api user --jq .id` gives yours).
 
 ## Work on it
 
