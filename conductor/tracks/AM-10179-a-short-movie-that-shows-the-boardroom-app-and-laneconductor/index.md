@@ -1,9 +1,9 @@
 # Track AM-10179: A short movie that shows the Boardroom app and LaneConductor
 
-**Lane**: plan
+**Lane**: backlog
 **Lane Status**: queue
 **Progress**: 0%
-**Phase**: New
+**Phase**: Idea, not planned yet
 **Type**: marketing
 **Merge Mode**: direct
 **Auto Run**: no
