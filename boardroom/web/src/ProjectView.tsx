@@ -204,7 +204,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer, wai
       <nav aria-label="In the office" className="flex flex-wrap gap-3 lg:justify-center">
         {desk && (running ? <MainButton onClick={() => go({ at: 'meeting', id: running.id })}>Back to your meeting</MainButton>
           : <MainButton onClick={() => go({ at: 'start', room: 'Strategy' })}>Call the board meeting</MainButton>)}
-        {away && <AskClaude main message={meetingMessage('Strategy')} label="Call the board meeting" />}
+        {away && <AskClaude main={!isUnset} message={meetingMessage('Strategy')} label="Call the board meeting" />}
         {away && <div className="w-full"><Trust /></div>}
         <Things said={notes(list, dates, desk ? unwrittenCount(desk.meetings) : 0)} onOpen={(at) => go({ at })} without={away ? 'meetings' : undefined} />
       </nav>
