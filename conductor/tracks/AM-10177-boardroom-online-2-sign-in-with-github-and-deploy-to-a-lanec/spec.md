@@ -39,6 +39,9 @@ Claude.
 - **GitHub lists branches by name only** (ordering by date is for tags), so all are listed, up to 1000, and the 20 with the
   newest commits are checked.
 - **The sign-in button shows only at `https://app.laneconductor.com`**, the one address GitHub sends people back to.
+- **The app is registered from a description** (GitHub's app manifest), by a script the owner runs: the owner did not
+  want to make the secret by hand, and GitHub accepts only a secret it made. The script passes it straight to Secret
+  Manager, without showing or storing it elsewhere, and drops the private key and webhook secret that come with it.
 
 ## Requirements
 
@@ -62,14 +65,14 @@ Claude.
 
 ## The owner's steps
 
-Register the GitHub App, put its client secret in Secret Manager, set a budget alert, approve each deploy, and install
-the app on the chosen repositories. The exact settings and their order are in `boardroom/README.md`. Claude does not
-handle the secret.
+Run `boardroom/scripts/register-github-app.ts` and confirm the app on GitHub, check the settings it names, set a budget
+alert, approve each deploy, and install the app on the chosen repositories. Their order is in `boardroom/README.md`.
+Claude does not handle the secret.
 
 ## Open, for the owner
 
 - **Who may sign in.** A private GitHub App can be installed only on the account that owns it, so it would reach one
-  account's repositories. Recommended: a public app, with the sign-in list holding only the owner at first.
+  account's repositories. The script registers a public app, with the sign-in list holding only the owner.
 
 ## Out of scope
 

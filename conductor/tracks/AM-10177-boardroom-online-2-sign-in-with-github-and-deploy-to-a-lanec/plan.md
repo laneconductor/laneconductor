@@ -5,7 +5,8 @@
 **Problem**: A web page cannot keep the secret that signing in needs.
 **Solution**: A GitHub App and one small function.
 
-- [ ] The owner registers the GitHub App (Contents read, Metadata read) and stores the secret (REQ-2)
+- [x] A script registers the app from a description and passes its secret to Secret Manager (REQ-2)
+- [ ] The owner runs it: the GitHub App (Contents read, Metadata read) and the stored secret (REQ-2)
 - [x] The function in its own codebase: exact path, `state` and PKCE, allow list, revoke, no logging (REQ-2, REQ-3, REQ-6)
 
 ## Phase 2: Signed-in reading

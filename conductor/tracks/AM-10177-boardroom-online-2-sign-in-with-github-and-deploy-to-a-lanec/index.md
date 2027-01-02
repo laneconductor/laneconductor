@@ -21,4 +21,4 @@ Related: AM-10121 (a connector that lets chat and the phone app write tracks thr
 Moved here from REQ-6 of AM-10164.
 **Summary**: The owner wants to open the Boardroom from anywhere, also from a phone: a website on a subdomain of laneconductor.com, signing in with GitHub and reading the owner's own repositories, private ones too
 **Waiting for reply**: yes
-**Owner Action**: Register the GitHub app, store its client secret, set a budget alert, then send me its client id and slug (steps in boardroom/README.md on branch track-10177)
+**Owner Action**: Run node .worktrees/10177/boardroom/scripts/register-github-app.ts (creates the GitHub app and saves its secret), check the 3 settings it names, and set a budget alert
