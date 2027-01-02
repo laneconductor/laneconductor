@@ -1,9 +1,9 @@
 # Track AM-10178: Text in project files never widens what Claude may do
 
-**Lane**: plan
-**Lane Status**: queue
+**Lane**: implement
+**Lane Status**: running
 **Progress**: 0%
-**Phase**: New
+**Phase**: Building
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
