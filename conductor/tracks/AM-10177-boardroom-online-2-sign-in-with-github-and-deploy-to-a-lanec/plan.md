@@ -6,7 +6,7 @@
 **Solution**: A GitHub App and one small function.
 
 - [x] A script registers the app from a description and passes its secret to Secret Manager (REQ-2)
-- [ ] The owner runs it: the GitHub App (Contents read, Metadata read) and the stored secret (REQ-2)
+- [x] The owner runs it: the GitHub App (Contents read, Metadata read) and the stored secret (REQ-2)
 - [x] The function in its own codebase: exact path, `state` and PKCE, allow list, revoke, no logging (REQ-2, REQ-3, REQ-6)
 
 ## Phase 2: Signed-in reading
