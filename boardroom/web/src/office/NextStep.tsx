@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { daysUntil, isSoon, type BoardList, type ReadyText, type Step } from '../../../shared/api.ts';
+import { daysUntil, isSoon, type BoardList, type ReadyText, type Step, type Track } from '../../../shared/api.ts';
 import { useAway } from '../away.ts';
 import { ClaudeForm } from '../desk/ClaudeForm.tsx';
 import { AskClaude, Trust } from '../online/AskClaude.tsx';
@@ -8,6 +8,7 @@ import { doneWith, today, type Where } from '../desk/forClaude.ts';
 import { Write } from '../Write.tsx';
 import { dayName, inWords } from './ComingUp.tsx';
 import { ReadPlan } from './ReadPlan.tsx';
+import { laneName } from './RoomWall.tsx';
 import { ToClaude } from './ToClaude.tsx';
 import { Copy, Fold, MainButton, runsTooLong, SideButton } from '../parts.tsx';
 
@@ -103,10 +104,10 @@ export function NextLine({ list, isQuiet, steps, at, onGo, onStay, onMove, witho
   );
 }
 
-type Props = { where: Where; list: BoardList | null; /** It is the one the office points at. */ isNext: boolean; steps: Step[]; step: Step; /** The owner works on this one, so it stays here. */ onStay: () => void; hasGoal: boolean; withoutReason: number };
+type Props = { where: Where; /** The step's track as its files have it. */ track: Track | undefined; list: BoardList | null; /** It is the one the office points at. */ isNext: boolean; steps: Step[]; step: Step; /** The owner works on this one, so it stays here. */ onStay: () => void; hasGoal: boolean; withoutReason: number };
 
 /** In a room: what the owner has to do there, how, with what, and a way to say that it is done. */
-export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, withoutReason }: Props) {
+export function NextStep({ where, track, list, isNext, steps, step, onStay, hasGoal, withoutReason }: Props) {
   const [saying, setSaying] = useState(false);
   const away = useAway();
   const card = useRef<HTMLElement>(null);
@@ -148,12 +149,13 @@ export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, wi
           {silent && <p className="mt-1 text-ink/80">{silent}</p>}
         </div>
         <div className="flex shrink-0 flex-col items-start gap-3 lg:w-72 lg:items-stretch">
-          {!away && !saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'I’ve done it'}</MainButton>}
+          {!away && !saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'I’ve done this step'}</MainButton>}
           {away && !forClaude && number !== null && (
-            <div className="flex flex-wrap gap-3 lg:flex-col"><AskClaude main message={doneMessage(number)} label={isQuestion ? 'Answer it' : 'I’ve done it'} name={`${isQuestion ? 'Answer' : 'I’ve done'} track ${number}`} /></div>
+            <div className="flex flex-wrap gap-3 lg:flex-col"><AskClaude main message={doneMessage(number)} label={isQuestion ? 'Answer it' : 'I’ve done this step'} name={isQuestion ? `Answer track ${number}` : `I’ve done this step of track ${number}`} /></div>
           )}
           <ToClaude where={where} track={step} main={forClaude || (away !== null && number === null)} />
-          {!away && !saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>I’ve done it</SideButton>}
+          {!away && !saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>I’ve done this step</SideButton>}
+          {track && <p className="text-ink/80">Track {track.number} is in {laneName(track.lane)}{track.progress === null ? '' : `, at ${track.progress}%`}. A step of yours does not close it by itself.</p>}
         </div>
       </div>
       {away && <div className="mt-4"><Trust /></div>}

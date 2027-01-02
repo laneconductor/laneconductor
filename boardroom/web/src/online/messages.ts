@@ -19,8 +19,11 @@ export const goalMessage = `Set the goal of this repository in conductor/kpis.md
 
 export const stepMessage = (track: number) => `Read LaneConductor track ${track} of this repository, in the folder under conductor/tracks/ whose name has the number ${track}. Tell me in a few lines what it waits for from me, then help me do it, one question at a time. When something is done or decided, write it into the track. ${SAFE}`;
 
+/** The app does not say where a track goes after a step: the track does. */
+export const NEXT_FROM_THE_TRACK = 'Where the track goes next comes from the track itself: if nothing in its plan is left open, tell me where its lane and conductor/workflow.json send it, and ask me before you move it. If something is left, it stays in its lane.';
+
 /** Records what the owner did, and starts nothing: a check or an answer is not a request for work. */
-export const doneMessage = (track: number) => `I have done what LaneConductor track ${track} of this repository waits for from me. Read the index.md in the folder under conductor/tracks/ whose name has the number ${track}. Tell me in one line what it waited for; if it needs an answer or a result from me, ask me for it. Then record that in the track and remove its waiting markers. Do nothing else: no meeting, no review and no other work. ${SAFE}`;
+export const doneMessage = (track: number) => `I have done the step that LaneConductor track ${track} of this repository waits for from me. Read the index.md and plan.md in the folder under conductor/tracks/ whose name has the number ${track}. Tell me in one line what it waited for; if it needs an answer or a result from me, ask me for it. Then record that in the track, tick that task in its plan when it has one, remove its waiting markers and set **Lane Status** to queue. ${NEXT_FROM_THE_TRACK} Do nothing else: no meeting, no review and no other work. ${SAFE}`;
 
 export const itemMessage = (at: number) => `Look at item ${at} under "## Now" in conductor/boardroom.md of this repository. Find its track under conductor/tracks/, or propose a new one, then help me with the item, one question at a time. ${SAFE}`;
 

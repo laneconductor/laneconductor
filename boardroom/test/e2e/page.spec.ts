@@ -411,7 +411,7 @@ test('the next step says how, gives the text to send, and moves on when it is do
   await expect(card.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await copied()).toBe('Hi all');
 
-  await card.getByRole('button', { name: 'I’ve done it' }).click();
+  await card.getByRole('button', { name: 'I’ve done this step' }).click();
   await expect(card.getByLabel(/^What happened/)).toBeFocused();
   await card.getByLabel(/^What happened/).fill('Sent to 40 people');
   await card.getByRole('button', { name: 'Next' }).click();
@@ -453,7 +453,7 @@ test('the card stays with what the owner works on, and starts afresh when the tr
   while (!(await card.innerText()).includes('First thing')) await card.getByRole('button', { name: 'The one after' }).click();
 
   await goIn(page);
-  await card.getByRole('button', { name: 'I’ve done it' }).click();
+  await card.getByRole('button', { name: 'I’ve done this step' }).click();
   await card.getByLabel(/^What happened/).fill('half a sentence');
   await expect(page.getByText('3 things here need you.')).toBeVisible();
   await ask(30, 'Owner: the newest thing');
@@ -465,7 +465,7 @@ test('the card stays with what the owner works on, and starts afresh when the tr
   const index = path.join(project, 'conductor/tracks/XX-10-added/index.md');
   await fs.writeFile(index, (await fs.readFile(index, 'utf8')).replace('first thing', 'second thing'));
   await expect(card).not.toContainText('half a sentence', { timeout: 15_000 });
-  await expect(card.getByRole('button', { name: 'I’ve done it' })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'I’ve done this step' })).toBeVisible();
 });
 
 test('what has a day comes up on the office page, soonest first, and a close one is next', async ({ page, context }) => {

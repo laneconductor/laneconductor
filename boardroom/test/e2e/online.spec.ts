@@ -138,7 +138,7 @@ test('TC-8, TC-12: a repository is read in the browser; its buttons open Claude 
   await expect(page.getByText('6 open tracks, 2 of them in the backlog')).toBeVisible();
 
   await expect(page.getByRole('navigation', { name: 'In the office' }).getByRole('button', { name: /^Meetings/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Type in numbers|Change the list|Add a project|I’ve done it/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Type in numbers|Change the list|Add a project|^I’ve done this step$/ })).toHaveCount(0);
   await expect(page.locator('a[href^="claude-cli:"]')).toHaveCount(0);
 
   const meet = page.getByRole('link', { name: 'Call the board meeting' });
@@ -212,7 +212,7 @@ for (const [size, viewport] of [['phone', { width: 375, height: 800 }], ['deskto
 
 /** No control that needs the Boardroom of this computer: saving, its own meetings, the terminal, the mail. */
 async function onlyWebControls(page: Page, where: string) {
-  const local = page.getByRole('button', { name: /Type in numbers|Change the list|Set up the list|Answer it|I’ve done it|Find it in my mail|Add a project|Start the meeting|Collect the dates|Update the dates|Copy it for Claude/ });
+  const local = page.getByRole('button', { name: /Type in numbers|Change the list|Set up the list|Answer it|^I’ve done this step$|Find it in my mail|Add a project|Start the meeting|Collect the dates|Update the dates|Copy it for Claude/ });
   await expect(local, where).toHaveCount(0);
   await expect(page.locator('a[href^="claude-cli:"]'), where).toHaveCount(0);
   await expect(page.locator('main input:not([type=checkbox]), main textarea'), where).toHaveCount(0);
@@ -329,7 +329,7 @@ test('what waits for the owner can be recorded as done, with a request that star
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByRole('button', { name: /^Go to / }).click();
-  const done = page.getByRole('link', { name: /^(I’ve done|Answer) track \d+$/ });
+  const done = page.getByRole('link', { name: /^(I’ve done this step of|Answer) track \d+$/ });
   await expect(done).toHaveAttribute('href', /&q=I%20have%20done/);
   expect(decodeURIComponent((await done.getAttribute('href'))!)).toContain('Do nothing else');
   await expect(page.getByRole('link', { name: /^Work on it with Claude, track/ })).toBeVisible();

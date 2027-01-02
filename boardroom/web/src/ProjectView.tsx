@@ -140,7 +140,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer, wai
           </div>
         </div>
         <Problem>{problem}</Problem>
-        {todo && <NextStep key={keyOf(todo)} where={{ project, folder }} list={list} isNext={todo === step && next === room} steps={steps} step={todo} onStay={() => setPicked(keyOf(todo))} hasGoal={goal !== null} withoutReason={waitingWithoutReason} />}
+        {todo && <NextStep key={keyOf(todo)} where={{ project, folder }} list={list} isNext={todo === step && next === room} steps={steps} step={todo} track={tracks.find((t) => t.id === todo.id)} onStay={() => setPicked(keyOf(todo))} hasGoal={goal !== null} withoutReason={waitingWithoutReason} />}
         {waiting && <WaitingMerge waiting={waiting} tracks={tracks} room={room} />}
         <RoomWall key={room} room={room} tracks={tracks} wall={wall} progress={progress} where={{ project, folder }} />
       </div>
