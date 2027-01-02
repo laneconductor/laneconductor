@@ -16,6 +16,7 @@ import { addProject, hasHidden, myProjects, removeProject } from './mine.ts';
 import { Brand } from '../Brand.tsx';
 import { Masthead } from './Masthead.tsx';
 import { MyProjects } from './MyProjects.tsx';
+import { NewerVersion } from './NewerVersion.tsx';
 import { Repositories } from './Repositories.tsx';
 import { Foot, Terms } from './Terms.tsx';
 import { CHOSEN, forget, githubApp, hasRunOut, session, signIn, type App, type Session } from './signin.ts';
@@ -345,6 +346,7 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
         </div>
       ) : query.get('demo') === 'bakery' ? <Demo /> : query.has('demo') || isFirstVisit ? <Repository repo={DEMO} app={null} signedIn={null} onEnded={onEnded} isDemo /> : repo ? <Repository repo={repo} app={app} signedIn={signedIn} onEnded={onEnded} /> : <Choosing app={app} signedIn={signedIn} isWrongName={query.has('repo')} onEnded={onEnded} />}
       <Foot />
+      <NewerVersion />
     </main>
   );
 }

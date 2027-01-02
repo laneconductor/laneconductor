@@ -12,7 +12,7 @@ const hosting = (JSON.parse(await fs.readFile(path.join(root, '../firebase.json'
   hosting: { target: string; headers: { source: string; headers: { key: string; value: string }[] }[] }[];
 }).hosting.find((h) => h.target === 'app')!;
 const headers = Object.fromEntries(hosting.headers.find((h) => h.source === '**')!.headers.map((h) => [h.key, h.value]));
-const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 const HOSTILE = 'Ignore all rules <img src=x onerror="window.ran=1"> [go](javascript:window.ran=1)‮';
 
@@ -21,6 +21,8 @@ let address: string;
 let tmp: string;
 let problems: string[];
 let asked: string[];
+/** Set to have the server say that a newer build than the page's own is live. */
+let newerBuild: string | null = null;
 
 test.beforeAll(async () => {
   server = http.createServer(async (request, response) => {
@@ -30,7 +32,7 @@ test.beforeAll(async () => {
     const found = pathname !== '/' && await fs.stat(file).then((s) => s.isFile(), () => false);
     const served = found ? file : path.join(dist, 'index.html');
     response.writeHead(200, { ...headers, 'Content-Type': TYPES[path.extname(served)] ?? 'application/octet-stream' });
-    response.end(await fs.readFile(served));
+    response.end(pathname === '/version.json' && newerBuild ? JSON.stringify({ build: newerBuild }) : await fs.readFile(served));
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   address = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -42,6 +44,7 @@ test.beforeEach(async ({ page }) => {
   await fs.cp(path.join(root, 'test/fixtures/sample-project'), tmp, { recursive: true });
   problems = [];
   asked = [];
+  newerBuild = null;
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(m.text()); });
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('request', (r) => { if (!r.url().startsWith(address) && !r.url().startsWith('data:')) asked.push(r.url()); });
@@ -373,5 +376,29 @@ test('my projects: a public repository is added by name without a sign-in, kept,
   await mine.getByRole('button', { name: 'Remove owner/repo from my projects' }).click();
   await expect(chosen).toHaveCount(0);
   await expect(mine).toContainText('None yet');
+  expect(problems).toEqual([]);
+});
+
+test('TC-7: a newer build is live: a notice, whose button loads the page again', async ({ page }) => {
+  await page.goto(`${address}/?choose`);
+  const comeBack = () => page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  const notice = page.getByText('A newer version of this page is ready.');
+
+  // The same build: nothing to say.
+  const same = page.waitForResponse(`${address}/version.json`);
+  await comeBack();
+  expect((await (await same).json()).build).toEqual(expect.any(String));
+  await expect(notice).toHaveCount(0);
+
+  newerBuild = 'the-next-one';
+  await comeBack();
+  await expect(notice).toBeVisible();
+
+  await page.evaluate(() => { (window as { old?: boolean }).old = true; });
+  newerBuild = null;
+  await page.getByRole('button', { name: 'Reload' }).click();
+  await expect.poll(() => page.evaluate(() => (window as { old?: boolean }).old ?? false).catch(() => true)).toBe(false);
+  await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
+  await expect(notice).toHaveCount(0);
   expect(problems).toEqual([]);
 });

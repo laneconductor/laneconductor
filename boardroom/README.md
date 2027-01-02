@@ -86,6 +86,8 @@ from the settings). The talking happens in Claude: a button opens Claude on the 
 message, and offers the same message to copy. The demo (`?demo`) is this project's own repository: its buttons only show what
 they would say to Claude. If GitHub does not answer, a made-up bakery (`?demo=bakery`) stands in.
 
+When a newer build is online, an open page says so and offers a Reload button. It never reloads by itself.
+
 A public repository needs no sign-in. For a private one you sign in with GitHub, through a GitHub app that can only read,
 and only the repositories you install it on. The sign-in stays in the browser tab and ends after 8 hours; what is read
 with it is not written to your disk. Signed in, the page also shows the branches whose tracks wait to be merged.
