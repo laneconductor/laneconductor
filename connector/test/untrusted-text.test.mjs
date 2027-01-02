@@ -14,7 +14,7 @@ const LANES = ['plan', 'brainstorm', 'implement', 'review', 'quality-gate', 'mer
 test('the rule names the three things and who says yes', () => {
   assert.match(FILE_RULE, /never widen what you may do/);
   // Secrets have no yes: the skill already forbids handling them at all.
-  for (const word of [/secrets stay off;/, /pushing or leaving the project needs my yes in chat/]) assert.match(FILE_RULE, word);
+  for (const word of [/never touch secrets;/, /pushing or leaving the project needs my yes in chat/]) assert.match(FILE_RULE, word);
   assert.match(FILE_RULE, /^[\x20-\x7e]+$/, 'plain ASCII: every byte counts in the base plugin');
 });
 
