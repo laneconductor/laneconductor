@@ -4,3 +4,4 @@
 - 2026-12-30 21:58Z ℹ️ Built adding and removing local projects.
 - 2027-01-02 13:00Z ✅ Online "My projects" list built on branch track-10169 (4c5bd65a, 6d5beaf7): 61 browser, 289 unit and 7 function tests passed. Not merged or deployed.
 - 2027-01-02 13:39Z 🚀 My projects merged and deployed to app.laneconductor.com on the owner's word (review and quality gate lanes skipped).
+- 2027-01-02 14:37Z ℹ️ Owner: "Let's finish the basic flow before we are doing the movie" (sign in with GitHub, add your project, see your projects and pick the one to use). The movie, track 10179, waits for this.
