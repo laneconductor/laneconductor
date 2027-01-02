@@ -194,6 +194,8 @@ test('TC-23: tool input and output never reach the Path: a tool name that is fre
     ...response({ session, ts: at('10:10'), cwd: repo, usage: [1, 10, 1, 1], blocks: [toolUse('t1', SECRET_WORDS, { command: SECRET_TOKEN })], rich: { model: SECRET_TOKEN, effort: SECRET_EMAIL, thinking: 1 } }),
     ...response({ session, ts: at('10:11'), cwd: repo, usage: [1, 10, 1, 1], blocks: [toolUse('t2', 'Bash', { command: `echo ${SECRET_EMAIL}` })], rich: { model: SECRET_EMAIL, effort: SECRET_WORDS } }),
     ...response({ session, ts: at('10:12'), cwd: repo, usage: [1, 10, 1, 1], blocks: [toolUse('t3', 'Bash', { command: 'ls' })], rich: { model: '<synthetic>', perTurnEffort: SECRET_TOKEN } }),
+    // a tool NAME that is a token or an email (the name is free text in a transcript too), and real MCP, lower-case and snake-case names
+    ...response({ session, ts: at('10:13'), cwd: repo, usage: [1, 10, 1, 1], blocks: [toolUse('t4', SECRET_TOKEN, {}), toolUse('t5', SECRET_EMAIL, {}), toolUse('t6', 'mcp__plugin_x__get_track', {}), toolUse('t7', 'bash', {}), toolUse('t8', 'task_output', {})], rich: { model: HAIKU } }),
   ];
   fs.writeFileSync(path.join(folder, `${session}.jsonl`), jl(...lines));
   const r = await analyze(repo, projects);
@@ -203,9 +205,10 @@ test('TC-23: tool input and output never reach the Path: a tool name that is fre
     for (const bad of [SECRET_TOKEN, 'sk-ant', SECRET_EMAIL, 'corp-secret', 'jane.private', 'PRIVATE', 'SENTENCE', '<synthetic>', 'echo ']) assert.ok(!t.includes(bad), `${where} must not contain ${bad}`);
   }
   const impl = r.runs.find((x) => x.lane === 'implement');
-  assert.deepEqual(impl.models, { other: 2, synthetic: 1 });
-  assert.deepEqual(impl.efforts, { other: 3 });
-  assert.equal(impl.path, 'other x1, Bash x2');
+  assert.deepEqual(impl.models, { other: 2, synthetic: 1, [HAIKU]: 1 });
+  assert.deepEqual(impl.efforts, { other: 3, unknown: 1 });
+  assert.equal(impl.path, 'other x1, Bash x2, other x2, mcp__plugin_x__get_track x1, bash x1, task_output x1');
+  assert.deepEqual(Object.keys(impl.tools).sort(), ['Bash', 'bash', 'mcp__plugin_x__get_track', 'other', 'task_output']);
 });
 
 test('tierOf reads the tier from the id: opus above sonnet above haiku, anything else unknown', () => {

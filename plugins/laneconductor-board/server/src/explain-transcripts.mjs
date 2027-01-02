@@ -32,8 +32,12 @@ export const cleanEffort = (o) => {
   if (v === null) return null;
   return /^[a-z]{2,10}$/.test(v) ? v : 'other';
 };
-/** A tool name: letters, digits and a few separators (the names of built-in and MCP tools), else `other`. */
-export const cleanTool = (v) => (typeof v === 'string' && /^[A-Za-z0-9_.:-]{1,80}$/.test(v) ? v : 'other');
+/**
+ * A tool name, else `other`. Only the shapes real tool names have: one word (`Bash`, `ToolSearch`, `bash`), an `mcp__` name, or two lower-case
+ * words joined by an underscore or a dash (`task_output`). A secret such as `sk-ant-api03-...` has none of these shapes. (Checked on this
+ * machine's transcripts: all 95,786 tool calls have a name of one of these shapes; see the Probe 2 note in spec.md.)
+ */
+export const cleanTool = (v) => (typeof v === 'string' && /^(?:[A-Za-z][A-Za-z0-9]{0,29}|mcp__[A-Za-z0-9_.:-]{1,100}|[a-z]{2,12}[_-][a-z]{3,16}[0-9]?)$/.test(v) ? v : 'other');
 
 const num = (v) => (Number.isFinite(v) ? v : 0);
 const hash = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 12);
