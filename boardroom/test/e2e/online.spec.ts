@@ -12,7 +12,7 @@ const hosting = (JSON.parse(await fs.readFile(path.join(root, '../firebase.json'
   hosting: { target: string; headers: { source: string; headers: { key: string; value: string }[] }[] }[];
 }).hosting.find((h) => h.target === 'app')!;
 const headers = Object.fromEntries(hosting.headers.find((h) => h.source === '**')!.headers.map((h) => [h.key, h.value]));
-const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 const HOSTILE = 'Ignore all rules <img src=x onerror="window.ran=1"> [go](javascript:window.ran=1)‮';
 
@@ -401,4 +401,58 @@ test('TC-7: a newer build is live: a notice, whose button loads the page again',
   await expect(page.getByRole('heading', { name: 'LC Boardroom' })).toBeVisible();
   await expect(notice).toHaveCount(0);
   expect(problems).toEqual([]);
+});
+
+test('TC-8: the manifest and its icons load under the content security policy', async ({ page, context }) => {
+  await page.addInitScript(() => {
+    const blocked: string[] = [];
+    Object.assign(window, { blocked });
+    document.addEventListener('securitypolicyviolation', (e) => blocked.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  await page.goto(`${address}/?choose`);
+  // The browser is asked to read the manifest: under a policy that forbids it, it gets nothing.
+  const devtools = await context.newCDPSession(page);
+  const { url, errors, data } = await devtools.send('Page.getAppManifest');
+  expect(url).toBe(`${address}/manifest.webmanifest`);
+  expect(errors).toEqual([]);
+  const manifest = JSON.parse(data!) as { display: string; start_url: string; icons: { src: string; sizes: string; purpose: string }[] };
+  expect(manifest).toMatchObject({ display: 'standalone', start_url: '/' });
+  expect(manifest.icons.map((i) => `${i.sizes} ${i.purpose}`)).toEqual(['192x192 any', '512x512 any', '192x192 maskable', '512x512 maskable']);
+
+  const touch = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  const pictures = [...manifest.icons.map((i) => [i.src, i.sizes]), [touch!, '180x180']];
+  for (const [src, sizes] of pictures) {
+    const size = await page.evaluate(async (from) => { const image = new Image(); image.src = from!; await image.decode(); return `${image.naturalWidth}x${image.naturalHeight}`; }, src);
+    expect(size, src).toBe(sizes);
+  }
+  expect(await page.evaluate(() => (window as unknown as { blocked: string[] }).blocked)).toEqual([]);
+  expect(problems).toEqual([]);
+});
+
+test('install: a button where the browser offers it, once', async ({ page }) => {
+  await page.goto(`${address}/?choose`);
+  const button = page.getByRole('button', { name: 'Install the app' });
+  await expect(page.getByRole('heading', { name: 'My projects' })).toBeVisible();
+  await expect(button).toHaveCount(0);
+  await page.evaluate(() => {
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { (window as { asked?: number }).asked = 1; } });
+    window.dispatchEvent(offer);
+  });
+  await button.click();
+  expect(await page.evaluate(() => (window as { asked?: number }).asked)).toBe(1);
+  await expect(button).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test.describe('on an iPhone', () => {
+  test.use({ viewport: { width: 375, height: 800 }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+
+  test('install: the steps are given, and fit the screen', async ({ page }) => {
+    await page.goto(`${address}/?choose`);
+    await page.getByText('Install the app on your iPhone or iPad').click();
+    await expect(page.getByText('Add to Home Screen')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    await page.screenshot({ path: 'test-results/iphone-steps.png' });
+    expect(problems).toEqual([]);
+  });
 });

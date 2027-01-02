@@ -11,6 +11,7 @@ import { TrackFiles } from '../office/ReadPlan.tsx';
 import { Copy, input, MainButton, Problem, SideButton, SideLink } from '../parts.tsx';
 import { ProjectView } from '../ProjectView.tsx';
 import { demoSource } from './demo.ts';
+import { Install } from './Install.tsx';
 import { browserKept, memoryKept } from './kept.ts';
 import { addProject, hasHidden, myProjects, removeProject } from './mine.ts';
 import { Brand } from '../Brand.tsx';
@@ -301,6 +302,7 @@ function Choosing({ app, signedIn, isWrongName, onEnded }: { app: App | null; si
       {isWrongName && <Problem>Write the repository as owner/name.</Problem>}
       <Account app={app} signedIn={signedIn} />
       <MyProjects list={mine} isHiding={hasHidden(login)} onOpen={openRepository} onRemove={(name) => setMine(removeProject(name, login))} />
+      <Install />
       {app && signedIn && <Repositories app={app} session={signedIn} mine={mine} onOpen={openRepository} onAdd={add} onEnded={onEnded} />}
       <Choose onAdd={add}><SideLink href="/?demo">See a demo</SideLink></Choose>
       <Start />
