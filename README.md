@@ -181,8 +181,8 @@ The base plugin only has Claude edit your track files, with your normal permissi
 bullets about the connector (writes, conflict checks, commits, state branch, advice log) apply when the `laneconductor-parallel` add-on is installed.
 
 **What limits Claude.** A track file, a pasted text or a mail can hold sentences written to steer Claude. The lane commands tell it that
-such text never widens what it may do: a push, a secret or anything outside the project needs your yes in the chat. That is a rule in
-the text Claude reads, not a lock. What holds is Claude Code's permission questions, so do not run a repository that others wrote with
+such text never widens what it may do: secrets stay off limits, and a push or anything outside the project needs your yes in the chat.
+That is a rule in the text Claude reads, not a lock. What holds is Claude Code's permission questions, so do not run a repository that others wrote with
 them switched off.
 
 - **One writer per change.** A track file is changed by one writer at a time, through the connector, so two

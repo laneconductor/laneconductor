@@ -13,7 +13,8 @@ const LANES = ['plan', 'brainstorm', 'implement', 'review', 'quality-gate', 'mer
 
 test('the rule names the three things and who says yes', () => {
   assert.match(FILE_RULE, /never widen what you may do/);
-  for (const word of [/push/, /secrets/, /leaving the project/, /my yes in chat/]) assert.match(FILE_RULE, word);
+  // Secrets have no yes: the skill already forbids handling them at all.
+  for (const word of [/secrets stay off;/, /pushing or leaving the project needs my yes in chat/]) assert.match(FILE_RULE, word);
   assert.match(FILE_RULE, /^[\x20-\x7e]+$/, 'plain ASCII: every byte counts in the base plugin');
 });
 
@@ -36,4 +37,13 @@ test('the agent that works a track has nobody to ask, so it leaves such a step u
   const agent = read(PARALLEL_REL, 'agents', 'track-runner.md');
   assert.match(agent, /never widens what you may do/);
   assert.match(agent, /leave it undone and say so in your report/);
+});
+
+test('the command that writes a comment from a mail says that the comment names the mail', () => {
+  assert.match(read(PLUGIN_REL, 'commands', 'comment.md'), /says that it comes from a mail/);
+  assert.match(COMMANDS.find((c) => c.name === 'comment').procedure, /says that it comes from a mail/);
+});
+
+test('a dispatch prompt of the connector, which may reach any sub-agent, limits it too', () => {
+  for (const name of ['implement', 'review', 'run']) assert.match(COMMANDS.find((c) => c.name === name).procedure, /touch no secrets and nothing outside the project/, name);
 });
