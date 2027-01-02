@@ -93,6 +93,15 @@ async function startOf(response: Response): Promise<string> {
   return new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes.subarray(0, length));
 }
 
+/** The repository was read, and it holds no tracks yet: which folder is not there. */
+export class NotSetUp extends ReadError {
+  readonly lacks: 'conductor' | 'tracks';
+  constructor(lacks: NotSetUp['lacks'], folder: string) {
+    super('project_missing', `${folder} has no conductor/tracks folder, so there are no LaneConductor tracks to show.`);
+    this.lacks = lacks;
+  }
+}
+
 export async function githubSource(repo: Repo, { fetch, kept, now = Date.now, token }: Options): Promise<GitHubSource> {
   const folder = `${repo.owner}/${repo.name}`;
 
@@ -149,11 +158,11 @@ export async function githubSource(repo: Repo, { fetch, kept, now = Date.now, to
   const commit = head?.sha;
   const root = head?.commit?.tree?.sha;
   if (!isHash(commit) || !isHash(root)) throw unexpected();
-  const missing = () => new ReadError('project_missing', `${folder} has no conductor/tracks folder, so there are no LaneConductor tracks to show.`);
+  const missing = (lacks: NotSetUp['lacks']) => new NotSetUp(lacks, folder);
   const conductor = (await tree(root, false)).find((e) => e.path === 'conductor' && e.type === 'tree');
-  if (!conductor) throw missing();
+  if (!conductor) throw missing('conductor');
   const entries = await tree(conductor.sha, true);
-  if (!entries.some((e) => e.path === 'tracks' && e.type === 'tree')) throw missing();
+  if (!entries.some((e) => e.path === 'tracks' && e.type === 'tree')) throw missing('tracks');
 
   // A mode of 120000 is a link.
   const files = new Map(entries.filter((e) => e.type === 'blob').map((e) => [`conductor/${e.path}`, { sha: e.sha, isLink: e.mode === '120000' }]));

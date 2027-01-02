@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { FilesAnswer, ProjectAnswer } from '../../../shared/api.ts';
 import { readFiles } from '../../../shared/read/docs.ts';
-import { githubSource, parseRepo, type GitHubSource, type Kept, type Repo } from '../../../shared/read/github.ts';
+import { githubSource, NotSetUp, parseRepo, type GitHubSource, type Kept, type Repo } from '../../../shared/read/github.ts';
 import { summarize } from '../../../shared/read/summary.ts';
 import { ReadError } from '../../../shared/read/text.ts';
 import type { Waiting } from '../../../shared/read/waiting.ts';
@@ -80,7 +80,7 @@ function Limits({ canSignIn }: { canSignIn: boolean }) {
       {canSignIn ? (
         <>
           <li>Your browser reads the repository from GitHub itself. Its files never pass through a server of ours.</li>
-          <li>Public repositories need no sign-in. Private ones need one, which can only read, only the repositories you choose, and ends after 8 hours or when you close the tab.</li>
+          <li>Public repositories need no sign-in. Private ones need one, which only invited accounts have for now. It can only read, only the repositories you choose, and ends after 8 hours or when you close the tab.</li>
           <li>The board shows what is in the default branch. Signed in, you also see which branches wait to be merged.</li>
         </>
       ) : (
@@ -173,6 +173,7 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
   const [waiting, setWaiting] = useState<Waiting | null>(null);
   const [isUnchecked, setUnchecked] = useState(false);
   const [trouble, setTrouble] = useState<string | null>(null);
+  const [lacks, setLacks] = useState<NotSetUp['lacks'] | null>(null);
   const [busy, setBusy] = useState(true);
   const askedAt = useRef(0);
 
@@ -194,6 +195,7 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
     } catch (error) {
       if (error instanceof ReadError && error.code === 'signed_out') return onEnded();
       setTrouble(messageFor(error));
+      setLacks(error instanceof NotSetUp ? error.lacks : null);
     }
     setBusy(false);
   }, [repo, name, signedIn, onEnded, isDemo]);
@@ -216,7 +218,11 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
 
   if (!read) {
     return trouble
-      ? <div className="flex flex-col gap-5"><h1 className="break-words text-3xl font-extrabold">{name} could not be read</h1><Problem>{trouble}</Problem><Account app={app} signedIn={signedIn} /><Choose>{isDemo && <SideLink href="/?demo=bakery">See a made-up bakery instead</SideLink>}</Choose></div>
+      ? <div className="flex flex-col gap-5"><h1 className="break-words text-3xl font-extrabold">{name} could not be read</h1><Problem>{trouble}</Problem>
+        {lacks === 'tracks' && <p className="max-w-prose">It has a <code>conductor</code> folder, but no tracks are committed in it. In Claude Code on your computer, say “commit my tracks”, then push: in a public repository they will be public. If there are none yet, type <code>/laneconductor:new</code>.</p>}
+        {lacks && <div><SideButton onClick={() => void again()} disabled={busy}>{busy ? 'Reading…' : 'Try again'}</SideButton></div>}
+        {lacks === 'conductor' && <Start />}
+        <Account app={app} signedIn={signedIn} /><Choose>{isDemo && <SideLink href="/?demo=bakery">See a made-up bakery instead</SideLink>}</Choose></div>
       : <p role="status">Reading {name} from GitHub…</p>;
   }
   const footer = (

@@ -10,6 +10,7 @@ import { Start } from './meeting/Start.tsx';
 import { BoardList } from './office/BoardList.tsx';
 import { ComingUp } from './office/ComingUp.tsx';
 import { FollowUp } from './office/FollowUp.tsx';
+import { Missing } from './office/Missing.tsx';
 import { NextLine, NextStep } from './office/NextStep.tsx';
 import { NotWritten, unwrittenCount } from './office/NotWritten.tsx';
 import { Office, RoomPicture } from './office/Office.tsx';
@@ -196,6 +197,7 @@ export function ProjectView({ answer, desk, problem, act, readFiles, footer, wai
       <div className="lg:mx-auto lg:w-full lg:max-w-[max(44rem,calc((100dvh-28rem)*16/9))]">
         <Office next={next} needs={needs} onOpen={(room) => go({ at: 'room', room })} />
       </div>
+      {away && <Missing hasGoal={goal !== null} hasList={list !== null} />}
       <nav aria-label="In the office" className="flex flex-wrap gap-3 lg:justify-center">
         {desk && (running ? <MainButton onClick={() => go({ at: 'meeting', id: running.id })}>Back to your meeting</MainButton>
           : <MainButton onClick={() => go({ at: 'start', room: 'Strategy' })}>Call the board meeting</MainButton>)}

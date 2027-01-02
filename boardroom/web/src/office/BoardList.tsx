@@ -123,7 +123,7 @@ export function BoardList({ where, goal, list, kpis, tracks, meetings, onMeet }:
           <ol className="mt-2 max-w-prose list-decimal space-y-1 pl-6">
             <li>Give Claude the message with the button below. It proposes the list and writes it after your yes.</li>
             <li>Merge Claude’s branch on GitHub.</li>
-            <li>Come back and press Refresh. The list is here.</li>
+            <li>Come back and press Refresh. The list is here, if Claude committed it: in a public repository that makes it public.</li>
           </ol>
           <div className="mt-4 flex flex-wrap items-center gap-3"><AskClaude message={boardMessage} label="Set up the whiteboard" main /></div>
           <div className="mt-3"><Trust /></div>
