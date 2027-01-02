@@ -215,7 +215,7 @@ export type DeskAnswer = {
   problem: string | null;
 };
 
-export type ReadErrorCode = 'project_missing' | 'script_missing' | 'script_failed' | 'file_unreadable' | 'github_failed' | 'github_limit';
+export type ReadErrorCode = 'project_missing' | 'script_missing' | 'script_failed' | 'file_unreadable' | 'github_failed' | 'github_limit' | 'signed_out';
 export type ErrorAnswer = { error: { code: string; message: string } };
 
 export const KEY_HEADER = 'x-boardroom-key';

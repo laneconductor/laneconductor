@@ -1,0 +1,9 @@
+{
+  "name": "boardroom-function",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "dependencies": { "firebase-admin": "^13.6.1", "firebase-functions": "^7.0.5" }
+}

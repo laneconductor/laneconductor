@@ -13,7 +13,7 @@ const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 };
 
-const STATUS: Record<ReadErrorCode, number> = { project_missing: 503, script_missing: 503, script_failed: 502, file_unreadable: 503, github_failed: 502, github_limit: 429 };
+const STATUS: Record<ReadErrorCode, number> = { project_missing: 503, script_missing: 503, script_failed: 502, file_unreadable: 503, github_failed: 502, github_limit: 429, signed_out: 401 };
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',

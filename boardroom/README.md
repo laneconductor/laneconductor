@@ -76,15 +76,36 @@ page, and then you open the address that the terminal shows.
 
 ## Online
 
-The same office is a web page at [app.laneconductor.com](https://app.laneconductor.com). It reads a public GitHub
-repository that has LaneConductor tracks, straight from your browser: nothing passes through a server of ours, and nothing
-is written. It shows only what is in the default branch, and none of what is kept on your computer (meetings, the goal and
-rooms from the settings). The talking happens in Claude: a button opens Claude on the web with the repository and a fixed
+The same office is a web page at [app.laneconductor.com](https://app.laneconductor.com). It reads a GitHub repository that
+has LaneConductor tracks, straight from your browser: its files never pass through a server of ours, and nothing is
+written. It shows what is in the default branch, and none of what is kept on your computer (meetings, the goal and rooms
+from the settings). The talking happens in Claude: a button opens Claude on the web with the repository and a fixed
 message, and offers the same message to copy. A demo with a made-up bakery needs no repository.
 
-`npm run dev:online` runs that page here, `npm run build:online` builds it into `dist-online/`, and
+A public repository needs no sign-in. For a private one you sign in with GitHub, through a GitHub app that can only read,
+and only the repositories you install it on. The sign-in stays in the browser tab and ends after 8 hours; what is read
+with it is not written to your disk. Signed in, the page also shows the branches whose tracks wait to be merged.
+
+`npm run dev:online` runs that page here (without sign-in), `npm run build:online` builds it into `dist-online/`, and
 `npm run deploy:online` puts it online. Its hosting, with the rules for what the page may load and talk to, is the `app`
 target of [../firebase.json](../firebase.json).
+
+The one server part is [function/](function/): it trades the code GitHub gives at sign-in for a token, which takes the
+app's secret. It stores nothing and logs nothing.
+
+### Setting up the sign-in (once)
+
+1. Register a GitHub app (<https://github.com/settings/apps/new>): homepage and callback URL the page's address with a
+   closing `/`; "Expire user authorization tokens" on; no webhook; repository permissions Contents and Metadata, both
+   read-only.
+2. Put its client id and slug, which are public, in [function/app.json](function/app.json). While the client id is empty
+   the page has no sign-in button.
+3. Generate a client secret and give it to Secret Manager yourself, never to a file of the repository:
+   `firebase functions:secrets:set BOARDROOM_GITHUB_CLIENT_SECRET --project laneconductor-site`
+4. Say who may sign in: `BOARDROOM_ALLOWED_IDS`, GitHub's numeric account ids with commas between them
+   (`gh api user --jq .id` gives yours). The first deploy asks for it and keeps it in `function/.env.<project>`, which is
+   not in the repository.
+5. Set a budget alert in Google Cloud Billing, and install the app on the repositories you want to see.
 
 ## Work on it
 

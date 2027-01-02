@@ -154,22 +154,31 @@ describe('firebase.json structure', () => {
 });
 
 // ── The app site is the Boardroom ─────────────────────────────────────────────
-// Track 10176: static files only. The cloud API is switched off, and this site must not bring it back.
+// Track 10176: static files. The cloud API is switched off, and this site must not bring it back.
+// Track 10177: one function, at one exact path, to finish signing in with GitHub.
 
 describe('the app hosting target serves the Boardroom and nothing else', () => {
   const app = targets.find((t) => t.target === 'app');
   const header = (key) => app.headers.find((h) => h.source === '**').headers.find((h) => h.key === key)?.value;
 
-  it('serves the built page, with no rewrite to a function', () => {
+  it('serves the built page, with one exact path to the sign-in function', () => {
     assert.equal(app.public, 'boardroom/dist-online');
-    assert.deepEqual(app.rewrites, [{ source: '**', destination: '/index.html' }]);
+    assert.deepEqual(app.rewrites, [
+      { source: '/api/token', function: { functionId: 'boardroomToken', region: 'us-central1' } },
+      { source: '**', destination: '/index.html' },
+    ]);
   });
 
-  it('lets the page talk to GitHub only, and run only its own scripts', () => {
+  it('has its sign-in function in a codebase of its own, beside the old API', () => {
+    const codebases = Object.fromEntries(firebaseConfig.functions.map((f) => [f.codebase, f.source]));
+    assert.deepEqual(codebases, { default: 'cloud/functions', boardroom: 'boardroom/function' });
+  });
+
+  it('lets the page talk to itself and GitHub only, and run only its own scripts', () => {
     const policy = header('Content-Security-Policy').split('; ');
     assert.ok(policy.includes("default-src 'none'"));
     assert.ok(policy.includes("script-src 'self'"));
-    assert.ok(policy.includes('connect-src https://api.github.com https://raw.githubusercontent.com'));
+    assert.ok(policy.includes("connect-src 'self' https://api.github.com https://raw.githubusercontent.com"));
   });
 });
 

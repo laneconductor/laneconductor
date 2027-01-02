@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { FilesAnswer, ProjectAnswer } from '../../../shared/api.ts';
 import { readFiles } from '../../../shared/read/docs.ts';
-import { githubSource, parseRepo, type Kept, type Repo } from '../../../shared/read/github.ts';
-import type { Source } from '../../../shared/read/source.ts';
+import { githubSource, parseRepo, type GitHubSource, type Kept, type Repo } from '../../../shared/read/github.ts';
 import { summarize } from '../../../shared/read/summary.ts';
 import { ReadError } from '../../../shared/read/text.ts';
+import type { Waiting } from '../../../shared/read/waiting.ts';
 import type { Result } from '../api.ts';
 import { AwayContext } from '../away.ts';
 import { input, MainButton, Problem, SideButton, SideLink } from '../parts.tsx';
 import { ProjectView } from '../ProjectView.tsx';
 import { demoSource } from './demo.ts';
-import { browserKept } from './kept.ts';
+import { browserKept, memoryKept } from './kept.ts';
+import { Repositories } from './Repositories.tsx';
+import { CHOSEN, forget, githubApp, hasRunOut, session, signIn, type App, type Session } from './signin.ts';
 
 const LAST = 'boardroom-repository';
 /** Coming back to the page reads again, but not more often than this: GitHub allows 60 requests an hour. */
@@ -24,22 +26,67 @@ const messageFor = (error: unknown) => {
   return 'This repository could not be read.';
 };
 
-let kept: Promise<Kept> | null = null;
+let onDisk: Promise<Kept> | null = null;
+/** What is read with a sign-in stays here: in the page, and gone with it. */
+const inPage = memoryKept();
 
-type Read = { source: Source; answer: ProjectAnswer };
+type Read = { source: GitHubSource; answer: ProjectAnswer };
+const fromGitHub = (url: string, init?: RequestInit) => fetch(url, init);
 
-async function readRepository(repo: Repo): Promise<Read> {
-  kept ??= browserKept();
-  const source = await githubSource(repo, { fetch: (url, init) => fetch(url, init), kept: await kept });
-  return { source, answer: await summarize({ name: repo.name }, source) };
+async function readRepository(repo: Repo, signedIn: Session | null): Promise<Read> {
+  const read = async (token?: string): Promise<Read> => {
+    const kept = token ? inPage : await (onDisk ??= browserKept());
+    const source = await githubSource(repo, { fetch: fromGitHub, kept, token });
+    return { source, answer: await summarize({ name: repo.name }, source) };
+  };
+  if (!signedIn) return read();
+  try {
+    return await read(signedIn.token);
+  } catch (error) {
+    if (!(error instanceof ReadError) || error.code !== 'project_missing') throw error;
+    // A public repository that the app is not installed on reads as it does without a sign-in.
+    return read().catch(() => { throw error; });
+  }
+}
+
+const addressOf = (name: string) => `/?repo=${name.split('/').map(encodeURIComponent).join('/')}`;
+const openRepository = (name: string) => location.assign(addressOf(name));
+
+/** Signing out starts a new page, so that nothing that was read stays. */
+function signOut() {
+  forget();
+  location.assign('/?choose');
+}
+
+/** Who is signed in, or the button that signs in. Nothing where signing in is not set up. */
+function Account({ app, signedIn }: { app: App | null; signedIn: Session | null }) {
+  if (signedIn) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <p>Signed in as <strong>{signedIn.login}</strong></p>
+        <SideButton onClick={signOut}>Sign out</SideButton>
+      </div>
+    );
+  }
+  return app && <div><SideButton onClick={() => void signIn(app, `${location.pathname}${location.search || '?choose'}`)}>Sign in with GitHub</SideButton></div>;
 }
 
 /** What cannot be seen from GitHub, said where the person chooses. */
-function Limits() {
+function Limits({ canSignIn }: { canSignIn: boolean }) {
   return (
     <ul className="max-w-prose list-disc space-y-1 pl-5 text-ink/80">
-      <li>Your browser reads the repository from GitHub itself. Nothing passes through a server of ours.</li>
-      <li>Only public repositories, and only what is in the default branch.</li>
+      {canSignIn ? (
+        <>
+          <li>Your browser reads the repository from GitHub itself. Its files never pass through a server of ours.</li>
+          <li>Public repositories need no sign-in. Private ones need one, which can only read, only the repositories you choose, and ends after 8 hours or when you close the tab.</li>
+          <li>The board shows what is in the default branch. Signed in, you also see which branches wait to be merged.</li>
+        </>
+      ) : (
+        <>
+          <li>Your browser reads the repository from GitHub itself. Nothing passes through a server of ours.</li>
+          <li>Only public repositories, and only what is in the default branch.</li>
+        </>
+      )}
       <li>Meetings held on your computer, and what its settings say (the goal, the rooms of tracks), are not shown.</li>
       <li>The board’s list shows only when the repository commits conductor/boardroom.md.</li>
     </ul>
@@ -53,11 +100,11 @@ function Choose({ children }: { children?: ReactNode }) {
     event.preventDefault();
     const repo = parseRepo(String(new FormData(event.currentTarget).get('repository')));
     if (!repo) return setWrong(true);
-    location.assign(`/?repo=${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}`);
+    openRepository(`${repo.owner}/${repo.name}`);
   };
   return (
     <form onSubmit={open} className="flex max-w-xl flex-col gap-3">
-      <label className="font-semibold">A public GitHub repository with LaneConductor tracks
+      <label className="font-semibold">{session() ? 'Or any' : 'A public'} GitHub repository with LaneConductor tracks
         <input name="repository" required placeholder="owner/name" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={`mt-1 font-normal ${input}`} />
       </label>
       {wrong && <Problem>Write it as owner/name, for example octocat/hello-world, or paste its GitHub address.</Problem>}
@@ -70,7 +117,7 @@ function Choose({ children }: { children?: ReactNode }) {
 function Demo() {
   const [read, setRead] = useState<Read | null>(null);
   useEffect(() => {
-    const source = demoSource();
+    const source: GitHubSource = demoSource();
     void summarize({ name: 'Crumb and Copper' }, source).then((answer) => setRead({ source, answer }));
   }, []);
   const source = read?.source;
@@ -90,9 +137,11 @@ function Demo() {
   );
 }
 
-function Repository({ repo }: { repo: Repo }) {
+function Repository({ repo, app, signedIn, onEnded }: { repo: Repo; app: App | null; signedIn: Session | null; onEnded: () => void }) {
   const name = `${repo.owner}/${repo.name}`;
   const [read, setRead] = useState<Read | null>(null);
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
+  const [isUnchecked, setUnchecked] = useState(false);
   const [trouble, setTrouble] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const askedAt = useRef(0);
@@ -101,16 +150,23 @@ function Repository({ repo }: { repo: Repo }) {
     askedAt.current = Date.now();
     setBusy(true);
     try {
-      const next = await readRepository(repo);
+      const next = await readRepository(repo, signedIn);
       // Nothing changed: what is open on the page stays as it is.
       setRead((last) => (last && last.answer.stamp === next.answer.stamp ? { ...last, answer: { ...last.answer, readAt: next.answer.readAt } } : next));
       setTrouble(null);
-      localStorage.setItem(LAST, name);
+      if (signedIn) sessionStorage.setItem(CHOSEN, name);
+      else localStorage.setItem(LAST, name);
+      // After the board, and without holding it up: branches can change while the default branch does not.
+      void next.source.waiting?.().then(
+        (found) => { setWaiting(found); setUnchecked(false); },
+        (error: unknown) => { console.warn(error); setUnchecked(true); },
+      );
     } catch (error) {
+      if (error instanceof ReadError && error.code === 'signed_out') return onEnded();
       setTrouble(messageFor(error));
     }
     setBusy(false);
-  }, [repo, name]);
+  }, [repo, name, signedIn, onEnded]);
 
   useEffect(() => {
     void again();
@@ -130,16 +186,18 @@ function Repository({ repo }: { repo: Repo }) {
 
   if (!read) {
     return trouble
-      ? <div className="flex flex-col gap-5"><h1 className="break-words text-3xl font-extrabold">{name} could not be read</h1><Problem>{trouble}</Problem><Choose /></div>
+      ? <div className="flex flex-col gap-5"><h1 className="break-words text-3xl font-extrabold">{name} could not be read</h1><Problem>{trouble}</Problem><Account app={app} signedIn={signedIn} /><Choose /></div>
       : <p role="status">Reading {name} from GitHub…</p>;
   }
   const footer = (
     <div className="flex flex-col items-start gap-3">
       <p className="text-ink/80">Read from {name} on <time dateTime={read.answer.readAt}>{when.format(new Date(read.answer.readAt))}</time>. It shows what is in the default branch.</p>
+      {isUnchecked && <p className="text-ink/80">The branches that wait to be merged could not be checked.</p>}
       <div className="flex flex-wrap gap-3">
         <SideButton onClick={() => void again()} disabled={busy}>{busy ? 'Reading…' : 'Refresh'}</SideButton>
         <SideButton onClick={() => location.assign('/?choose')}>Another repository</SideButton>
       </div>
+      <Account app={app} signedIn={signedIn} />
     </div>
   );
   return (
@@ -150,26 +208,50 @@ function Repository({ repo }: { repo: Repo }) {
           <p className="mt-1">{trouble}</p>
         </div>
       )}
-      <ProjectView answer={read.answer} desk={null} problem={null} act={async () => null} readFiles={files} footer={footer} />
+      <ProjectView answer={read.answer} desk={null} problem={null} act={async () => null} readFiles={files} footer={footer} waiting={waiting} />
     </AwayContext.Provider>
   );
 }
 
-export function OnlineApp() {
+export function OnlineApp({ problem = null }: { /** Why a sign-in that just ended did not work. */ problem?: string | null }) {
   const query = new URLSearchParams(location.search);
+  const app = githubApp();
+  const [signedIn, setSignedIn] = useState(session);
+  const [hasEnded, setEnded] = useState(hasRunOut);
+  const onEnded = useCallback(() => { forget(); setSignedIn(null); setEnded(true); }, []);
   // The last one opens again by itself, unless the person asked to choose.
-  const [repo] = useState(() => parseRepo(query.get('repo') ?? (query.has('choose') ? '' : localStorage.getItem(LAST) ?? '')));
+  const [repo] = useState(() => parseRepo(query.get('repo') ?? (query.has('choose') ? '' : sessionStorage.getItem(CHOSEN) ?? localStorage.getItem(LAST) ?? '')));
+
+  // The browser can bring back a page as it was, signed in, after a sign-out.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => { if (event.persisted && signedIn && !session()) location.reload(); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, [signedIn]);
+
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 text-[17px] leading-normal">
-      {query.has('demo') ? <Demo /> : repo ? <Repository repo={repo} /> : (
+      {problem && <div className="mb-5"><Problem>{problem}</Problem></div>}
+      {hasEnded ? (
+        <div className="flex flex-col items-start gap-4">
+          <h1 className="text-3xl font-extrabold">Your sign-in has ended</h1>
+          <p className="max-w-prose">It lasts 8 hours. Sign in again to come back to where you were.</p>
+          <div className="flex flex-wrap gap-3">
+            {app && <MainButton onClick={() => void signIn(app, repo ? addressOf(`${repo.owner}/${repo.name}`) : '/?choose')}>Sign in with GitHub</MainButton>}
+            <SideButton onClick={signOut}>Continue without signing in</SideButton>
+          </div>
+        </div>
+      ) : query.has('demo') ? <Demo /> : repo ? <Repository repo={repo} app={app} signedIn={signedIn} onEnded={onEnded} /> : (
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="text-4xl font-extrabold">LC Boardroom</h1>
             <p className="mt-2 max-w-prose text-xl">Your LaneConductor tracks as an office: what needs you, room by room. The talking happens in Claude.</p>
           </div>
           {query.has('repo') && <Problem>Write the repository as owner/name.</Problem>}
+          <Account app={app} signedIn={signedIn} />
+          {app && signedIn && <Repositories app={app} session={signedIn} onOpen={openRepository} onEnded={onEnded} />}
           <Choose><SideLink href="/?demo">See a demo</SideLink></Choose>
-          <Limits />
+          <Limits canSignIn={Boolean(app)} />
         </div>
       )}
     </main>

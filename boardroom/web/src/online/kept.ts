@@ -1,5 +1,11 @@
 import type { Kept } from '../../../shared/read/github.ts';
 
+/** Keeps what was read in the page's memory only. */
+export function memoryKept(): Kept {
+  const here = new Map<string, string>();
+  return { get: async (hash) => here.get(hash), set: async (hash, text) => { here.set(hash, text); } };
+}
+
 /** Keeps what was read in this browser, by git's hash, so that the next visit downloads only what changed. */
 export async function browserKept(): Promise<Kept> {
   const here = new Map<string, string>();
