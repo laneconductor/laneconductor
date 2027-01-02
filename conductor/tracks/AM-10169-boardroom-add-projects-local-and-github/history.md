@@ -9,3 +9,4 @@
 - 2027-01-02 15:43Z ✅ Merged to main and deployed to app.laneconductor.com on the owner's yes, with My projects in Postgres (49252036). Live: page matches the build, made-up token refused (401), one log line per call. No signed-in read or write yet.
 - 2027-01-02 15:51Z ✅ Live database checked through the app's store and secret: write, read back and empty under account 0. Owner asked for copy buttons instead of opening Claude: built and tested on branch boardroom-copy, not merged or deployed.
 - 2027-01-02 16:10Z ✅ Active repositories and My repositories merged to main and deployed on the owner's yes. Live page matches the build. Waiting for the owner's first signed-in save.
+- 2027-01-02 17:12Z ✅ Sign-in-first layout (top bar, menu, list rows, manage page) merged to main and deployed on the owner's yes. Live page matches the build, no console errors, /api/projects refuses without a token. Waiting for the owner to try it signed in.
