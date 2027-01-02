@@ -10,18 +10,19 @@
 
 - [x] My projects: choose private and public repositories, kept in this browser (branch track-10169)
 - [x] Merge and deploy (only on the owner's yes)
-- [ ] Keep the list across computers: needs a database (owner to decide)
+- [ ] Keep the list across computers (built in Phase 4, works once deployed)
 
 ## Phase 3: A newer version, install, logs
 
-- [ ] A notice when a newer build is live, and a button that reloads (REQ-4)
-- [ ] Manifest, icons and an install button, with the steps for an iPhone (REQ-4)
-- [ ] Pino in the function (REQ-5)
+- [x] A notice when a newer build is live, and a button that reloads (REQ-4)
+- [x] Manifest, icons and an install button, with the steps for an iPhone (REQ-4)
+- [x] Pino in the function (REQ-5)
 
 ## Phase 4: The basic flow
 
-- [ ] Top of every page: My projects, sign in or out (REQ-1)
-- [ ] Land on My projects after signing in and when opening the app (REQ-2)
-- [ ] The list kept under the account, through the function, in Firestore (REQ-3)
-- [ ] Emulator setup and tests against it; the Terms text (REQ-3, REQ-6)
+- [x] Top of every page: My projects, sign in or out (REQ-1)
+- [x] Land on My projects after signing in and when opening the app, on the first screen (REQ-2)
+- [x] The list kept under the account, through the function, in Firestore (REQ-3)
+- [x] Emulator setup and tests against it; the Terms text (REQ-3, REQ-6)
 - [ ] Merge, create the database and deploy (only on the owner's yes)
+- [ ] Give the functions their own account, limited to this database (only on the owner's yes)
