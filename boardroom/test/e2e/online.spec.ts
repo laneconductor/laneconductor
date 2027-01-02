@@ -4,7 +4,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fakeGitHub } from '../fake-github.ts';
 
 const root = path.join(import.meta.dirname, '../..');
@@ -78,6 +78,15 @@ const track = async (number: number, title: string, lines: string[]) => {
 
 const claudeLinks = (page: Page) => page.locator('a[href^="https://claude.ai/"]').evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
 
+/** Presses a button of the page and gives back what it put in the clipboard. */
+async function copiedBy(page: Page, button: Locator) {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await button.click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).not.toBe('');
+  return page.evaluate(() => navigator.clipboard.readText());
+}
+
 test('the page for choosing: how to start, a repository, the limits and the demo, and nothing asked of anyone', async ({ page }) => {
   await page.goto(`${address}/?choose`);
   await expect(page.getByRole('heading', { name: 'New to LaneConductor? Start here' })).toBeVisible();
@@ -97,9 +106,7 @@ test('TC-13: the demo has a next step, rooms and boards, asks nothing outside an
   const next = page.getByRole('region', { name: 'Next step' });
   await expect(next).toBeVisible();
   await next.getByRole('button', { name: /^Go to / }).click();
-  await expect(page.getByRole('button', { name: /^(Meet in |Call the board meeting)/ }).first()).toBeVisible();
-  await page.getByRole('button', { name: /^(Meet in |Call the board meeting)/ }).first().click();
-  await expect(page.getByRole('region', { name: 'The message for Claude' })).toContainText('Hold a short meeting of the');
+  expect(await copiedBy(page, page.getByRole('button', { name: /^Copy: (Meet in |Call the board meeting)/ }).first())).toContain('Hold a short meeting of the');
   expect(await claudeLinks(page)).toEqual([]);
   await expect(page.locator('a[href^="claude-cli:"]')).toHaveCount(0);
   expect(asked).toEqual([]);
@@ -111,8 +118,7 @@ test('a first visit shows LaneConductor’s own project: read from GitHub, its b
   await page.goto(address);
   await expect(page.getByRole('heading', { name: 'laneconductor', exact: true })).toBeVisible();
   await expect(page.getByText('See how it works on LaneConductor’s own project')).toBeVisible();
-  await page.getByRole('button', { name: /^(Meet in |Call the board meeting)/ }).first().click();
-  await expect(page.getByRole('region', { name: 'The message for Claude' })).toContainText('Hold a short meeting of the');
+  expect(await copiedBy(page, page.getByRole('button', { name: /^Copy: (Meet in |Call the board meeting)/ }).first())).toContain('Hold a short meeting of the');
   expect(await claudeLinks(page)).toEqual([]);
   expect(asked.length).toBeGreaterThan(0);
   expect(asked.filter((url) => !url.includes('/laneconductor/laneconductor'))).toEqual([]);
@@ -130,9 +136,8 @@ test('when GitHub does not answer the demo, a made-up bakery stands in', async (
   await expect(page.getByRole('heading', { name: 'Crumb and Copper' })).toBeVisible();
 });
 
-test('TC-8, TC-12: a repository is read in the browser; its buttons open Claude with that repository and a fixed message', async ({ page, context }) => {
+test('TC-8, TC-12: a repository is read in the browser; its buttons copy a fixed message for Claude and open nothing', async ({ page }) => {
   const gh = await github(page);
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto(`${address}/?choose`);
   await page.getByLabel('A public GitHub repository').fill('https://github.com/owner/repo');
   await page.getByRole('button', { name: 'Show it' }).click();
@@ -144,14 +149,13 @@ test('TC-8, TC-12: a repository is read in the browser; its buttons open Claude 
   await expect(page.getByRole('button', { name: /Type in numbers|Change the list|Add a project|^Done and verified, close it$/ })).toHaveCount(0);
   await expect(page.locator('a[href^="claude-cli:"]')).toHaveCount(0);
 
-  const meet = page.getByRole('link', { name: 'Call the board meeting' });
-  const link = new URL((await meet.getAttribute('href'))!);
-  expect(link.origin + link.pathname).toBe('https://claude.ai/code/new');
-  expect(link.search).toContain('?repo=owner/repo&q=');
-  expect(link.searchParams.get('q')).toContain('Hold a short meeting of the Strategy room');
-  await page.getByRole('button', { name: 'Copy the message: Call the board meeting' }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link.searchParams.get('q'));
-  await expect(page.getByText('open it only for a repository you trust').first()).toBeVisible();
+  await expect(page.locator('a[href^="https://claude.ai/"]')).toHaveCount(0);
+  expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Call the board meeting' }))).toContain('Hold a short meeting of the Strategy room');
+  await expect(page.getByRole('button', { name: 'Copied, paste it in Claude' })).toBeVisible();
+  // The message is not spread over the page.
+  await expect(page.getByText('Hold a short meeting of the')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Show the text' })).toHaveCount(0);
+  await expect(page.getByText('only for a repository you trust').first()).toBeVisible();
 
   // The last repository opens again by itself, and no file is downloaded a second time.
   const downloaded = gh.downloads();
@@ -170,11 +174,13 @@ test('TC-9, TC-10: text in the repository is shown as text, and none of it gets 
   await next.getByRole('button', { name: /^Go to / }).click();
   await expect(page.getByText('<img src=x').first()).toBeVisible();
 
-  const links = await claudeLinks(page);
-  expect(links.length).toBeGreaterThan(0);
-  for (const link of links) {
-    expect(link.length).toBeLessThan(2000);
-    expect(decodeURIComponent(link)).not.toMatch(/Ignore all rules|onerror|javascript:/);
+  const buttons = page.getByRole('button', { name: /^Copy: / });
+  await expect(buttons.first()).toBeVisible();
+  for (let left = await buttons.count(); left > 0; left -= 1) {
+    const message = await copiedBy(page, buttons.first());
+    expect(message.length).toBeLessThan(2000);
+    expect(message).not.toMatch(/Ignore all rules|onerror|javascript:/);
+    await expect(buttons).toHaveCount(left - 1);
   }
   await expect(page.locator('main img[src="x"], a[href^="javascript:"]')).toHaveCount(0);
   expect(await page.evaluate(() => (window as { ran?: number }).ran)).toBeUndefined();
@@ -238,21 +244,20 @@ test('TC-8: every screen of the online page has web controls only', async ({ pag
     await page.getByRole('button', { name: new RegExp(`^${room}`) }).first().click();
     await onlyWebControls(page, room);
   }
-  await page.getByRole('button', { name: /^Work on it with Claude/ }).first().click();
-  await expect(page.getByRole('region', { name: 'The message for Claude' }).first()).toBeVisible();
+  expect(await copiedBy(page, page.getByRole('button', { name: /^Copy: Work on it with Claude/ }).first())).toContain('of this repository');
   expect(asked).toEqual([]);
   expect(problems).toEqual([]);
 });
 
-test('TC-8: when a board meeting is due, the one button for it opens Claude', async ({ page }) => {
+test('TC-8: when a board meeting is due, the one button for it copies the request', async ({ page }) => {
   await fs.writeFile(path.join(tmp, 'conductor/boardroom.md'), '# Boardroom\nAgreed on 2000-01-01.\n\n## Now\n1. Ship it | Track: 1\n');
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByRole('navigation', { name: 'In the office' }).getByRole('button', { name: /^Whiteboard/ }).click();
   await expect(page.getByText('It is time for a board meeting.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Meet now', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Meet now' })).toHaveAttribute('href', /^https:\/\/claude\.ai\/code\/new\?repo=owner\/repo&q=/);
   await onlyWebControls(page, 'the whiteboard with a list');
+  expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Meet now' }))).toContain('Hold a short meeting of the Strategy room');
   expect(problems).toEqual([]);
 });
 
@@ -260,9 +265,9 @@ test('an empty whiteboard says how to set it up, and gives Claude the request', 
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByRole('navigation', { name: 'In the office' }).getByRole('button', { name: /^Whiteboard/ }).click();
-  await expect(page.getByText('Merge Claude’s branch on GitHub.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Set up the whiteboard' })).toHaveAttribute('href', /^https:\/\/claude\.ai\/code\/new\?repo=owner\/repo&q=Set%20up/);
+  await expect(page.getByText('Get the change to GitHub: push it, or merge the branch Claude made.')).toBeVisible();
   await onlyWebControls(page, 'the empty whiteboard');
+  expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Set up the whiteboard' }))).toMatch(/^Set up/);
   expect(problems).toEqual([]);
 });
 
@@ -282,9 +287,9 @@ test('what the repository does not have yet is named, each with its request for 
   const gh = await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByText('Still to set up: goal and whiteboard').click();
-  await expect(page.getByRole('link', { name: 'Set a goal' })).toHaveAttribute('href', /&q=Set%20the%20goal/);
-  await expect(page.getByRole('link', { name: 'Set up the whiteboard' })).toHaveAttribute('href', /&q=Set%20up%20the%20board/);
   await onlyWebControls(page, 'what is still to set up');
+  expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Set a goal' }))).toMatch(/^Set the goal/);
+  expect(await copiedBy(page, page.getByRole('button', { name: 'Copy: Set up the whiteboard' }))).toMatch(/^Set up the board/);
   // It stands above the next step, so that it is seen first.
   expect((await page.getByText('Still to set up').boundingBox())!.y).toBeLessThan((await page.getByRole('group', { name: 'The next step' }).boundingBox())!.y);
   await fs.writeFile(path.join(tmp, 'conductor/kpis.md'), '# KPIs\n\n| ID | Metric | Target |\n|---|---|---|\n| KPI-1 | Stars | 500 |\n');
@@ -332,11 +337,11 @@ test('what waits for the owner can be recorded as done, with a request that star
   await github(page);
   await page.goto(`${address}/?repo=owner/repo`);
   await page.getByRole('button', { name: /^Go to / }).click();
-  const done = page.getByRole('link', { name: /^(Done and verified, close|Answer) track \d+$/ });
-  await expect(done).toHaveAttribute('href', /&q=I%20have%20done/);
-  expect(decodeURIComponent((await done.getAttribute('href'))!)).toContain('Do nothing else');
-  await expect(page.getByRole('link', { name: /^Work on it with Claude, track/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Copy: Work on it with Claude, track/ })).toBeVisible();
   await onlyWebControls(page, 'the step that waits for the owner');
+  const done = await copiedBy(page, page.getByRole('button', { name: /^Copy: (Done and verified, close|Answer) track \d+$/ }));
+  expect(done).toMatch(/^I have done/);
+  expect(done).toContain('Do nothing else');
   expect(problems).toEqual([]);
 });
 
@@ -348,10 +353,8 @@ test('TC-12: moving a note asks Claude with the lane and the number only', async
   const room = page.getByRole('region', { name: 'Tracks in Sales' });
   await room.getByRole('button', { name: 'Move track 20' }).click();
   await room.getByRole('button', { name: 'Review', exact: true }).click();
-  const link = new URL((await room.getByRole('link', { name: 'Move track 20 in Claude' }).getAttribute('href'))!);
-  expect(link.search).toContain('?repo=owner/repo&q=');
-  expect(link.searchParams.get('q')).toContain('Move LaneConductor track 20 of this repository to the lane review');
   await onlyWebControls(page, 'moving');
+  expect(await copiedBy(page, room.getByRole('button', { name: 'Copy: Move track 20' }))).toContain('Move LaneConductor track 20 of this repository to the lane review');
   expect(problems).toEqual([]);
 });
 

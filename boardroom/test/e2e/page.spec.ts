@@ -190,6 +190,8 @@ test('AM-3 TC-8: lights one room, says why, and gives the next one on request', 
   expect(request).toContain(`what comes next: ${new URL(address).origin}/?project=First (`);
   expect(request).not.toContain('key=');
   // What was copied is on the page, to be seen before it is pasted.
+  await expect(card.getByRole('region', { name: 'What you copied' })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Show the text' }).click();
   expect(await card.getByRole('region', { name: 'What you copied' }).textContent()).toBe(request);
   await expect(card).toContainText('This comes from track 10, Added 10.');
 
@@ -305,6 +307,7 @@ test('a whole meeting: about you, the board, a decision that becomes a track, an
   await copyAll.click();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain(`about the project First (${project})`);
+  await page.getByRole('button', { name: 'Show the text' }).click();
   expect(await page.getByRole('region', { name: 'What you copied' }).textContent()).toBe(copied);
   expect(copied).toMatch(/- No track yet, type other, for Partnerships, agreed on \d{4}-\d\d-\d\d: Ask ten people; \$\(touch hacked\)\. Why: Nobody has tried it\. \[Boardroom decision [0-9a-f]{8}\]\n- Track 2, for Strategy, agreed on \d{4}-\d\d-\d\d: Finish the running work\. Why: It is close\. \[Boardroom decision/);
   // The day of the meeting, whenever it is copied.

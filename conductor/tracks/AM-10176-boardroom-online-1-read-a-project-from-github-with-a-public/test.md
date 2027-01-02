@@ -23,7 +23,7 @@ The tests use a fake GitHub (an injected `fetch` or intercepted requests), never
 ### Phase 3
 - [x] TC-10: Titles and reasons full of instructions - expected: none of that text is in any message or link
 - [x] TC-11: Longest message - expected: under 2,000 characters
-- [x] TC-12: A button - expected: the right repository and message in the link, the same text copied, the trust line shown
+- [x] TC-12: A button - expected: the right message in the clipboard, no link to Claude, no wall of text, the trust line shown
 
 ### Phase 4
 - [x] TC-13: The first page and `?demo` - expected: this project's repository, not remembered, buttons open nothing; `?demo=bakery` makes no request
