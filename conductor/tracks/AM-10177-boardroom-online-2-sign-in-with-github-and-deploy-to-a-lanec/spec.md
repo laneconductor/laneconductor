@@ -20,18 +20,25 @@ Claude.
 ## Decisions (2027-01-02)
 
 - **Signed-in files come from GitHub's GraphQL API, by hash, in batches.** The file server used for public repositories
-  refuses a request that carries a token from a web page (preflight answered 403, observed 2027-01-02). That GraphQL
-  gives a user token the text of a private file is still to be checked with a real sign-in.
-- **Nothing read while signed in is written to the disk.** It is kept in the page's memory only, and the chosen
-  repository in the tab. A reload downloads it again, a few requests. This replaces removing a cache at sign-out.
+  refuses a request that carries a token from a web page (preflight answered 403, observed 2027-01-02). A file that a
+  batch does not give is asked for on its own. That GraphQL gives a user token the text of a private file is still to be
+  checked with a real sign-in.
+- **Nothing read while signed in is written to the disk.** It is kept in the page's memory only, its requests are not
+  cached by the browser, and the chosen repository stays in the tab. A reload downloads it again. This replaces removing
+  a cache at sign-out.
 - **The function stays.** GitHub's sign-in addresses refuse requests from web pages (preflight answered 404 for both the
   device flow and the token exchange, observed 2027-01-02).
 - **Who checks what.** The page compares `state`. The function checks method, path, origin, size and shape before it
   calls GitHub. GitHub checks the PKCE verifier. The function stores nothing, so it cannot check `state` itself.
 - **The list of who may sign in holds GitHub's numeric account ids**, not names, which can change and be taken over. It
   is set at deploy and is not in the repository.
-- **A waiting change** is a file under `conductor/` that differs between a branch and the default branch as both are
-  now, so a change merged by squash is not listed.
+- **A waiting change** is a file under `conductor/` that a branch changed since it left the default branch and that is not
+  the same on the default branch now, so a change merged by squash is not listed and a branch that is only behind is not
+  either.
+- **Waiting changes are shown when signed in only**: without a sign-in GitHub allows 60 requests an hour.
+- **GitHub lists branches by name only** (ordering by date is for tags), so all are listed, up to 1000, and the 20 with the
+  newest commits are checked.
+- **The sign-in button shows only at `https://app.laneconductor.com`**, the one address GitHub sends people back to.
 
 ## Requirements
 
@@ -42,9 +49,9 @@ Claude.
 - REQ-3: Only listed GitHub accounts may sign in (at first the owner's). The function checks this and revokes the token
   of anyone else; if revoking fails, it still refuses.
 - REQ-4: Private files are read in batches from the browser. Sign-out removes the token and everything read with it.
-- REQ-5: A room, and the front page, show changes waiting to be merged: branches whose `conductor/` files differ from
-  the default branch, with a link to GitHub's compare page. At most 20 branches are checked, and the page says when
-  there are more.
+- REQ-5: A room, and the front page, show changes waiting to be merged: branches that changed files under `conductor/`
+  which the default branch does not have, with a link to GitHub's compare page. At most 20 branches are checked, and the
+  page says when there are more.
 - REQ-6: Nothing costly runs before a sign-in: no database, no rewrite of other paths to the function, few instances,
   none kept warm. Visiting or crawling the site wakes no function. (The old cloud API was switched off because
   automated traffic ran up costs.)
@@ -55,8 +62,9 @@ Claude.
 
 ## The owner's steps
 
-Register the GitHub App, put its client secret in Secret Manager, set a budget alert, install the app on the chosen
-repositories, approve each deploy. Claude does not handle the secret.
+Register the GitHub App, put its client secret in Secret Manager, set a budget alert, approve each deploy, and install
+the app on the chosen repositories. The exact settings and their order are in `boardroom/README.md`. Claude does not
+handle the secret.
 
 ## Open, for the owner
 
@@ -73,6 +81,7 @@ from the normal chat through GitHub) shares this sign-in but is not needed here.
 - The token is in the browser, so a script injected into the page could read it: read-only, chosen repositories only,
   gone after 8 hours; no HTML from repositories and a strict policy (REQ-7).
 - A merged branch whose files changed again later on the default branch can still show as waiting.
+- Signing out forgets the token in this tab; GitHub itself ends it only after its 8 hours.
 - This adds a function after the cloud API was decommissioned: `conductor/deployment-stack.md` has to say so.
 
 ## Acceptance criteria
