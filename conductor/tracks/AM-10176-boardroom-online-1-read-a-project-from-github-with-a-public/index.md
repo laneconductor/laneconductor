@@ -21,4 +21,4 @@ Moved here from REQ-4 and REQ-5 of AM-10164.
 **Summary**: The Boardroom reads project folders on one computer, so it cannot be used from a phone or by somebody who has not installed it. Wanted (owner, 2027-01-01): the app can read a project from its GitHub r
 **Waiting for reply**: yes
 **Waiting Reason**: Owner: try a button from your phone
-**Owner Action**: On your phone, press a meeting button at app.laneconductor.com and say whether Claude sent the message or only filled it in
+**Owner Action**: Phone test: at app.laneconductor.com tap a meeting button. In Claude, is the message already sent, or waiting in the box for you to press send? Tell Claude which
