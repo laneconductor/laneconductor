@@ -240,8 +240,20 @@ test('my projects: chosen ones wait after a sign-out and a sign-in, and only for
   await expect(chosen).toHaveCount(0);
   await page.getByRole('button', { name: 'Sign out' }).click();
 
+  // A new tab has no sign-in: it says that there are chosen ones, and names none.
+  const other = await page.context().newPage();
+  await other.goto(`${address}/?choose`);
+  await expect(other.getByRole('region', { name: 'My projects' })).toContainText('Sign in to see the ones you chose');
+  await expect(other.getByText('owner/repo')).toHaveCount(0);
+  // Added there again by name, it is still listed once after the next sign-in.
+  await other.getByRole('textbox', { name: /GitHub repository/ }).fill('Owner/Repo');
+  await other.getByRole('button', { name: 'Add to my projects' }).click();
+  await expect(other.getByRole('button', { name: /^Remove / })).toHaveCount(1);
+  await other.close();
+
   user = { id: 7, login: 'owner-of-test' };
   await signIn(page);
+  await expect(mine.getByRole('button', { name: /^Remove / })).toHaveCount(1);
   await chosen.click();
   await expect(page.getByText('Read from owner/repo')).toBeVisible();
   await page.goto(`${address}/?choose`);

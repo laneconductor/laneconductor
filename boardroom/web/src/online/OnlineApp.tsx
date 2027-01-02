@@ -12,7 +12,7 @@ import { Copy, input, MainButton, Problem, SideButton, SideLink } from '../parts
 import { ProjectView } from '../ProjectView.tsx';
 import { demoSource } from './demo.ts';
 import { browserKept, memoryKept } from './kept.ts';
-import { addProject, myProjects, removeProject } from './mine.ts';
+import { addProject, hasHidden, myProjects, removeProject } from './mine.ts';
 import { Masthead } from './Masthead.tsx';
 import { MyProjects } from './MyProjects.tsx';
 import { Repositories } from './Repositories.tsx';
@@ -298,7 +298,7 @@ function Choosing({ app, signedIn, isWrongName, onEnded }: { app: App | null; si
       <Masthead withOffice />
       {isWrongName && <Problem>Write the repository as owner/name.</Problem>}
       <Account app={app} signedIn={signedIn} />
-      <MyProjects list={mine} onOpen={openRepository} onRemove={(name) => setMine(removeProject(name, login))} />
+      <MyProjects list={mine} isHiding={hasHidden(login)} onOpen={openRepository} onRemove={(name) => setMine(removeProject(name, login))} />
       {app && signedIn && <Repositories app={app} session={signedIn} mine={mine} onOpen={openRepository} onAdd={add} onEnded={onEnded} />}
       <Choose onAdd={add}><SideLink href="/?demo">See a demo</SideLink></Choose>
       <Start />

@@ -29,7 +29,7 @@ export function Terms() {
       <Part title="Your data">
         <p>Your browser reads the repository from GitHub itself, and its files do not pass through a server of ours. Your requests to GitHub are under GitHub’s terms and privacy statement.</p>
         <p>This browser keeps the name of the last repository you opened without signing in, and the files it read from public repositories, so that the next visit downloads less. It also keeps the names of the repositories you add to My projects, until you remove them there; one added while you are signed in is kept with your user name and shown to that account only. Clearing the site’s data in your browser removes all of this, and anyone who can use this browser can read it there.</p>
-        <p>When you sign in, your GitHub token, your user name and the repository you chose stay in that tab. The sign-in ends after 8 hours, or when you close the tab. Files read with it are not written to your disk.</p>
+        <p>When you sign in, your GitHub token, your user name and the repository you chose stay in that tab; only My projects, described above, stays longer. The sign-in ends after 8 hours, or when you close the tab. Files read with it are not written to your disk.</p>
         <p>One step of signing in passes through a small function of ours, because GitHub asks for a secret there. It trades the one-time code for your token, checks that your account is invited, and gives the token to your browser. It does not store or log them.</p>
         <p>The page is hosted on Google Firebase, which keeps the usual request logs, such as your internet address and browser. The page has no analytics and no advertising, and sets no cookies of its own.</p>
       </Part>

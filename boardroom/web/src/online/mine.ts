@@ -25,7 +25,15 @@ const shownTo = (login: string | null) => (k: Mine) => k.of === undefined || k.o
 /** GitHub's names do not differ by case. */
 const isSame = (name: string) => (k: Mine) => k.name.toLowerCase() === name.toLowerCase();
 
-export const myProjects = (login: string | null): string[] => all().filter(shownTo(login)).map((k) => k.name);
+/** One of each, as first added: signed out, a project can be added that the account has already. */
+export function myProjects(login: string | null): string[] {
+  const byName = new Map<string, string>();
+  for (const { name } of all().filter(shownTo(login))) if (!byName.has(name.toLowerCase())) byName.set(name.toLowerCase(), name);
+  return [...byName.values()];
+}
+
+/** Whether some that were added signed in wait for a sign-in. Their names are not given. */
+export const hasHidden = (login: string | null) => login === null && all().some((k) => k.of !== undefined);
 
 export function addProject(name: string, login: string | null): string[] {
   if (!all().filter(shownTo(login)).some(isSame(name))) keep([...all(), login === null ? { name } : { name, of: login }]);
