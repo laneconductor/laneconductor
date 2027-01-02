@@ -19,11 +19,8 @@ export const goalMessage = `Set the goal of this repository in conductor/kpis.md
 
 export const stepMessage = (track: number) => `Read LaneConductor track ${track} of this repository, in the folder under conductor/tracks/ whose name has the number ${track}. Tell me in a few lines what it waits for from me, then help me do it, one question at a time. When something is done or decided, write it into the track. ${SAFE}`;
 
-/** The app does not say where a track goes after a step: the track does. */
-const NEXT_FROM_THE_TRACK = 'Which lane and status it has after this comes from the track itself, from what is left in its plan and from conductor/workflow.json: tell me what you would set and why, and ask me before you move it.';
-
-/** Records what the owner did, and starts nothing: a check or an answer is not a request for work. */
-export const doneMessage = (track: number) => `I have done the step that LaneConductor track ${track} of this repository waits for from me. Read the index.md and plan.md in the folder under conductor/tracks/ whose name has the number ${track}. Tell me in one line what it waited for; if it needs an answer or a result from me, ask me for it. Then record that in the track, tick that task in its plan when it has one, and remove its waiting markers. ${NEXT_FROM_THE_TRACK} Do nothing else: no meeting, no review and no other work. ${SAFE}`;
+/** What the owner did and verified closes the track, when the track's own files have nothing else open. */
+export const doneMessage = (track: number) => `I have done what LaneConductor track ${track} of this repository waits for from me, and I have verified it. Read the index.md and plan.md in the folder under conductor/tracks/ whose name has the number ${track}. Tell me in one line what it waited for; if it needs an answer or a result from me, ask me for it. Then record it, tick that task in its plan when it has one, and remove its waiting markers. If nothing else is open in its plan, close the track: set **Lane** to done and **Lane Status** to success. Do not close it while something else is open, or while its code waits in a branch that is not merged: tell me what is left. Do nothing else: no meeting, no review and no other work. ${SAFE}`;
 
 export const itemMessage = (at: number) => `Look at item ${at} under "## Now" in conductor/boardroom.md of this repository. Find its track under conductor/tracks/, or propose a new one, then help me with the item, one question at a time. ${SAFE}`;
 

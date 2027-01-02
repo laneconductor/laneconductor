@@ -149,13 +149,13 @@ export function NextStep({ where, track, list, isNext, steps, step, onStay, hasG
           {silent && <p className="mt-1 text-ink/80">{silent}</p>}
         </div>
         <div className="flex shrink-0 flex-col items-start gap-3 lg:w-72 lg:items-stretch">
-          {!away && !saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'I’ve done this step'}</MainButton>}
+          {!away && !saying && !forClaude && <MainButton onClick={() => { onStay(); setSaying(true); }}>{isQuestion ? 'Answer it' : 'Done and verified, close it'}</MainButton>}
           {away && !forClaude && number !== null && (
-            <div className="flex flex-wrap gap-3 lg:flex-col"><AskClaude main message={doneMessage(number)} label={isQuestion ? 'Answer it' : 'I’ve done this step'} name={isQuestion ? `Answer track ${number}` : `I’ve done this step of track ${number}`} /></div>
+            <div className="flex flex-wrap gap-3 lg:flex-col"><AskClaude main message={doneMessage(number)} label={isQuestion ? 'Answer it' : 'Done and verified, close it'} name={isQuestion ? `Answer track ${number}` : `Done and verified, close track ${number}`} /></div>
           )}
           <ToClaude where={where} track={step} main={forClaude || (away !== null && number === null)} />
-          {!away && !saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>I’ve done this step</SideButton>}
-          {track && <p className="text-ink/80">Track {track.number} is in {laneName(track.lane)}{track.progress === null ? '' : `, at ${track.progress}%`}. A step of yours does not close it by itself.</p>}
+          {!away && !saying && forClaude && <SideButton onClick={() => { onStay(); setSaying(true); }}>Done and verified, close it</SideButton>}
+          {track && <p className="text-ink/80">Track {track.number} is in {laneName(track.lane)}{track.progress === null ? '' : `, at ${track.progress}%`}. It closes only when nothing else in its plan is open.</p>}
         </div>
       </div>
       {away && <div className="mt-4"><Trust /></div>}
