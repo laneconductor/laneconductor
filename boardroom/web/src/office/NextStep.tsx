@@ -7,6 +7,7 @@ import { doneMessage } from '../online/messages.ts';
 import { doneWith, today, type Where } from '../desk/forClaude.ts';
 import { Write } from '../Write.tsx';
 import { dayName, inWords } from './ComingUp.tsx';
+import { ReadPlan } from './ReadPlan.tsx';
 import { ToClaude } from './ToClaude.tsx';
 import { Copy, Fold, MainButton, runsTooLong, SideButton } from '../parts.tsx';
 
@@ -139,6 +140,7 @@ export function NextStep({ where, list, isNext, steps, step, onStay, hasGoal, wi
             {number === null ? 'It has no track yet. Claude makes one when you give it to Claude.' : `This comes from track ${number}, ${step.title}.${away ? '' : ' When Claude writes into the track, this card changes by itself.'}`}
             {list && !listed && ' It is not on the board’s list.'}
           </p>
+          {number !== null && <div className="mt-2"><ReadPlan id={step.id} number={number} title={step.title} /></div>}
           {list && <Under list={list} />}
           {silent && <p className="mt-1 text-ink/80">{silent}</p>}
         </div>

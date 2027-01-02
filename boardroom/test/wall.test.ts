@@ -90,7 +90,7 @@ describe('a project’s board', () => {
 
   it('TC-19: counts the finished tracks of each room and names the five newest', async () => {
     const answer = await read('wall');
-    expect(answer.wall.finished).toEqual({ Engineering: { count: 1, newest: [{ number: 7, title: 'XX-7-finished' }] } });
+    expect(answer.wall.finished).toEqual({ Engineering: { count: 1, newest: [{ id: 'XX-7-finished', number: 7, title: 'XX-7-finished' }] } });
     // The room comes from the track's own file, as for an open one.
     await fs.writeFile(path.join(project, 'conductor/tracks/XX-7-finished/index.md'), '# Track XX-7: x\n\n**Room**: Sales\n');
     expect(Object.keys((await read('wall')).wall.finished)).toEqual(['Sales']);

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { ProjectAnswer } from '../../shared/api.ts';
-import { messageOf, readPage, readProjectFiles, readStamp, type Page } from './api.ts';
+import { messageOf, readPage, readProjectFiles, readStamp, readTrack, type Page } from './api.ts';
 import { Projects } from './desk/Projects.tsx';
 import { useDesk } from './desk/useDesk.ts';
+import { TrackFiles } from './office/ReadPlan.tsx';
 import { ProjectView } from './ProjectView.tsx';
 
 const when = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -61,12 +62,17 @@ function Project({ answer, boardroomKey, version }: { answer: ProjectAnswer; boa
   const { project, stamp, readAt } = answer;
   const { desk, problem, act } = useDesk(boardroomKey, project, `${stamp} ${version}`);
   const readFiles = useCallback(() => readProjectFiles(boardroomKey, project), [boardroomKey, project]);
+  const trackFiles = useCallback((id: string) => readTrack(boardroomKey, project, id), [boardroomKey, project]);
   const footer = (
     <p className="text-ink/80">
       Read on <time dateTime={readAt}>{when.format(new Date(readAt))}</time>. It reads again by itself when the project’s files change.
     </p>
   );
-  return <ProjectView answer={answer} desk={desk} problem={problem} act={act} readFiles={readFiles} footer={footer} />;
+  return (
+    <TrackFiles.Provider value={trackFiles}>
+      <ProjectView answer={answer} desk={desk} problem={problem} act={act} readFiles={readFiles} footer={footer} />
+    </TrackFiles.Provider>
+  );
 }
 
 export function App({ boardroomKey, wanted }: { boardroomKey: string | null; wanted: string | null }) {

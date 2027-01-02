@@ -6,6 +6,7 @@ import { AskClaude, Trust } from '../online/AskClaude.tsx';
 import { moveMessage, nextMessage } from '../online/messages.ts';
 import { Copy, QuietButton, SideButton, SideLink } from '../parts.tsx';
 import { claudeLink, InClaude } from './InClaude.tsx';
+import { ReadPlan } from './ReadPlan.tsx';
 import { ToClaude } from './ToClaude.tsx';
 
 const HOW: Record<Progress['state'], string> = { not_started: 'Not started.', working: 'In progress.', stuck: 'It waits, and does not say for what.', done: 'Done.' };
@@ -84,6 +85,7 @@ function Note({ track: t, how, where, moves }: NoteProps) {
         <div className="mt-2 flex flex-col gap-3 rounded-lg bg-card p-2 text-sm text-ink">
           {how && <p className="break-words" dir="auto">{how.why ? `Waits for: ${how.why}` : HOW[how.state]}</p>}
           <div className="flex flex-wrap gap-2">
+            <ReadPlan id={t.id} number={t.number} title={t.title} />
             <ToClaude where={where} track={{ number: t.number, title: t.title, todo: how?.why ?? null }} />
             {t.lane === 'backlog' && t.canRun && <InClaude what="Run" track={t.number} folder={where.folder} />}
             {t.lane === 'backlog' && t.canPlan && <InClaude what="Plan" track={t.number} folder={where.folder} />}
@@ -139,6 +141,7 @@ function Column({ lane, tracks, finished, progress, where, moves }: { lane: stri
             {finished.newest.map((f) => (
               <li key={`${f.number} ${f.title}`} className="flex flex-col gap-1">
                 <span className="break-words" dir="auto"><span className="tabular-nums">{f.number}</span> {f.title}</span>
+                <div><ReadPlan id={f.id} number={f.number} title={f.title} /></div>
                 <Mover held={{ number: f.number, lane: 'done', running: false }} moves={moves} />
               </li>
             ))}

@@ -22,13 +22,13 @@ async function finishedByRoom(read: Read, tracks: BoardTrack[], rooms: Record<nu
   const inRooms = await Promise.all(done.map(async (t) => {
     // A finished track whose file cannot be read is still counted, and stops nothing.
     const markers = await readMarkers(read, t.folder).catch(() => new Map<string, string>());
-    return { number: t.number, title: t.title, room: roomOf({ number: t.number, markers }, rooms) ?? 'Strategy' };
+    return { id: t.folder, number: t.number, title: t.title, room: roomOf({ number: t.number, markers }, rooms) ?? 'Strategy' };
   }));
   const finished: Wall['finished'] = {};
-  for (const { room, number, title } of inRooms) {
+  for (const { room, id, number, title } of inRooms) {
     const here = (finished[room] ??= { count: 0, newest: [] });
     here.count += 1;
-    if (here.newest.length < NEWEST) here.newest.push({ number, title });
+    if (here.newest.length < NEWEST) here.newest.push({ id, number, title });
   }
   return finished;
 }
@@ -96,6 +96,7 @@ export async function summarize(project: ProjectSettings, source: Source): Promi
       .sort((a, b) => a.day.localeCompare(b.day) || a.number - b.number),
     progress,
     tracks: await Promise.all(open.map(async (t): Promise<Track> => ({
+      id: t.folder,
       number: t.number,
       title: t.title,
       room: roomOf(t, rooms),

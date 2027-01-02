@@ -77,6 +77,17 @@ describe('the guarded server', () => {
     }
   });
 
+  it('reads a track’s own files, and nothing outside its folder', async () => {
+    const answer = await ask(port, '/api/track?name=Sample&id=XX-1-dev-in-plan', withKey);
+    expect(JSON.parse(answer.body).files.map((f: { name: string }) => f.name)).toEqual(['plan.md', 'spec.md', 'test.md', 'index.md']);
+    expect(JSON.parse(answer.body).files[3].text).toContain('**Lane**');
+    for (const id of ['', '..', '.', '../..', 'a/b', 'a\\b', '%00']) {
+      const refused = await ask(port, `/api/track?name=Sample&id=${encodeURIComponent(id)}`, withKey);
+      expect([id, refused.status === 200 && id !== '%00']).toEqual([id, false]);
+    }
+    expect((await ask(port, '/api/track?name=Sample&id=XX-1-dev-in-plan')).status).toBe(401);
+  });
+
   it.each([undefined, 'x'.repeat(43), 'k', ''])('TC-15: refuses the key %s', async (given) => {
     const answer = await ask(port, '/api/project?name=Sample', given === undefined ? {} : { 'x-boardroom-key': given });
     expect(answer.status).toBe(401);

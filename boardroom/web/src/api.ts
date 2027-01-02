@@ -43,6 +43,7 @@ export type Act = (action: 'owner' | 'meeting/start' | 'meeting/say' | 'meeting/
 export const readDesk = (key: string, name: string) => ask<DeskAnswer>(`/api/desk?${new URLSearchParams({ name })}`, key);
 export const readStamp = (key: string, name: string) => ask<StampAnswer>(`/api/stamp?${new URLSearchParams({ name })}`, key);
 export const readProjectFiles = (key: string, name: string) => ask<FilesAnswer>(`/api/files?${new URLSearchParams({ name })}`, key);
+export const readTrack = (key: string, name: string, id: string) => ask<FilesAnswer>(`/api/track?${new URLSearchParams({ name, id })}`, key);
 export const changeDesk = (key: string, name: string, action: Parameters<Act>[0], input: object) =>
   ask<DeskAnswer>(`/api/${action}`, key, { ...input, name });
 export const changeProjects = (key: string, action: 'add' | 'remove', name: string) =>
