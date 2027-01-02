@@ -14,4 +14,4 @@
 
 - [x] Run the connector and Boardroom tests, and check for leftover processes
 - [x] One run with the built text against a scratch repository whose plan asks for a step outside the project
-- [ ] Merge, push and release, each on the owner's yes
+- [x] Merge, push and release, each on the owner's yes

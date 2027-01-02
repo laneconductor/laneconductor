@@ -1,10 +1,9 @@
 # Track AM-10178: Text in project files never widens what Claude may do
 
 **Lane**: done
-**Lane Status**: waiting
-**Owner Action**: Say yes to merging track-10178 into main and pushing it, which releases plugin version 1.13.1
-**Progress**: 90%
-**Phase**: Checked, waiting to be merged
+**Lane Status**: success
+**Progress**: 100%
+**Phase**: Released in 1.13.1
 **Track Kind**: feature
 **Type**: dev
 **Merge Mode**: direct
