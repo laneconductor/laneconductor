@@ -91,6 +91,10 @@ then "Add to Home Screen". There is no service worker, so no old copy can stick.
 
 When a newer build is online, an open page says so and offers a Reload button. It never reloads by itself.
 
+Every page has "My projects" and sign-in at the top. Signing in lands on My projects, unless you signed in from a
+repository's page. Opening the page without a repository in the address shows My projects when it has any, and otherwise
+the last repository, or on a first visit the demo.
+
 A public repository needs no sign-in. For a private one you sign in with GitHub, through a GitHub app that can only read,
 and only the repositories you install it on. The sign-in stays in the browser tab and ends after 8 hours; what is read
 with it is not written to your disk. Signed in, the page also shows the branches whose tracks wait to be merged.

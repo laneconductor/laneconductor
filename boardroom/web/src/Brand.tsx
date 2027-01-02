@@ -6,10 +6,10 @@ export function Logo({ className }: { className: string }) {
 }
 
 /** Whose page this is, above a page that has no masthead. Online it leads to the choosing page. */
-export function Brand({ href }: { href?: string }) {
+export function Brand({ href, className = 'mb-6' }: { href?: string; className?: string }) {
   const Frame = href ? 'a' : 'div';
   return (
-    <Frame href={href} data-brand className="mb-6 flex w-fit items-center gap-4">
+    <Frame href={href} data-brand className={`flex w-fit items-center gap-4 ${className}`}>
       <Logo className="h-20" />
       <span className="text-2xl font-black">LC Boardroom</span>
     </Frame>

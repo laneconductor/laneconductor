@@ -68,17 +68,22 @@ function signOut() {
   location.assign('/?choose');
 }
 
-/** Who is signed in, or the button that signs in. Nothing where signing in is not set up. */
-function Account({ app, signedIn }: { app: App | null; signedIn: Session | null }) {
-  if (signedIn) {
-    return (
-      <div className="flex flex-wrap items-center gap-3">
-        <p>Signed in as <strong>{signedIn.login}</strong></p>
-        <SideButton onClick={signOut}>Sign out</SideButton>
-      </div>
-    );
-  }
-  return app && <div><SideButton onClick={() => void signIn(app, `${location.pathname}${location.search || '?choose'}`)}>Sign in with GitHub</SideButton></div>;
+/** Above every page: the way to My projects, and to sign in or out. `back` is where a sign-in comes back to; none where the page has its own button. */
+function Top({ app, signedIn, back, hasBrand }: { app: App | null; signedIn: Session | null; back: string | null; hasBrand: boolean }) {
+  return (
+    <header data-brand className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+      {hasBrand && <Brand href="/?choose" className="" />}
+      <nav aria-label="My projects and sign-in" className="ml-auto flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
+        <a className="font-bold underline underline-offset-4" href="/?choose">My projects</a>
+        {signedIn ? (
+          <>
+            <p>Signed in as <strong>{signedIn.login}</strong></p>
+            <SideButton onClick={signOut}>Sign out</SideButton>
+          </>
+        ) : app && back && <SideButton onClick={() => void signIn(app, back)}>Sign in with GitHub</SideButton>}
+      </nav>
+    </header>
+  );
 }
 
 /** What cannot be seen from GitHub, said where the person chooses. */
@@ -251,7 +256,7 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
         {lacks === 'tracks' && <p className="max-w-prose">It has a <code>conductor</code> folder, but no tracks are committed in it. In Claude Code on your computer, say “commit my tracks”, then push: in a public repository they will be public. If there are none yet, type <code>/laneconductor:new</code>.</p>}
         {lacks && <div><SideButton onClick={() => void again()} disabled={busy}>{busy ? 'Reading…' : 'Try again'}</SideButton></div>}
         {lacks === 'conductor' && <Start />}
-        <Account app={app} signedIn={signedIn} /><Choose>{isDemo && <SideLink href="/?demo=bakery">See a made-up bakery instead</SideLink>}</Choose></div>
+        <Choose>{isDemo && <SideLink href="/?demo=bakery">See a made-up bakery instead</SideLink>}</Choose></div>
       : <p role="status">Reading {name} from GitHub…</p>;
   }
   const footer = (
@@ -262,7 +267,6 @@ function Repository({ repo, app, signedIn, onEnded, isDemo = false }: Shown) {
         <SideButton onClick={() => void again()} disabled={busy}>{busy ? 'Reading…' : 'Refresh'}</SideButton>
         <SideButton onClick={() => location.assign('/?choose')}>{isDemo ? 'Try it with your project' : 'Another repository'}</SideButton>
       </div>
-      <Account app={app} signedIn={signedIn} />
     </div>
   );
   return (
@@ -300,7 +304,6 @@ function Choosing({ app, signedIn, isWrongName, onEnded }: { app: App | null; si
     <div className="flex flex-col gap-6">
       <Masthead withOffice />
       {isWrongName && <Problem>Write the repository as owner/name.</Problem>}
-      <Account app={app} signedIn={signedIn} />
       <MyProjects list={mine} isHiding={hasHidden(login)} onOpen={openRepository} onRemove={(name) => setMine(removeProject(name, login))} />
       <Install />
       {app && signedIn && <Repositories app={app} session={signedIn} mine={mine} onOpen={openRepository} onAdd={add} onEnded={onEnded} />}
@@ -317,11 +320,17 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
   const [signedIn, setSignedIn] = useState(session);
   const [hasEnded, setEnded] = useState(hasRunOut);
   const onEnded = useCallback(() => { forget(); setSignedIn(null); setEnded(true); }, []);
-  // The last one opens again by itself, unless the person asked to choose.
-  const [repo] = useState(() => parseRepo(query.get('repo') ?? (query.has('choose') ? '' : sessionStorage.getItem(CHOSEN) ?? localStorage.getItem(LAST) ?? '')));
+  // Settled when the page opens: removing the last project there does not send the person elsewhere.
+  const [{ repo, isChoosing }] = useState(() => {
+    const asked = query.get('repo');
+    const login = session()?.login ?? null;
+    // Without a repository in the address, My projects opens when it has any, also ones that wait for a sign-in.
+    const chooses = asked === null && (query.has('choose') || myProjects(login).length > 0 || hasHidden(login));
+    return { repo: chooses ? null : parseRepo(asked ?? sessionStorage.getItem(CHOSEN) ?? localStorage.getItem(LAST) ?? ''), isChoosing: chooses };
+  });
 
   // A first visit has nothing of its own to show, so it shows how the office works.
-  const isFirstVisit = !repo && !signedIn && !query.has('repo') && !query.has('choose');
+  const isFirstVisit = !repo && !isChoosing && !signedIn && !query.has('repo');
 
   // The browser can bring back a page as it was, signed in, after a sign-out.
   useEffect(() => {
@@ -332,10 +341,13 @@ export function OnlineApp({ problem = null }: { /** Why a sign-in that just ende
 
   // These pages show the logo in their masthead; every other one gets it at the top.
   const showsMasthead = !query.has('terms') && !hasEnded && query.get('demo') !== 'bakery' && (query.has('demo') || !repo);
+  // A sign-in from a repository's page comes back to it; from any other it lands on My projects.
+  const isOnRepository = repo && !query.has('terms') && !query.has('demo');
+  const back = hasEnded && !query.has('terms') ? null : isOnRepository ? addressOf(`${repo.owner}/${repo.name}`) : '/?choose';
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 text-[17px] leading-normal">
-      {!showsMasthead && <Brand href="/?choose" />}
+      <Top app={app} signedIn={signedIn} back={back} hasBrand={!showsMasthead} />
       {problem && <div className="mb-5"><Problem>{problem}</Problem></div>}
       {query.has('terms') ? <Terms /> : hasEnded ? (
         <div className="flex flex-col items-start gap-4">
